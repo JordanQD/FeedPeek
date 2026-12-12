@@ -39,13 +39,21 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Configurations>Debug;Release;ReleaseFull;ReleaseLite</Configurations>
+    <!-- Packaging commands and the VS packaging wizard select the production manifest. -->
+    <UseProductionPackageIdentity Condition="'$(UseProductionPackageIdentity)' == '' and ('$(GenerateAppxPackageOnBuild)' == 'true' or '$(PublishAppxPackage)' == 'true')">true</UseProductionPackageIdentity>
     <UseProductionPackageIdentity Condition="'$(UseProductionPackageIdentity)' == ''">false</UseProductionPackageIdentity>
+    <AppxPackageDir Condition="'$(UseProductionPackageIdentity)' == 'true' and '$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)\AppPackages\Release\</AppxPackageDir>
     <DevelopmentPackageIdentityName Condition="'$(DevelopmentPackageIdentityName)' == ''">JordanQD.FeedPeek.Preview</DevelopmentPackageIdentityName>
     <!-- Store submission must override this with the exact identity reserved in Partner Center. -->
     <ProductionPackageIdentityName Condition="'$(ProductionPackageIdentityName)' == ''">JordanQD.BiliRadar</ProductionPackageIdentityName>
     <OutputPath Condition="'$(UseProductionPackageIdentity)' != 'true'">bin\dev\$(Platform)\$(Configuration)\</OutputPath>
     <IntermediateOutputPath Condition="'$(UseProductionPackageIdentity)' != 'true'">obj\dev\$(Platform)\$(Configuration)\</IntermediateOutputPath>
   </PropertyGroup>
+
+  <ItemGroup Condition="'$(WindowsPackageType)' != 'None'">
+    <AppxManifest Include="Package.Dev.appxmanifest" Condition="'$(UseProductionPackageIdentity)' != 'true'" />
+    <AppxManifest Include="Package.appxmanifest" Condition="'$(UseProductionPackageIdentity)' == 'true'" />
+  </ItemGroup>
 
   <ItemGroup>
     <Content Include="Assets\AppIcon.ico" />
@@ -173,7 +181,7 @@
     <AppxBundlePlatforms>x64|arm64</AppxBundlePlatforms>
     <PackageAndDeploySatelliteResourceLanguages>zh-CN;zh-HK</PackageAndDeploySatelliteResourceLanguages>
     <AppxSymbolPackageEnabled>False</AppxSymbolPackageEnabled>
-    <GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
+    <GenerateTemporaryStoreCertificate Condition="'$(UapAppxPackageBuildMode)' != 'SideloadOnly'">True</GenerateTemporaryStoreCertificate>
   </PropertyGroup>
 
   <!-- Store uploads retain the Partner Center publisher; sideload builds keep their test certificate. -->

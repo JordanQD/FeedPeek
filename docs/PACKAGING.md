@@ -1,14 +1,13 @@
 # FeedPeek 安装包
 
-## 在 Visual Studio 中生成精简包
+## 在 Visual Studio 中打包
 
 1. 打开或重新加载 `FeedPeek.slnx`。
-2. 选择解决方案配置 **ReleaseLite**。项目支持 **x64** 和 **ARM64**。
-3. 右键 **FeedPeek.App** → **打包和发布 / 发布** → **创建应用程序包**。
-4. 选择 **旁加载**，使用现有自签名证书，保留当前应用身份和版本。
-5. 在向导的包配置页面勾选 **x64** 和 **ARM64**，两行均选择对应的 **ReleaseLite**，然后创建。仅需一种架构时只勾选该行；不要选择 Neutral / Any CPU。
+2. 选择 **Release** 生成完整自包含包，或选择 **ReleaseLite** 生成使用共享 Windows App Runtime 的精简包。
+3. 右键 **FeedPeek.App → 打包和发布 → 创建应用程序包 → 旁加载**，选择 `CN=Jordan_QD` 签名证书。
+4. 勾选 x64 和/或 ARM64，为每个架构选择相同的发布配置。
 
-输出到 `src/FeedPeek.App/AppPackages/ReleaseLite/` 下的版本目录。自签名证书仍需在目标电脑上受信任；不要向用户分发包含私钥的 PFX。
+完整包输出到 `src/FeedPeek.App/AppPackages/Release`，精简包输出到 `src/FeedPeek.App/AppPackages/ReleaseLite`。安装自签名包前，目标电脑须信任签名证书的公钥。Store 上传流程见下文。
 
 ## 配置区别
 
@@ -32,16 +31,16 @@ ReleaseLite 保持发布优化、ReadyToRun 和不裁剪设置。核心与插件
 - 本机已安装所需共享框架；ReleaseLite 启动和托盘主面板打开通过。模块路径确认 `coreclr.dll` 来自应用目录，`Microsoft.UI.Xaml.dll` 来自系统 `Microsoft.WindowsAppRuntime.2_2.6.5.0_x64` 框架目录。
 - 原完整包保留在原输出目录，精简包不会覆盖它。
 
-## 命令行等效操作
+## 用脚本打包
 
-在项目根目录运行：
+在仓库根目录运行脚本。默认配置为 Release，默认架构为 x64，并使用现有的 `CN=Jordan_QD` 证书。
 
 ```powershell
-dotnet restore FeedPeek.slnx -p:Configuration=ReleaseLite -p:Platform=x64
-dotnet build FeedPeek.slnx -c ReleaseLite -p:Platform=x64 -p:GenerateAppxPackageOnBuild=true --no-restore
+.\scripts\package-msix.ps1 -Configuration Release -Architecture x64
+.\scripts\package-msix.ps1 -Configuration ReleaseLite -Architecture x64
 ```
 
-微软参考：[共享运行时打包部署](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/deploy-packaged-apps)。
+脚本默认从当前用户证书库选用已有的 `CN=Jordan_QD` 证书。输出在 `artifacts/packages`，文件名结尾为 `_Jordan_QD.msix`。也可用 `-CertPath` 指定其他签名证书，或用 `-Unsigned` 生成供检查的未签名包。 ARM64 可指定 `-Architecture arm64`。在已信任这张 `Jordan_QD` 证书的电脑上直接双击签名后的 `.msix` 或 `.msixbundle`。其他电脑首次安装时须信任对应的公钥证书 `.cer`。
 
 ## Microsoft Store 上传
 

@@ -84,6 +84,38 @@ dotnet restore FeedPeek.slnx
 dotnet build FeedPeek.slnx -c Release -p:Platform=x64 --no-restore
 ```
 
+### 开发调试和功能测试
+
+在 Visual Studio 打开 `FeedPeek.slnx`，把 **FeedPeek.App** 设为启动项目，选择 **FeedPeek (Package)** 和目标架构。
+
+- **F5** 构建并启动开发包，同时附加调试器。
+- **Ctrl+F5** 启动同一个开发包，适合手动功能测试。选择 `Release` 可以测试启用发布优化后的表现。
+- **Ctrl+Shift+B** 只执行生成，跳过启动。
+
+开发部署使用 `JordanQD.FeedPeek.Preview`，隐藏开始菜单入口。移动源码目录后，从新路径打开解决方案并重新部署开发包。
+
+### 生成并安装 MSIX
+
+在 VS 中选择对应配置，右键 **FeedPeek.App → 打包和发布 → 创建应用程序包 → 旁加载**，选择架构和 `CN=Jordan_QD` 签名证书。完整包输出到 `src/FeedPeek.App/AppPackages/Release`，精简包输出到 `src/FeedPeek.App/AppPackages/ReleaseLite`。
+
+也可在仓库根目录运行打包脚本。脚本默认使用 `Release` 和 `x64`，也可指定 `-Architecture arm64`。
+
+```powershell
+.\scripts\package-msix.ps1 -Configuration Release -Architecture x64
+.\scripts\package-msix.ps1 -Configuration ReleaseLite -Architecture x64
+```
+
+| 配置 | 包含的运行时 |
+| --- | --- |
+| `Release` | .NET 和 Windows App SDK 运行时均随包提供 |
+| `ReleaseLite` | .NET 随包提供，目标机需有兼容的共享 Windows App Runtime |
+
+脚本默认从当前用户证书库选用已有的 `CN=Jordan_QD` 证书。输出在 `artifacts/packages`，文件名结尾为 `_Jordan_QD.msix`。也可用 `-CertPath` 指定其他签名证书，或用 `-Unsigned` 生成供检查的未签名包。
+
+在已信任这张 `Jordan_QD` 证书的电脑上直接双击签名后的 `.msix` 或 `.msixbundle`。其他电脑首次安装时须信任对应的公钥证书 `.cer`。安装正式包后从开始菜单启动。FeedPeek 的商店包和使用不同发布者的旁加载包属于不同包系列，原位升级时应沿用现有安装的发布者。详细配置见 [打包说明](docs/PACKAGING.md)。
+
+### Microsoft Store 上传包
+
 生成用于 Partner Center 的 Microsoft Store 上传包：
 
 ```powershell

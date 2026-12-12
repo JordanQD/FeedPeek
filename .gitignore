@@ -20,6 +20,7 @@ obj/
 .verify-bin/
 .verify-obj/
 src/FeedPeek.App/artifacts/
+/artifacts/
 
 # WinUI / MSIX packaging output
 AppPackages/
