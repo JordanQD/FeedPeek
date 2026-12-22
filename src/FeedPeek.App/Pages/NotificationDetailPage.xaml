@@ -10,6 +10,8 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="ms-appx:///CommunityToolkit.WinUI.Controls.SettingsControls/SettingsExpander/SettingsExpander.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Thickness x:Key="SettingsExpanderItemPadding">58,14,44,14</Thickness>
+            <Thickness x:Key="ClickableSettingsExpanderItemPadding">58,14,16,14</Thickness>
             <DataTemplate x:Key="NotificationCandidateTemplate" x:DataType="models:NotificationCandidateRow">
                 <controls:SettingsCard Header="{x:Bind DisplayName}" Description="{x:Bind Detail}"
                     AutomationProperties.Name="{x:Bind DisplayName}"
@@ -103,9 +105,6 @@
                                                     Header="更新通知"
                                                     Description="此来源出现新内容时提醒。"
                                                     Visibility="{x:Bind UpdatesCardVisibility}">
-                                                    <controls:SettingsCard.HeaderIcon>
-                                                        <FontIcon Glyph="&#xE714;" />
-                                                    </controls:SettingsCard.HeaderIcon>
                                                     <ToggleSwitch
                                                         IsOn="{x:Bind UpdatesEnabled}"
                                                         Tag="updates"
@@ -117,9 +116,6 @@
                                                     Header="开播通知"
                                                     Description="此来源开始直播时提醒。"
                                                     Visibility="{x:Bind LiveCardVisibility}">
-                                                    <controls:SettingsCard.HeaderIcon>
-                                                        <FontIcon Glyph="&#xE789;" />
-                                                    </controls:SettingsCard.HeaderIcon>
                                                     <ToggleSwitch
                                                         IsOn="{x:Bind LiveEnabled}"
                                                         Tag="live"
@@ -130,9 +126,6 @@
                                                     x:Uid="NotificationDeleteRuleCard"
                                                     Header="删除此通知项"
                                                     Description="仅移除通知，不删除来源">
-                                                    <controls:SettingsCard.HeaderIcon>
-                                                        <FontIcon Glyph="&#xE74D;" />
-                                                    </controls:SettingsCard.HeaderIcon>
                                                     <Button
                                                         x:Uid="NotificationDeleteRuleButton"
                                                         Content="删除"
