@@ -447,4 +447,44 @@
   <data name="NotificationCreatorUpdatesCard.Header" xml:space="preserve"><value>更新通知</value></data>
   <data name="NotificationCreatorLiveCard.Header" xml:space="preserve"><value>開播通知</value></data>
   <data name="NotificationCreatorRemoveCard.Header" xml:space="preserve"><value>刪除此通知項目</value></data>
+  <data name="MainFilterButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>篩選來源</value></data>
+  <data name="MainFilterAllItem.Text" xml:space="preserve"><value>全部</value></data>
+  <data name="MainOpenSiteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>開啟來源網站</value></data>
+  <data name="MainWebsiteDialogTitle.Text" xml:space="preserve"><value>開啟來源網站</value></data>
+  <data name="MainWebsiteDialogCancelButton.Content" xml:space="preserve"><value>取消</value></data>
+  <data name="MainWebsiteDialogConfirmButton.Content" xml:space="preserve"><value>儲存並開啟</value></data>
+  <data name="MainPanelNoSources" xml:space="preserve"><value>暫無可用來源</value></data>
+  <data name="MainPanelOpenWebsiteTitleFormat" xml:space="preserve"><value>開啟「{0}」</value></data>
+  <data name="MainPanelFilterTooltip" xml:space="preserve"><value>篩選來源</value></data>
+  <data name="MainPanelFilterTooltipFiltered" xml:space="preserve"><value>篩選來源（已篩選）</value></data>
+  <data name="FollowingLiveHeader.Text" xml:space="preserve"><value>正在直播</value></data>
+  <data name="FeedItemWatchLaterButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>稍後再看</value></data>
+  <data name="FeedItemRemoveWatchLaterButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>從稍後再看移除</value></data>
+  <data name="FollowingEmptyTitle.Text" xml:space="preserve"><value>還沒有更新</value></data>
+  <data name="FollowingEmptyBody.Text" xml:space="preserve"><value>請先在設定中新增來源或登入網站帳號。</value></data>
+  <data name="HistoryEmptyTitle.Text" xml:space="preserve"><value>還沒有歷史記錄</value></data>
+  <data name="HistoryEmptyBody.Text" xml:space="preserve"><value>開啟過的更新會顯示在這裡。</value></data>
+  <data name="ViewLaterEmptyTitle.Text" xml:space="preserve"><value>稍後再看是空的</value></data>
+  <data name="ViewLaterEmptyBody.Text" xml:space="preserve"><value>在關注或歷史中儲存更新。</value></data>
+  <data name="FeedItemUnread" xml:space="preserve"><value>未讀</value></data>
+  <data name="RelativeTimeJustNow" xml:space="preserve"><value>剛剛</value></data>
+  <data name="RelativeTimeMinutesAgo" xml:space="preserve"><value>{0} 分鐘前</value></data>
+  <data name="RelativeTimeHoursAgo" xml:space="preserve"><value>{0} 小時前</value></data>
+  <data name="FeedItemOpenCreatorPage" xml:space="preserve"><value>開啟作者主頁</value></data>
+  <data name="FeedItemFollowCreator" xml:space="preserve"><value>關注作者</value></data>
+  <data name="FeedItemUnfollowCreator" xml:space="preserve"><value>取消關注</value></data>
+  <data name="FeedSourceItemCount" xml:space="preserve"><value>{0} 條</value></data>
+  <data name="FeedSourceUnreadCount" xml:space="preserve"><value>{0} 條未讀</value></data>
+  <data name="FeedSourceNoUnread" xml:space="preserve"><value>無未讀</value></data>
+  <data name="FeedSourcePluginFallback" xml:space="preserve"><value>外掛</value></data>
+  <data name="UnknownText" xml:space="preserve"><value>未知</value></data>
+  <data name="WebSignInWindowTitleFormat" xml:space="preserve"><value>{0} 登入</value></data>
+  <data name="PanelStatusFollowingError" xml:space="preserve"><value>關注清單：{0}</value></data>
+  <data name="PanelStatusLiveError" xml:space="preserve"><value>直播清單：{0}</value></data>
+  <data name="PanelStatusAutoAddSourceFailed" xml:space="preserve"><value>自動新增 {0} 來源失敗：{1}</value></data>
+  <data name="PanelStatusFollowedCreator" xml:space="preserve"><value>已關注 {0}</value></data>
+  <data name="PanelStatusUnfollowedCreator" xml:space="preserve"><value>已取消關注 {0}</value></data>
+  <data name="PanelStatusOpenUrlFailed" xml:space="preserve"><value>無法開啟該項目的網頁位址。</value></data>
+  <data name="PanelStatusInvalidUrl" xml:space="preserve"><value>該項目沒有有效的網頁位址。</value></data>
+  <data name="PanelStatusOpenUrlInBackgroundFailed" xml:space="preserve"><value>無法在背景開啟該項目的網頁位址。</value></data>
 </root>

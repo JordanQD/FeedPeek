@@ -39,6 +39,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock
+                                x:Uid="FollowingLiveHeader"
                                 FontSize="12"
                                 FontWeight="SemiBold"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -166,7 +167,7 @@
                             <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="{ThemeResource ListViewItemCornerRadius}">
                                 <Image Source="{x:Bind ImageSource}" Stretch="UniformToFill" />
                             </Border>
-                            <Button Width="28" Height="28" MinWidth="0" Margin="5" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="SaveButton_Click" DataContext="{x:Bind}" Style="{StaticResource OverlayIconButtonStyle}" ToolTipService.ToolTip="稍后再看">
+                            <Button x:Uid="FeedItemWatchLaterButton" Width="28" Height="28" MinWidth="0" Margin="5" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="SaveButton_Click" DataContext="{x:Bind}" Style="{StaticResource OverlayIconButtonStyle}" ToolTipService.ToolTip="稍后再看">
                                 <Button.Resources>
                                     <ResourceDictionary Source="ms-appx:///Styles/OverlayButtonThemeResources.xaml" />
                                 </Button.Resources>
@@ -193,11 +194,13 @@
                 Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                 Glyph="&#xE8A5;" />
             <TextBlock
+                x:Uid="FollowingEmptyTitle"
                 HorizontalAlignment="Center"
                 FontSize="14"
                 FontWeight="SemiBold"
                 Text="还没有更新" />
             <TextBlock
+                x:Uid="FollowingEmptyBody"
                 HorizontalAlignment="Center"
                 Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                 Text="请先在设置中添加来源或登录站点账户。" />

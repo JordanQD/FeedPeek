@@ -50,11 +50,11 @@ public sealed class FeedSourceRow : INotifyPropertyChanged
         private set => SetProperty(ref _unreadCount, value);
     }
 
-    public string ItemCountText => $"{ItemCount} 条";
+    public string ItemCountText => Helpers.LocalizationHelper.Format("FeedSourceItemCount", "{0} 条", ItemCount);
 
     public string UnreadCountText => UnreadCount > 0
-        ? $"{UnreadCount} 条未读"
-        : "无未读";
+        ? Helpers.LocalizationHelper.Format("FeedSourceUnreadCount", "{0} 条未读", UnreadCount)
+        : Helpers.LocalizationHelper.GetString("FeedSourceNoUnread", "无未读");
 
     public string SourcesDetail => $"{Endpoint} · {ItemCountText} · {UnreadCountText}";
 
@@ -91,7 +91,7 @@ public sealed class FeedSourceRow : INotifyPropertyChanged
     /// </summary>
     public string Category => string.Equals(ProviderId, RssProviderInfo.ProviderId, StringComparison.Ordinal)
         ? IsAtom ? "Atom" : "RSS"
-        : "插件";
+        : Helpers.LocalizationHelper.GetString("FeedSourcePluginFallback", "插件");
 
     private bool IsAtom => Source.Options is not null
         && Source.Options.TryGetValue(Services.FeedPeekPanelSession.RssFormatOption, out var format)

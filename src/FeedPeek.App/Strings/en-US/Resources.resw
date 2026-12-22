@@ -447,4 +447,44 @@
   <data name="NotificationCreatorUpdatesCard.Header" xml:space="preserve"><value>Update notifications</value></data>
   <data name="NotificationCreatorLiveCard.Header" xml:space="preserve"><value>Live notifications</value></data>
   <data name="NotificationCreatorRemoveCard.Header" xml:space="preserve"><value>Remove notification</value></data>
+  <data name="MainFilterButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Filter sources</value></data>
+  <data name="MainFilterAllItem.Text" xml:space="preserve"><value>All</value></data>
+  <data name="MainOpenSiteButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Open source website</value></data>
+  <data name="MainWebsiteDialogTitle.Text" xml:space="preserve"><value>Open source website</value></data>
+  <data name="MainWebsiteDialogCancelButton.Content" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MainWebsiteDialogConfirmButton.Content" xml:space="preserve"><value>Save and open</value></data>
+  <data name="MainPanelNoSources" xml:space="preserve"><value>No sources available</value></data>
+  <data name="MainPanelOpenWebsiteTitleFormat" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="MainPanelFilterTooltip" xml:space="preserve"><value>Filter sources</value></data>
+  <data name="MainPanelFilterTooltipFiltered" xml:space="preserve"><value>Filter sources (active)</value></data>
+  <data name="FollowingLiveHeader.Text" xml:space="preserve"><value>Live Now</value></data>
+  <data name="FeedItemWatchLaterButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Watch Later</value></data>
+  <data name="FeedItemRemoveWatchLaterButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Remove from Watch Later</value></data>
+  <data name="FollowingEmptyTitle.Text" xml:space="preserve"><value>No updates yet</value></data>
+  <data name="FollowingEmptyBody.Text" xml:space="preserve"><value>Add a source or sign in to a site in Settings first.</value></data>
+  <data name="HistoryEmptyTitle.Text" xml:space="preserve"><value>No history yet</value></data>
+  <data name="HistoryEmptyBody.Text" xml:space="preserve"><value>Updates you open will appear here.</value></data>
+  <data name="ViewLaterEmptyTitle.Text" xml:space="preserve"><value>Watch Later is empty</value></data>
+  <data name="ViewLaterEmptyBody.Text" xml:space="preserve"><value>Save updates from Following or History.</value></data>
+  <data name="FeedItemUnread" xml:space="preserve"><value>Unread</value></data>
+  <data name="RelativeTimeJustNow" xml:space="preserve"><value>Just now</value></data>
+  <data name="RelativeTimeMinutesAgo" xml:space="preserve"><value>{0}m ago</value></data>
+  <data name="RelativeTimeHoursAgo" xml:space="preserve"><value>{0}h ago</value></data>
+  <data name="FeedItemOpenCreatorPage" xml:space="preserve"><value>Open creator page</value></data>
+  <data name="FeedItemFollowCreator" xml:space="preserve"><value>Follow creator</value></data>
+  <data name="FeedItemUnfollowCreator" xml:space="preserve"><value>Unfollow creator</value></data>
+  <data name="FeedSourceItemCount" xml:space="preserve"><value>{0} items</value></data>
+  <data name="FeedSourceUnreadCount" xml:space="preserve"><value>{0} unread</value></data>
+  <data name="FeedSourceNoUnread" xml:space="preserve"><value>No unread</value></data>
+  <data name="FeedSourcePluginFallback" xml:space="preserve"><value>Plugin</value></data>
+  <data name="UnknownText" xml:space="preserve"><value>Unknown</value></data>
+  <data name="WebSignInWindowTitleFormat" xml:space="preserve"><value>Sign in to {0}</value></data>
+  <data name="PanelStatusFollowingError" xml:space="preserve"><value>Following: {0}</value></data>
+  <data name="PanelStatusLiveError" xml:space="preserve"><value>Live: {0}</value></data>
+  <data name="PanelStatusAutoAddSourceFailed" xml:space="preserve"><value>Failed to add {0} source: {1}</value></data>
+  <data name="PanelStatusFollowedCreator" xml:space="preserve"><value>Followed {0}</value></data>
+  <data name="PanelStatusUnfollowedCreator" xml:space="preserve"><value>Unfollowed {0}</value></data>
+  <data name="PanelStatusOpenUrlFailed" xml:space="preserve"><value>Could not open this item's web link.</value></data>
+  <data name="PanelStatusInvalidUrl" xml:space="preserve"><value>This item does not have a valid web link.</value></data>
+  <data name="PanelStatusOpenUrlInBackgroundFailed" xml:space="preserve"><value>Could not open this item's web link in the background.</value></data>
 </root>

@@ -55,7 +55,8 @@ public sealed partial class AboutSettingsPage : Page
         }
         catch
         {
-            return typeof(AboutSettingsPage).Assembly.GetName().Version?.ToString(3) ?? "未知";
+            return typeof(AboutSettingsPage).Assembly.GetName().Version?.ToString(3)
+            ?? LocalizationHelper.GetString("UnknownText", "未知");
         }
     }
 }

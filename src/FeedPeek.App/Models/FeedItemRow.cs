@@ -151,7 +151,9 @@ public sealed class FeedItemRow : INotifyPropertyChanged
 
     public double UnreadOpacity => IsUnread ? 1d : 0d;
 
-    public string ReadStateText => IsRead ? string.Empty : "未读";
+    public string ReadStateText => IsRead
+        ? string.Empty
+        : LocalizationHelper.GetString("FeedItemUnread", "未读");
 
     public string PublishedText => FormatPublishedTime(PublishedAt);
 
@@ -178,17 +180,17 @@ public sealed class FeedItemRow : INotifyPropertyChanged
         var delta = DateTimeOffset.Now - localTime;
         if (delta.TotalMinutes < 1)
         {
-            return "刚刚";
+            return LocalizationHelper.GetString("RelativeTimeJustNow", "刚刚");
         }
 
         if (delta.TotalHours < 1)
         {
-            return $"{Math.Max(1, (int)delta.TotalMinutes)} 分钟前";
+            return LocalizationHelper.Format("RelativeTimeMinutesAgo", "{0} 分钟前", Math.Max(1, (int)delta.TotalMinutes));
         }
 
         if (delta.TotalDays < 1)
         {
-            return $"{Math.Max(1, (int)delta.TotalHours)} 小时前";
+            return LocalizationHelper.Format("RelativeTimeHoursAgo", "{0} 小时前", Math.Max(1, (int)delta.TotalHours));
         }
 
         return localTime.Year == DateTimeOffset.Now.Year

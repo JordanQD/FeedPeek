@@ -57,7 +57,7 @@ internal static class FeedItemMenuHelper
         {
             var openCreator = new MenuFlyoutItem
             {
-                Text = "打开作者主页",
+                Text = LocalizationHelper.GetString("FeedItemOpenCreatorPage", "打开作者主页"),
                 Icon = new FontIcon { Glyph = "\uE77B" },
             };
             openCreator.Click += async (_, _) => await Launcher.LaunchUriAsync(authorUri);
@@ -69,9 +69,15 @@ internal static class FeedItemMenuHelper
             var action = await session.GetCreatorRelationActionAsync(item);
             if (action is not null)
             {
+                var relationText = action.ActionId switch
+                {
+                    "creator.follow" => LocalizationHelper.GetString("FeedItemFollowCreator", action.FallbackText),
+                    "creator.unfollow" => LocalizationHelper.GetString("FeedItemUnfollowCreator", action.FallbackText),
+                    _ => action.FallbackText,
+                };
                 var relationItem = new MenuFlyoutItem
                 {
-                    Text = action.FallbackText,
+                    Text = relationText,
                     Icon = new FontIcon
                     {
                         // E8FA AddFriend / E8F8 BlockContact read as the follow / unfollow pair.

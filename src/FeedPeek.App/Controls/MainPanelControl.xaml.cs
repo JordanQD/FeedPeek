@@ -182,7 +182,7 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
         var menu = new MenuFlyout();
         if (_filterEntries.Count == 0)
         {
-            menu.Items.Add(new MenuFlyoutItem { Text = "暂无可用来源", IsEnabled = false });
+            menu.Items.Add(new MenuFlyoutItem { Text = LocalizationHelper.GetString("MainPanelNoSources", "暂无可用来源"), IsEnabled = false });
         }
         else
         {
@@ -231,7 +231,7 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
 
         _websiteDialogKey = key;
         _websiteDialogName = displayName;
-        WebsiteDialogTitle.Text = $"打开「{displayName}」";
+        WebsiteDialogTitle.Text = LocalizationHelper.Format("MainPanelOpenWebsiteTitleFormat", "打开「{0}」", displayName);
         WebsiteDialogInput.Text = suggestedUrl ?? string.Empty;
         WebsiteDialogLayer.Visibility = Visibility.Visible;
         _websiteDialogTcs = new TaskCompletionSource<WebsiteDialogResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -391,7 +391,9 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
         var filtered = !string.IsNullOrWhiteSpace(current);
         ToolTipService.SetToolTip(
             FilterButton,
-            filtered ? "筛选来源（已筛选）" : "筛选来源");
+            filtered
+                ? LocalizationHelper.GetString("MainPanelFilterTooltipFiltered", "筛选来源（已筛选）")
+                : LocalizationHelper.GetString("MainPanelFilterTooltip", "筛选来源"));
 
         string? iconUrl = null;
         if (filtered)

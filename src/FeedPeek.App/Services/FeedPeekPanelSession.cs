@@ -506,7 +506,9 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
                     catch (OperationCanceledException) when (operationToken.IsCancellationRequested) { throw; }
                     catch (Exception exception)
                     {
-                        RaiseStatus($"关注列表：{DescribeError(exception)}", InfoBarSeverity.Error);
+                        RaiseStatus(
+                LocalizationHelper.Format("PanelStatusFollowingError", "关注列表：{0}", DescribeError(exception)),
+                InfoBarSeverity.Error);
                     }
                 }
 
@@ -534,7 +536,9 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
                     catch (OperationCanceledException) when (operationToken.IsCancellationRequested) { throw; }
                     catch (Exception exception)
                     {
-                        RaiseStatus($"直播列表：{DescribeError(exception)}", InfoBarSeverity.Error);
+                        RaiseStatus(
+                LocalizationHelper.Format("PanelStatusLiveError", "直播列表：{0}", DescribeError(exception)),
+                InfoBarSeverity.Error);
                         var currentContext = await _pluginRuntime.TryGetLiveCacheContextAsync(liveSubscription, operationToken)
                             .ConfigureAwait(false);
                         if (currentContext is null) continue;
@@ -619,7 +623,7 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
             catch (Exception exception)
             {
                 RaiseStatus(
-                    $"自动添加 {manifest.DisplayName} 来源失败：{DescribeError(exception)}",
+                    LocalizationHelper.Format("PanelStatusAutoAddSourceFailed", "自动添加 {0} 来源失败：{1}", manifest.DisplayName, DescribeError(exception)),
                     InfoBarSeverity.Warning);
             }
         }
@@ -864,8 +868,8 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
                     operationToken).ConfigureAwait(false);
                 RaiseStatus(
                     action.ActionId == "creator.follow"
-                        ? $"已关注 {item.AuthorName}"
-                        : $"已取消关注 {item.AuthorName}",
+                        ? LocalizationHelper.Format("PanelStatusFollowedCreator", "已关注 {0}", item.AuthorName)
+                        : LocalizationHelper.Format("PanelStatusUnfollowedCreator", "已取消关注 {0}", item.AuthorName),
                     InfoBarSeverity.Success);
             },
             cancellationToken);
@@ -1268,7 +1272,9 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
 
                 if (!await Launcher.LaunchUriAsync(uri))
                 {
-                    RaiseStatus("无法打开该条目的网页地址。", InfoBarSeverity.Warning);
+                    RaiseStatus(
+                        LocalizationHelper.GetString("PanelStatusOpenUrlFailed", "无法打开该条目的网页地址。"),
+                        InfoBarSeverity.Warning);
                 }
             },
             cancellationToken);
@@ -1288,7 +1294,9 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
 
         if (ResolveWebUri(item) is not Uri uri)
         {
-            RaiseStatus("该条目没有有效的网页地址。", InfoBarSeverity.Error);
+            RaiseStatus(
+                LocalizationHelper.GetString("PanelStatusInvalidUrl", "该条目没有有效的网页地址。"),
+                InfoBarSeverity.Error);
             return;
         }
 
@@ -1298,7 +1306,9 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
 
         if (!ShellUrlLauncher.TryOpenInBackground(uri.AbsoluteUri))
         {
-            RaiseStatus("无法在后台打开该条目的网页地址。", InfoBarSeverity.Warning);
+            RaiseStatus(
+                LocalizationHelper.GetString("PanelStatusOpenUrlInBackgroundFailed", "无法在后台打开该条目的网页地址。"),
+                InfoBarSeverity.Warning);
         }
 
         try

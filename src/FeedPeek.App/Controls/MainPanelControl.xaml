@@ -46,6 +46,7 @@
                 Spacing="4">
                 <Button
                     x:Name="FilterButton"
+                    x:Uid="MainFilterButton"
                     Width="32"
                     Height="32"
                     Padding="0"
@@ -62,6 +63,7 @@
                             <MenuFlyout.Items>
                                 <RadioMenuFlyoutItem
                                     x:Name="FilterAllItem"
+                                    x:Uid="MainFilterAllItem"
                                     GroupName="PanelSourceFilter"
                                     IsChecked="True"
                                     Text="全部"
@@ -73,6 +75,7 @@
                 </Button>
                 <Button
                     x:Name="OpenSiteButton"
+                    x:Uid="MainOpenSiteButton"
                     Width="32"
                     Height="32"
                     Padding="0"
@@ -158,6 +161,7 @@
                 <StackPanel Spacing="16">
                     <TextBlock
                         x:Name="WebsiteDialogTitle"
+                        x:Uid="MainWebsiteDialogTitle"
                         Style="{ThemeResource SubtitleTextBlockStyle}"
                         Text="打开源网站" />
                     <TextBox
@@ -166,10 +170,12 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                         <Button
                             x:Name="WebsiteDialogCancelButton"
+                            x:Uid="MainWebsiteDialogCancelButton"
                             Content="取消"
                             Click="WebsiteDialogCancelButton_Click" />
                         <Button
                             x:Name="WebsiteDialogConfirmButton"
+                            x:Uid="MainWebsiteDialogConfirmButton"
                             Content="保存并打开"
                             Style="{StaticResource AccentButtonStyle}"
                             Click="WebsiteDialogConfirmButton_Click" />

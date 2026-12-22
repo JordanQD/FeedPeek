@@ -43,7 +43,7 @@
                         </Grid>
                         <Grid Grid.Column="1" Width="128" Height="72" VerticalAlignment="Center">
                             <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="{ThemeResource ListViewItemCornerRadius}"><Image Source="{x:Bind ImageSource}" Stretch="UniformToFill" /></Border>
-                            <Button Width="28" Height="28" MinWidth="0" Margin="5" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="RemoveButton_Click" DataContext="{x:Bind}" Style="{StaticResource OverlayIconButtonStyle}" ToolTipService.ToolTip="从稍后再看移除">
+                            <Button x:Uid="FeedItemRemoveWatchLaterButton" Width="28" Height="28" MinWidth="0" Margin="5" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="RemoveButton_Click" DataContext="{x:Bind}" Style="{StaticResource OverlayIconButtonStyle}" ToolTipService.ToolTip="从稍后再看移除">
                                 <Button.Resources>
                                     <ResourceDictionary Source="ms-appx:///Styles/OverlayButtonThemeResources.xaml" />
                                 </Button.Resources>
@@ -58,8 +58,8 @@
 
         <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Visibility="Collapsed">
             <FontIcon HorizontalAlignment="Center" FontSize="28" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Glyph="&#xE734;" />
-            <TextBlock HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold" Text="稍后再看是空的" />
-            <TextBlock HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Text="在关注或历史中保存更新。" />
+            <TextBlock x:Uid="ViewLaterEmptyTitle" HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold" Text="稍后再看是空的" />
+            <TextBlock x:Uid="ViewLaterEmptyBody" HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorTertiaryBrush}" Text="在关注或历史中保存更新。" />
         </StackPanel>
     </Grid>
 </Page>
