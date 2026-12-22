@@ -602,13 +602,15 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
         }
 
         DisposeCurrentPage();
-        var transition = currentIndex > _previousSelectedPageIndex
-            ? SlideNavigationTransitionEffect.FromRight
-            : SlideNavigationTransitionEffect.FromLeft;
-        ContentFrame.Navigate(
-            pageType,
-            null,
-            new SlideNavigationTransitionInfo { Effect = transition });
+        NavigationTransitionInfo transitionInfo = _previousSelectedPageIndex < 0
+            ? new SuppressNavigationTransitionInfo()
+            : new SlideNavigationTransitionInfo
+            {
+                Effect = currentIndex > _previousSelectedPageIndex
+                    ? SlideNavigationTransitionEffect.FromRight
+                    : SlideNavigationTransitionEffect.FromLeft,
+            };
+        ContentFrame.Navigate(pageType, null, transitionInfo);
         _previousSelectedPageIndex = currentIndex;
 
         if (resetScrollPosition) ResetPageScrollPosition();
