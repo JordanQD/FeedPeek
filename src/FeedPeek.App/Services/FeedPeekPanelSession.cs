@@ -507,7 +507,7 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
                     catch (Exception exception)
                     {
                         RaiseStatus(
-                LocalizationHelper.Format("PanelStatusFollowingError", "关注列表：{0}", DescribeError(exception)),
+                LocalizationHelper.Format("PanelStatusFollowingError", DescribeError(exception)),
                 InfoBarSeverity.Error);
                     }
                 }
@@ -537,7 +537,7 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
                     catch (Exception exception)
                     {
                         RaiseStatus(
-                LocalizationHelper.Format("PanelStatusLiveError", "直播列表：{0}", DescribeError(exception)),
+                LocalizationHelper.Format("PanelStatusLiveError", DescribeError(exception)),
                 InfoBarSeverity.Error);
                         var currentContext = await _pluginRuntime.TryGetLiveCacheContextAsync(liveSubscription, operationToken)
                             .ConfigureAwait(false);
@@ -623,7 +623,7 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
             catch (Exception exception)
             {
                 RaiseStatus(
-                    LocalizationHelper.Format("PanelStatusAutoAddSourceFailed", "自动添加 {0} 来源失败：{1}", manifest.DisplayName, DescribeError(exception)),
+                    LocalizationHelper.Format("PanelStatusAutoAddSourceFailed", manifest.DisplayName, DescribeError(exception)),
                     InfoBarSeverity.Warning);
             }
         }
@@ -868,8 +868,8 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
                     operationToken).ConfigureAwait(false);
                 RaiseStatus(
                     action.ActionId == "creator.follow"
-                        ? LocalizationHelper.Format("PanelStatusFollowedCreator", "已关注 {0}", item.AuthorName)
-                        : LocalizationHelper.Format("PanelStatusUnfollowedCreator", "已取消关注 {0}", item.AuthorName),
+                        ? LocalizationHelper.Format("PanelStatusFollowedCreator", item.AuthorName)
+                        : LocalizationHelper.Format("PanelStatusUnfollowedCreator", item.AuthorName),
                     InfoBarSeverity.Success);
             },
             cancellationToken);

@@ -62,7 +62,7 @@ public sealed partial class WebSignInWindow : Window
 
             _login = _pluginRuntime.GetLoginDescriptor(_pluginId, _credentialProfileId);
             await _pluginRuntime.BeginAuthenticationAsync(_pluginId, _credentialProfileId);
-            _appWindow.Title = LocalizationHelper.Format("WebSignInWindowTitleFormat", "{0} 登录", _login.DisplayName);
+            _appWindow.Title = LocalizationHelper.Format("WebSignInWindowTitleFormat", _login.DisplayName);
             titleBar.Title = _appWindow.Title;
             foreach (var domain in _login.Auth.CookieDomains)
             {

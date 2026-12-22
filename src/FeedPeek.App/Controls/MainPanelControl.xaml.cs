@@ -231,7 +231,7 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
 
         _websiteDialogKey = key;
         _websiteDialogName = displayName;
-        WebsiteDialogTitle.Text = LocalizationHelper.Format("MainPanelOpenWebsiteTitleFormat", "打开「{0}」", displayName);
+        WebsiteDialogTitle.Text = LocalizationHelper.Format("MainPanelOpenWebsiteTitleFormat", displayName);
         WebsiteDialogInput.Text = suggestedUrl ?? string.Empty;
         WebsiteDialogLayer.Visibility = Visibility.Visible;
         _websiteDialogTcs = new TaskCompletionSource<WebsiteDialogResult>(TaskCreationOptions.RunContinuationsAsynchronously);

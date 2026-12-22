@@ -185,12 +185,12 @@ public sealed class FeedItemRow : INotifyPropertyChanged
 
         if (delta.TotalHours < 1)
         {
-            return LocalizationHelper.Format("RelativeTimeMinutesAgo", "{0} 分钟前", Math.Max(1, (int)delta.TotalMinutes));
+            return LocalizationHelper.Format("RelativeTimeMinutesAgo", Math.Max(1, (int)delta.TotalMinutes));
         }
 
         if (delta.TotalDays < 1)
         {
-            return LocalizationHelper.Format("RelativeTimeHoursAgo", "{0} 小时前", Math.Max(1, (int)delta.TotalHours));
+            return LocalizationHelper.Format("RelativeTimeHoursAgo", Math.Max(1, (int)delta.TotalHours));
         }
 
         return localTime.Year == DateTimeOffset.Now.Year

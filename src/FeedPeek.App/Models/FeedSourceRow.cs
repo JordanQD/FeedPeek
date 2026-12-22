@@ -50,10 +50,10 @@ public sealed class FeedSourceRow : INotifyPropertyChanged
         private set => SetProperty(ref _unreadCount, value);
     }
 
-    public string ItemCountText => Helpers.LocalizationHelper.Format("FeedSourceItemCount", "{0} 条", ItemCount);
+    public string ItemCountText => Helpers.LocalizationHelper.Format("FeedSourceItemCount", ItemCount);
 
     public string UnreadCountText => UnreadCount > 0
-        ? Helpers.LocalizationHelper.Format("FeedSourceUnreadCount", "{0} 条未读", UnreadCount)
+        ? Helpers.LocalizationHelper.Format("FeedSourceUnreadCount", UnreadCount)
         : Helpers.LocalizationHelper.GetString("FeedSourceNoUnread", "无未读");
 
     public string SourcesDetail => $"{Endpoint} · {ItemCountText} · {UnreadCountText}";
