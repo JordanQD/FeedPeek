@@ -12,7 +12,7 @@
   <Identity
     Name="JordanQD.FeedPeek.Preview"
     Publisher="CN=55B82F9D-39B5-4EC7-8696-862731CE35AA"
-    Version="2.0.1.0" />
+    Version="2.1.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="d3bc2fc5-55c8-4f8d-9b41-b334f399490b" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
