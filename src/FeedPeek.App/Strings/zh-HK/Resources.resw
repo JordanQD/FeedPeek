@@ -360,4 +360,76 @@
   <data name="OobeSourcesInstalled" xml:space="preserve"><value>已安裝外掛程式。</value></data>
   <data name="OobeSourcesPluginCount" xml:space="preserve"><value>{0} 個來源</value></data>
   <data name="OobeLiveSectionCard.Header" xml:space="preserve"><value>正在直播</value></data>
+
+  <data name="SettingsSourcesNavItem.Content" xml:space="preserve"><value>來源</value></data>
+  <data name="SourcesPageTitle.Text" xml:space="preserve"><value>來源</value></data>
+  <data name="SourcesAddSectionHeader.Text" xml:space="preserve"><value>新增來源</value></data>
+  <data name="SourcesAddressCard.Header" xml:space="preserve"><value>訂閱網址</value></data>
+  <data name="SourcesAddressCard.Description" xml:space="preserve"><value>輸入 RSS 網址或直播間連結</value></data>
+  <data name="SourcesAddButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>新增訂閱</value></data>
+  <data name="SourcesPluginFolderCard.Header" xml:space="preserve"><value>外掛資料夾</value></data>
+  <data name="SourcesPluginFolderCard.Description" xml:space="preserve"><value>從本機資料夾安裝外掛</value></data>
+  <data name="SourcesInstallPluginButton.Content" xml:space="preserve"><value>從資料夾選擇</value></data>
+  <data name="SourcesAddressEmptyWarning" xml:space="preserve"><value>請輸入 RSS 網址或直播間連結。</value></data>
+  <data name="SourcesSubscriptionAdded" xml:space="preserve"><value>已新增訂閱。</value></data>
+  <data name="SourcesPluginInstalledFormat" xml:space="preserve"><value>已安裝 {0}。</value></data>
+
+  <data name="SourceDetailIconButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>變更圖示</value></data>
+  <data name="SourceDetailPickIconMenuItem.Text" xml:space="preserve"><value>從檔案選擇圖示</value></data>
+  <data name="SourceDetailResetIconMenuItem.Text" xml:space="preserve"><value>還原預設圖示</value></data>
+  <data name="SourceDetailAddressCard.Header" xml:space="preserve"><value>來源連結</value></data>
+  <data name="SourceDetailAddressCard.Description" xml:space="preserve"><value>修改後自動更新名稱和圖示</value></data>
+  <data name="SourceDetailEndpointTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>來源連結</value></data>
+  <data name="SourceDetailSaveEndpointButton.Content" xml:space="preserve"><value>儲存</value></data>
+  <data name="SourceDetailSaveEndpointButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>儲存來源連結</value></data>
+  <data name="SourceDetailWebsiteCard.Header" xml:space="preserve"><value>開啟的網頁</value></data>
+  <data name="SourceDetailWebsiteCard.Description" xml:space="preserve"><value>點擊「開啟來源網站」時前往的網址</value></data>
+  <data name="SourceDetailWebsiteBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>開啟的網頁</value></data>
+  <data name="SourceDetailSaveWebsiteButton.Content" xml:space="preserve"><value>儲存</value></data>
+  <data name="SourceDetailPluginCard.Header" xml:space="preserve"><value>所屬外掛</value></data>
+  <data name="SourceDetailDeleteCard.Header" xml:space="preserve"><value>刪除來源</value></data>
+  <data name="SourceDetailDeleteCard.Description" xml:space="preserve"><value>刪除此來源及其本機快取</value></data>
+  <data name="SourceDetailDeleteButton.Content" xml:space="preserve"><value>刪除來源</value></data>
+  <data name="SourceDetailWebsiteSaved" xml:space="preserve"><value>已儲存開啟的網頁。</value></data>
+  <data name="SourceDetailMissingInfo" xml:space="preserve"><value>缺少來源資訊。</value></data>
+  <data name="SourceDetailDeleted" xml:space="preserve"><value>來源已被刪除。</value></data>
+  <data name="SourceDetailIconUpdated" xml:space="preserve"><value>圖示已更新。</value></data>
+  <data name="SourceDetailIconReset" xml:space="preserve"><value>已還原預設圖示。</value></data>
+  <data name="SourceDetailInvalidEndpoint" xml:space="preserve"><value>請輸入有效的來源連結。</value></data>
+  <data name="SourceDetailEndpointUpdated" xml:space="preserve"><value>來源連結、名稱和圖示已更新。</value></data>
+  <data name="SourceDetailDeleteDialogTitle" xml:space="preserve"><value>刪除來源</value></data>
+  <data name="SourceDetailDeleteDialogContent" xml:space="preserve"><value>刪除 {0}？該來源的本機快取也會刪除。</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>刪除</value></data>
+
+  <data name="PluginDetailIconButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>變更圖示</value></data>
+  <data name="PluginDetailPickIconMenuItem.Text" xml:space="preserve"><value>從檔案選擇圖示</value></data>
+  <data name="PluginDetailResetIconMenuItem.Text" xml:space="preserve"><value>還原預設圖示</value></data>
+  <data name="PluginDetailIdCard.Header" xml:space="preserve"><value>外掛識別碼</value></data>
+  <data name="PluginDetailLoginCard.Header" xml:space="preserve"><value>登入狀態</value></data>
+  <data name="PluginDetailWebsiteCard.Header" xml:space="preserve"><value>開啟的網頁</value></data>
+  <data name="PluginDetailWebsiteCard.Description" xml:space="preserve"><value>點擊「開啟來源網站」時前往的網址</value></data>
+  <data name="PluginDetailWebsiteBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>開啟的網頁</value></data>
+  <data name="PluginDetailSaveWebsiteButton.Content" xml:space="preserve"><value>儲存</value></data>
+  <data name="PluginDetailDeleteCard.Header" xml:space="preserve"><value>刪除外掛</value></data>
+  <data name="PluginDetailDeleteCard.Description" xml:space="preserve"><value>刪除外掛及其來源和本機快取</value></data>
+  <data name="PluginDetailDeleteButton.Content" xml:space="preserve"><value>刪除外掛</value></data>
+  <data name="PluginDetailMissingId" xml:space="preserve"><value>缺少外掛識別碼。</value></data>
+  <data name="PluginDetailNotFound" xml:space="preserve"><value>外掛不存在或已解除安裝。</value></data>
+  <data name="PluginDetailSignedIn" xml:space="preserve"><value>已登入</value></data>
+  <data name="PluginDetailSignedOut" xml:space="preserve"><value>未登入</value></data>
+  <data name="PluginDetailSignIn" xml:space="preserve"><value>登入</value></data>
+  <data name="PluginDetailSignOut" xml:space="preserve"><value>登出</value></data>
+  <data name="PluginDetailSignOutDialogTitle" xml:space="preserve"><value>登出 {0}</value></data>
+  <data name="PluginDetailSignOutDialogContent" xml:space="preserve"><value>登出後將清除該帳號的登入狀態與本機快取。</value></data>
+  <data name="PluginDetailSignOutConfirm" xml:space="preserve"><value>登出</value></data>
+  <data name="PluginDetailSignedOutStatus" xml:space="preserve"><value>已登出。</value></data>
+  <data name="PluginDetailDeleteDialogTitle" xml:space="preserve"><value>刪除外掛</value></data>
+  <data name="PluginDetailDeleteDialogContent" xml:space="preserve"><value>刪除 {0}？該外掛的來源和本機快取也會刪除。</value></data>
+  <data name="PluginDetailDeletedStatus" xml:space="preserve"><value>外掛已刪除。</value></data>
+  <data name="PluginDetailSignInSaved" xml:space="preserve"><value>登入狀態已儲存。</value></data>
+  <data name="PluginVersionFormat" xml:space="preserve"><value>版本 {0}</value></data>
+  <data name="PluginStatusNeedsAttention" xml:space="preserve"><value>需要處理</value></data>
+  <data name="PluginStatusEnabled" xml:space="preserve"><value>已啟用</value></data>
+  <data name="PluginStatusDisabled" xml:space="preserve"><value>已停用</value></data>
+  <data name="NotificationSelectedCreatorCountFormat" xml:space="preserve"><value>{0} 人</value></data>
 </root>

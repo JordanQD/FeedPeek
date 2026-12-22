@@ -81,6 +81,7 @@
                     Icon="Setting"
                     Tag="general" />
                 <NavigationViewItem
+                    x:Uid="SettingsSourcesNavItem"
                     Content="来源"
                     Tag="sources">
                     <NavigationViewItem.Icon>

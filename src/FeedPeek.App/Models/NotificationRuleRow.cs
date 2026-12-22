@@ -1,4 +1,4 @@
-﻿using FeedPeek.Core.Models;
+using FeedPeek.Core.Models;
 using FeedPeek.Helpers;
 using Microsoft.UI.Xaml.Media;
 using System.Linq;
@@ -123,7 +123,7 @@ public sealed class NotificationRuleRow
     {
         var scopeText = scope == CreatorNotificationScope.AllFollowing
             ? L("NotificationAllFollowingCreators", "全部已关注作者")
-            : L("NotificationSelectedCreators", "自选作者") + $" · {SelectedCreatorCount} 人";
+            : L("NotificationSelectedCreators", "自选作者") + " · " + LocalizationHelper.Format("NotificationSelectedCreatorCountFormat", SelectedCreatorCount);
         return L(key, fallback) + " " + scopeText + (scope == CreatorNotificationScope.AllFollowing
             ? " " + L(enabled ? "On" : "Off", enabled ? "开" : "关") : string.Empty);
     }

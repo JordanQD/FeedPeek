@@ -63,7 +63,7 @@ public sealed partial class PluginDetailPage : Page, IDisposable
 
         AppSettings.SetPluginWebsite(_pluginId, WebsiteBox.Text);
         WebsiteBox.Text = AppSettings.GetPluginWebsite(_pluginId) ?? _plugin?.Manifest?.Website ?? string.Empty;
-        ShowStatus("已保存打开的网页。", InfoBarSeverity.Success);
+        ShowStatus(LocalizationHelper.GetString("SourceDetailWebsiteSaved", "已保存打开的网页。"), InfoBarSeverity.Success);
     }
 
     private void OnWebsiteSettingsChanged(object? sender, EventArgs e)
@@ -90,7 +90,7 @@ public sealed partial class PluginDetailPage : Page, IDisposable
         {
             if (string.IsNullOrEmpty(_pluginId))
             {
-                ShowStatus("缺少插件标识。", InfoBarSeverity.Warning);
+                ShowStatus(LocalizationHelper.GetString("PluginDetailMissingId", "缺少插件标识。"), InfoBarSeverity.Warning);
                 return;
             }
 
@@ -100,19 +100,19 @@ public sealed partial class PluginDetailPage : Page, IDisposable
             var entry = entries.FirstOrDefault(item => item.PluginId == _pluginId);
             if (entry is null)
             {
-                ShowStatus("插件不存在或已卸载。", InfoBarSeverity.Error);
+                ShowStatus(LocalizationHelper.GetString("PluginDetailNotFound", "插件不存在或已卸载。"), InfoBarSeverity.Error);
                 return;
             }
 
             _plugin = new PluginSettingsRow(entry);
             _defaultIconUri = _plugin.DefaultIconUri;
             HeroName.Text = _plugin.DisplayName;
-            HeroVersion.Text = string.IsNullOrWhiteSpace(_plugin.Version) ? string.Empty : $"版本 {_plugin.Version}";
+            HeroVersion.Text = string.IsNullOrWhiteSpace(_plugin.Version) ? string.Empty : LocalizationHelper.Format("PluginVersionFormat", _plugin.Version);
             WebsiteCard.Visibility = string.IsNullOrWhiteSpace(_plugin.Manifest?.Website)
                 ? Visibility.Collapsed
                 : Visibility.Visible;
             WebsiteBox.Text = AppSettings.GetPluginWebsite(_pluginId) ?? _plugin.Manifest?.Website ?? string.Empty;
-            PluginCard.Header = "插件标识";
+            PluginCard.Header = LocalizationHelper.GetString("PluginDetailIdCard.Header", "插件标识");
             PluginCard.Description = _plugin.PluginId;
             IconPicture.ProfilePicture = CreateImageSource(_plugin.IconUri);
 
@@ -125,8 +125,8 @@ public sealed partial class PluginDetailPage : Page, IDisposable
             {
                 var profileId = GetSharedCredentialProfileId(_plugin.PluginId);
                 var loggedIn = await _accountRuntime.HasCredentialsAsync(_plugin.PluginId, profileId);
-                LoginCard.Description = loggedIn ? "已登录" : "未登录";
-                LoginButton.Content = loggedIn ? "退出" : "登录";
+                LoginCard.Description = LocalizationHelper.GetString(loggedIn ? "PluginDetailSignedIn" : "PluginDetailSignedOut", loggedIn ? "已登录" : "未登录");
+                LoginButton.Content = LocalizationHelper.GetString(loggedIn ? "PluginDetailSignOut" : "PluginDetailSignIn", loggedIn ? "退出" : "登录");
             }
         }
         catch (Exception ex)
@@ -146,16 +146,16 @@ public sealed partial class PluginDetailPage : Page, IDisposable
                 var dialog = new ContentDialog
                 {
                     XamlRoot = XamlRoot,
-                    Title = $"退出 {_plugin.DisplayName}",
-                    Content = "退出后将清除该账号的登录状态与本地缓存。",
-                    PrimaryButtonText = "退出登录",
-                    CloseButtonText = "取消",
+                    Title = LocalizationHelper.Format("PluginDetailSignOutDialogTitle", _plugin.DisplayName),
+                    Content = LocalizationHelper.GetString("PluginDetailSignOutDialogContent", "退出后将清除该账号的登录状态与本地缓存。"),
+                    PrimaryButtonText = LocalizationHelper.GetString("PluginDetailSignOutConfirm", "退出登录"),
+                    CloseButtonText = LocalizationHelper.GetString("CancelButton", "取消"),
                 };
                 if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
                 await _session.ClearPluginCredentialsAsync(_plugin.PluginId, profileId);
-                LoginCard.Description = "未登录";
-                LoginButton.Content = "登录";
-                ShowStatus("已退出登录。", InfoBarSeverity.Success);
+                LoginCard.Description = LocalizationHelper.GetString("PluginDetailSignedOut", "未登录");
+                LoginButton.Content = LocalizationHelper.GetString("PluginDetailSignIn", "登录");
+                ShowStatus(LocalizationHelper.GetString("PluginDetailSignedOutStatus", "已退出登录。"), InfoBarSeverity.Success);
                 return;
             }
 
@@ -187,7 +187,7 @@ public sealed partial class PluginDetailPage : Page, IDisposable
             var iconUri = await StoreIconFileAsync(file);
             AppSettings.SetPluginIcon(_plugin.PluginId, iconUri);
             IconPicture.ProfilePicture = CreateImageSource(iconUri);
-            ShowStatus("图标已更新。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.GetString("SourceDetailIconUpdated", "图标已更新。"), InfoBarSeverity.Success);
         });
     }
 
@@ -198,7 +198,7 @@ public sealed partial class PluginDetailPage : Page, IDisposable
         {
             AppSettings.SetPluginIcon(_plugin.PluginId, null);
             IconPicture.ProfilePicture = CreateImageSource(_defaultIconUri);
-            ShowStatus("已恢复默认图标。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.GetString("SourceDetailIconReset", "已恢复默认图标。"), InfoBarSeverity.Success);
             return Task.CompletedTask;
         });
     }
@@ -240,10 +240,10 @@ public sealed partial class PluginDetailPage : Page, IDisposable
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "删除插件",
-            Content = $"删除 {_plugin.DisplayName}？该插件的来源和本地缓存也会删除。",
-            PrimaryButtonText = "删除",
-            CloseButtonText = "取消",
+            Title = LocalizationHelper.GetString("PluginDetailDeleteDialogTitle", "删除插件"),
+            Content = LocalizationHelper.Format("PluginDetailDeleteDialogContent", _plugin.DisplayName),
+            PrimaryButtonText = LocalizationHelper.GetString("DeleteButton", "删除"),
+            CloseButtonText = LocalizationHelper.GetString("CancelButton", "取消"),
             DefaultButton = ContentDialogButton.Close,
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
@@ -254,7 +254,7 @@ public sealed partial class PluginDetailPage : Page, IDisposable
                 GetSharedCredentialProfileId(_plugin.PluginId));
             await _session.DeletePluginSourcesAsync(_plugin.PluginId);
             await _installations.UninstallAsync(_plugin.PluginId);
-            ShowStatus("插件已删除。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.GetString("PluginDetailDeletedStatus", "插件已删除。"), InfoBarSeverity.Success);
             DispatcherQueue.TryEnqueue(() =>
             {
                 if (Frame.CanGoBack) Frame.GoBack();
@@ -265,9 +265,9 @@ public sealed partial class PluginDetailPage : Page, IDisposable
     private void SignInWindow_SignInSucceeded(object? sender, EventArgs e)
         => DispatcherQueue.TryEnqueue(() =>
         {
-            LoginCard.Description = "已登录";
-            LoginButton.Content = "退出";
-            ShowStatus("登录状态已保存。", InfoBarSeverity.Success);
+            LoginCard.Description = LocalizationHelper.GetString("PluginDetailSignedIn", "已登录");
+            LoginButton.Content = LocalizationHelper.GetString("PluginDetailSignOut", "退出");
+            ShowStatus(LocalizationHelper.GetString("PluginDetailSignInSaved", "登录状态已保存。"), InfoBarSeverity.Success);
         });
 
     private void SignInWindow_Closed(object sender, WindowEventArgs args)

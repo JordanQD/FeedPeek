@@ -52,12 +52,13 @@
             <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,16">
                 <Button
                     x:Name="IconButton"
+                    x:Uid="PluginDetailIconButton"
                     Style="{StaticResource IconButtonStyle}"
                     ToolTipService.ToolTip="修改图标">
                     <Button.Flyout>
                         <MenuFlyout>
-                            <MenuFlyoutItem Text="从文件选择图标" Click="PickIconFile_Click" />
-                            <MenuFlyoutItem Text="恢复默认图标" Click="ResetIcon_Click" />
+                            <MenuFlyoutItem x:Uid="PluginDetailPickIconMenuItem" Text="从文件选择图标" Click="PickIconFile_Click" />
+                            <MenuFlyoutItem x:Uid="PluginDetailResetIconMenuItem" Text="恢复默认图标" Click="ResetIcon_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
                     <Grid Width="96" Height="96" PointerEntered="IconGrid_PointerEntered" PointerExited="IconGrid_PointerExited">
@@ -88,8 +89,8 @@
 
             <controls:SettingsCard
                 x:Name="PluginCard"
-                Description="版本"
-                Header="插件">
+                x:Uid="PluginDetailIdCard"
+                Header="插件标识">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE74C;" />
                 </controls:SettingsCard.HeaderIcon>
@@ -97,6 +98,7 @@
 
             <controls:SettingsCard
                 x:Name="LoginCard"
+                x:Uid="PluginDetailLoginCard"
                 Header="登录状态">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE77B;" />
@@ -113,6 +115,7 @@
                 </Grid.RowDefinitions>
             <controls:SettingsCard
                 x:Name="WebsiteCard"
+                x:Uid="PluginDetailWebsiteCard"
                 Grid.Row="0"
                 Visibility="Collapsed"
                 Margin="0,0,0,4"
@@ -128,11 +131,13 @@
                     </Grid.ColumnDefinitions>
                     <TextBox
                         x:Name="WebsiteBox"
+                        x:Uid="PluginDetailWebsiteBox"
                         PlaceholderText="https://"
                         AutomationProperties.AutomationId="PluginWebsiteBox"
                         AutomationProperties.Name="打开的网页" />
                     <Button
                         x:Name="SaveWebsiteButton"
+                        x:Uid="PluginDetailSaveWebsiteButton"
                         Grid.Column="1"
                         Click="SaveWebsiteButton_Click"
                         Content="保存" />
@@ -140,6 +145,7 @@
             </controls:SettingsCard>
 
             <controls:SettingsCard
+                x:Uid="PluginDetailDeleteCard"
                 Grid.Row="1"
                 Description="删除插件及其来源和本地缓存"
                 Header="删除插件">
@@ -148,6 +154,7 @@
                 </controls:SettingsCard.HeaderIcon>
                 <Button
                     x:Name="DeletePluginButton"
+                    x:Uid="PluginDetailDeleteButton"
                     Content="删除插件"
                     Click="DeletePluginButton_Click" />
             </controls:SettingsCard>

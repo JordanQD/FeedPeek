@@ -50,12 +50,13 @@
             <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,16">
                 <Button
                     x:Name="IconButton"
+                    x:Uid="SourceDetailIconButton"
                     Style="{StaticResource IconButtonStyle}"
                     ToolTipService.ToolTip="修改图标">
                     <Button.Flyout>
                         <MenuFlyout>
-                            <MenuFlyoutItem Text="从文件选择图标" Click="PickIconFile_Click" />
-                            <MenuFlyoutItem Text="恢复默认图标" Click="ResetIcon_Click" />
+                            <MenuFlyoutItem x:Uid="SourceDetailPickIconMenuItem" Text="从文件选择图标" Click="PickIconFile_Click" />
+                            <MenuFlyoutItem x:Uid="SourceDetailResetIconMenuItem" Text="恢复默认图标" Click="ResetIcon_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
                     <Grid Width="96" Height="96" PointerEntered="IconGrid_PointerEntered" PointerExited="IconGrid_PointerExited">
@@ -91,6 +92,7 @@
 
             <controls:SettingsCard
                 x:Name="SourceAddressCard"
+                x:Uid="SourceDetailAddressCard"
                 Grid.Row="0"
                 Visibility="Collapsed"
                 Description="修改后自动更新名称和图标"
@@ -105,10 +107,12 @@
                     </Grid.ColumnDefinitions>
                     <TextBox
                         x:Name="EndpointTextBox"
+                        x:Uid="SourceDetailEndpointTextBox"
                         AutomationProperties.Name="源链接"
                         PlaceholderText="https://example.com/feed.xml" />
                     <Button
                         x:Name="SaveEndpointButton"
+                        x:Uid="SourceDetailSaveEndpointButton"
                         AutomationProperties.Name="保存源链接"
                         Grid.Column="1"
                         Click="SaveEndpointButton_Click"
@@ -118,6 +122,7 @@
 
             <controls:SettingsCard
                 x:Name="WebsiteCard"
+                x:Uid="SourceDetailWebsiteCard"
                 Grid.Row="1"
                 Visibility="Collapsed"
                 Description="点击「打开源网站」时跳转的网址"
@@ -132,11 +137,13 @@
                     </Grid.ColumnDefinitions>
                     <TextBox
                         x:Name="WebsiteBox"
+                        x:Uid="SourceDetailWebsiteBox"
                         PlaceholderText="https://"
                         AutomationProperties.AutomationId="SourceWebsiteBox"
                         AutomationProperties.Name="打开的网页" />
                     <Button
                         x:Name="SaveWebsiteButton"
+                        x:Uid="SourceDetailSaveWebsiteButton"
                         Grid.Column="1"
                         Click="SaveWebsiteButton_Click"
                         Content="保存" />
@@ -145,6 +152,7 @@
 
             <controls:SettingsCard
                 x:Name="PluginCard"
+                x:Uid="SourceDetailPluginCard"
                 Grid.Row="2"
                 Visibility="Collapsed"
                 Header="所属插件"
@@ -163,6 +171,7 @@
             </Grid>
 
             <controls:SettingsCard
+                x:Uid="SourceDetailDeleteCard"
                 Description="删除该来源及其本地缓存"
                 Header="删除来源">
                 <controls:SettingsCard.HeaderIcon>
@@ -170,6 +179,7 @@
                 </controls:SettingsCard.HeaderIcon>
                 <Button
                     x:Name="DeleteSourceButton"
+                    x:Uid="SourceDetailDeleteButton"
                     Content="删除来源"
                     Click="DeleteSourceButton_Click" />
             </controls:SettingsCard>

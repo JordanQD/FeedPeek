@@ -105,7 +105,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
                 WebsiteBox.Text);
             var trimmed = WebsiteBox.Text?.Trim();
             WebsiteBox.Text = trimmed ?? string.Empty;
-            ShowStatus("已保存打开的网页。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.GetString("SourceDetailWebsiteSaved", "已保存打开的网页。"), InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
@@ -117,7 +117,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
     {
         if (_source is null)
         {
-            ShowStatus("缺少来源信息。", InfoBarSeverity.Warning);
+            ShowStatus(LocalizationHelper.GetString("SourceDetailMissingInfo", "缺少来源信息。"), InfoBarSeverity.Warning);
             return;
         }
 
@@ -125,7 +125,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
         {
             await _session.InitializeAsync();
             _source = (await _session.GetSourcesAsync()).FirstOrDefault(item => item.ProviderId == _source.ProviderId
-                && item.SourceId == _source.SourceId) ?? throw new InvalidOperationException("来源已被删除。");
+                && item.SourceId == _source.SourceId) ?? throw new InvalidOperationException(LocalizationHelper.GetString("SourceDetailDeleted", "来源已被删除。"));
             if (_disposed) return;
 
             HeroName.Text = _source.DisplayName;
@@ -160,7 +160,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
                 PluginCard.IsClickEnabled = _plugin is not null;
                 HeroCategory.Text = new SourceSettingsRow(_source, _plugin).Detail;
                 PluginNameText.Text = _plugin?.DisplayName ?? _source.ProviderId;
-                PluginVersionText.Text = plugin is null ? string.Empty : $"版本 {plugin.Version}";
+                PluginVersionText.Text = plugin is null ? string.Empty : LocalizationHelper.Format("PluginVersionFormat", plugin.Version);
             }
 
             var sourceWebsite = GetSourceWebsite(_source);
@@ -211,7 +211,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
             var iconUri = await StoreIconFileAsync(file);
             await _session.UpdateSourceIconAsync(_source.ProviderId, _source.SourceId, iconUri);
             IconPicture.ProfilePicture = CreateImageSource(iconUri);
-            ShowStatus("图标已更新。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.GetString("SourceDetailIconUpdated", "图标已更新。"), InfoBarSeverity.Success);
         });
     }
 
@@ -222,7 +222,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
         {
             await _session.UpdateSourceIconAsync(_source.ProviderId, _source.SourceId, null);
             IconPicture.ProfilePicture = null;
-            ShowStatus("已恢复默认图标。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.GetString("SourceDetailIconReset", "已恢复默认图标。"), InfoBarSeverity.Success);
         });
     }
 
@@ -294,7 +294,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
         var endpoint = EndpointTextBox.Text.Trim();
         if (!SourceAddress.TryParseWebUri(endpoint, out _))
         {
-            ShowStatus("请输入有效的源链接。", InfoBarSeverity.Warning);
+            ShowStatus(LocalizationHelper.GetString("SourceDetailInvalidEndpoint", "请输入有效的源链接。"), InfoBarSeverity.Warning);
             return;
         }
 
@@ -303,7 +303,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
             _source = await _session.UpdateSourceAddressAsync(_source.ProviderId, _source.SourceId, endpoint);
             if (_disposed) return;
             await LoadAsync();
-            ShowStatus("源链接、名称和图标已更新。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.GetString("SourceDetailEndpointUpdated", "源链接、名称和图标已更新。"), InfoBarSeverity.Success);
         });
     }
 
@@ -313,10 +313,10 @@ public sealed partial class SourceDetailPage : Page, IDisposable
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "删除来源",
-            Content = $"删除 {_source.DisplayName}？该来源的本地缓存也会删除。",
-            PrimaryButtonText = "删除",
-            CloseButtonText = "取消",
+            Title = LocalizationHelper.GetString("SourceDetailDeleteDialogTitle", "删除来源"),
+            Content = LocalizationHelper.Format("SourceDetailDeleteDialogContent", _source.DisplayName),
+            PrimaryButtonText = LocalizationHelper.GetString("DeleteButton", "删除"),
+            CloseButtonText = LocalizationHelper.GetString("CancelButton", "取消"),
             DefaultButton = ContentDialogButton.Close,
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;

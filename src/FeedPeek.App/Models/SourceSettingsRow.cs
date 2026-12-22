@@ -34,12 +34,14 @@ public sealed class SourceSettingsRow
             && source.Feeds.Any(feed => string.Equals(feed.Kind, "live", StringComparison.Ordinal)))
         {
             SortOrder = 1;
-            Detail = plugin is null ? "直播间" : $"直播间 · {plugin.DisplayName}";
+            var kind = LocalizationHelper.GetString("NotificationRoomKind", "直播间");
+            Detail = plugin is null ? kind : $"{kind} · {plugin.DisplayName}";
         }
         else
         {
             SortOrder = 0;
-            Detail = plugin is null ? "网站订阅" : $"网站订阅 · {plugin.DisplayName}";
+            var kind = LocalizationHelper.GetString("NotificationWebsiteKind", "网站订阅");
+            Detail = plugin is null ? kind : $"{kind} · {plugin.DisplayName}";
         }
 
         OpensPluginDetails = SortOrder == 0 && plugin is not null

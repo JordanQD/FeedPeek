@@ -96,7 +96,7 @@ public sealed partial class SourcesSettingsPage : Page, IDisposable
         var address = EndpointTextBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(address))
         {
-            ShowStatus("请输入 RSS 地址或直播间链接。", InfoBarSeverity.Warning);
+            ShowStatus(LocalizationHelper.GetString("SourcesAddressEmptyWarning", "请输入 RSS 地址或直播间链接。"), InfoBarSeverity.Warning);
             return;
         }
 
@@ -106,7 +106,7 @@ public sealed partial class SourcesSettingsPage : Page, IDisposable
             var source = await _session.AddSourceFromAddressAsync(address);
             EndpointTextBox.Text = string.Empty;
             Trace($"add done provider={source.ProviderId} category={source.Category}");
-            ShowStatus("订阅已添加。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.GetString("SourcesSubscriptionAdded", "订阅已添加。"), InfoBarSeverity.Success);
         });
 
         // Rebuild the lists after this handler has unwound, and never touch them once the page is gone:
@@ -134,7 +134,7 @@ public sealed partial class SourcesSettingsPage : Page, IDisposable
             Trace("install start: " + folder.Path);
             var installed = await _installations.InstallAsync(folder.Path);
             await ReloadAsync();
-            ShowStatus($"已安装 {installed.DisplayName}。", InfoBarSeverity.Success);
+            ShowStatus(LocalizationHelper.Format("SourcesPluginInstalledFormat", installed.DisplayName), InfoBarSeverity.Success);
         });
     }
 

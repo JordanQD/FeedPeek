@@ -41,8 +41,8 @@ public sealed class PluginSettingsRow
     public string? IconUri { get; }
 
     public string Detail => ErrorMessage is not null
-        ? "需要处理"
-        : $"{(IsEnabled ? "已启用" : "已停用")} · 版本 {Version}";
+        ? LocalizationHelper.GetString("PluginStatusNeedsAttention", "需要处理")
+        : $"{LocalizationHelper.GetString(IsEnabled ? "PluginStatusEnabled" : "PluginStatusDisabled", IsEnabled ? "已启用" : "已停用")} · {LocalizationHelper.Format("PluginVersionFormat", Version)}";
 
     public ImageSource? IconSource => ImageSourceCache.GetIcon(IconUri);
 

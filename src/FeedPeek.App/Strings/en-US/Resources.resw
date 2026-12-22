@@ -360,4 +360,76 @@
   <data name="OobeSourcesInstalled" xml:space="preserve"><value>Plugin installed.</value></data>
   <data name="OobeSourcesPluginCount" xml:space="preserve"><value>{0} sources</value></data>
   <data name="OobeLiveSectionCard.Header" xml:space="preserve"><value>Live section</value></data>
+
+  <data name="SettingsSourcesNavItem.Content" xml:space="preserve"><value>Sources</value></data>
+  <data name="SourcesPageTitle.Text" xml:space="preserve"><value>Sources</value></data>
+  <data name="SourcesAddSectionHeader.Text" xml:space="preserve"><value>Add source</value></data>
+  <data name="SourcesAddressCard.Header" xml:space="preserve"><value>Feed URL</value></data>
+  <data name="SourcesAddressCard.Description" xml:space="preserve"><value>Enter an RSS feed or live room URL</value></data>
+  <data name="SourcesAddButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Add subscription</value></data>
+  <data name="SourcesPluginFolderCard.Header" xml:space="preserve"><value>Plugin folder</value></data>
+  <data name="SourcesPluginFolderCard.Description" xml:space="preserve"><value>Install a plugin from a local folder</value></data>
+  <data name="SourcesInstallPluginButton.Content" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="SourcesAddressEmptyWarning" xml:space="preserve"><value>Enter an RSS feed or live room URL.</value></data>
+  <data name="SourcesSubscriptionAdded" xml:space="preserve"><value>Subscription added.</value></data>
+  <data name="SourcesPluginInstalledFormat" xml:space="preserve"><value>Installed {0}.</value></data>
+
+  <data name="SourceDetailIconButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Change icon</value></data>
+  <data name="SourceDetailPickIconMenuItem.Text" xml:space="preserve"><value>Choose icon from file</value></data>
+  <data name="SourceDetailResetIconMenuItem.Text" xml:space="preserve"><value>Reset to default icon</value></data>
+  <data name="SourceDetailAddressCard.Header" xml:space="preserve"><value>Source URL</value></data>
+  <data name="SourceDetailAddressCard.Description" xml:space="preserve"><value>Name and icon update automatically after saving</value></data>
+  <data name="SourceDetailEndpointTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Source URL</value></data>
+  <data name="SourceDetailSaveEndpointButton.Content" xml:space="preserve"><value>Save</value></data>
+  <data name="SourceDetailSaveEndpointButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Save source URL</value></data>
+  <data name="SourceDetailWebsiteCard.Header" xml:space="preserve"><value>Website URL</value></data>
+  <data name="SourceDetailWebsiteCard.Description" xml:space="preserve"><value>URL opened when clicking "Open source website"</value></data>
+  <data name="SourceDetailWebsiteBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Website URL</value></data>
+  <data name="SourceDetailSaveWebsiteButton.Content" xml:space="preserve"><value>Save</value></data>
+  <data name="SourceDetailPluginCard.Header" xml:space="preserve"><value>Plugin</value></data>
+  <data name="SourceDetailDeleteCard.Header" xml:space="preserve"><value>Delete source</value></data>
+  <data name="SourceDetailDeleteCard.Description" xml:space="preserve"><value>Delete this source and its local cache</value></data>
+  <data name="SourceDetailDeleteButton.Content" xml:space="preserve"><value>Delete source</value></data>
+  <data name="SourceDetailWebsiteSaved" xml:space="preserve"><value>Website URL saved.</value></data>
+  <data name="SourceDetailMissingInfo" xml:space="preserve"><value>Missing source info.</value></data>
+  <data name="SourceDetailDeleted" xml:space="preserve"><value>Source has been deleted.</value></data>
+  <data name="SourceDetailIconUpdated" xml:space="preserve"><value>Icon updated.</value></data>
+  <data name="SourceDetailIconReset" xml:space="preserve"><value>Default icon restored.</value></data>
+  <data name="SourceDetailInvalidEndpoint" xml:space="preserve"><value>Enter a valid source URL.</value></data>
+  <data name="SourceDetailEndpointUpdated" xml:space="preserve"><value>Source URL, name, and icon updated.</value></data>
+  <data name="SourceDetailDeleteDialogTitle" xml:space="preserve"><value>Delete source</value></data>
+  <data name="SourceDetailDeleteDialogContent" xml:space="preserve"><value>Delete {0}? Its local cache will also be removed.</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>Delete</value></data>
+
+  <data name="PluginDetailIconButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>Change icon</value></data>
+  <data name="PluginDetailPickIconMenuItem.Text" xml:space="preserve"><value>Choose icon from file</value></data>
+  <data name="PluginDetailResetIconMenuItem.Text" xml:space="preserve"><value>Reset to default icon</value></data>
+  <data name="PluginDetailIdCard.Header" xml:space="preserve"><value>Plugin ID</value></data>
+  <data name="PluginDetailLoginCard.Header" xml:space="preserve"><value>Sign-in status</value></data>
+  <data name="PluginDetailWebsiteCard.Header" xml:space="preserve"><value>Website URL</value></data>
+  <data name="PluginDetailWebsiteCard.Description" xml:space="preserve"><value>URL opened when clicking "Open source website"</value></data>
+  <data name="PluginDetailWebsiteBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Website URL</value></data>
+  <data name="PluginDetailSaveWebsiteButton.Content" xml:space="preserve"><value>Save</value></data>
+  <data name="PluginDetailDeleteCard.Header" xml:space="preserve"><value>Delete plugin</value></data>
+  <data name="PluginDetailDeleteCard.Description" xml:space="preserve"><value>Delete this plugin, its sources, and local cache</value></data>
+  <data name="PluginDetailDeleteButton.Content" xml:space="preserve"><value>Delete plugin</value></data>
+  <data name="PluginDetailMissingId" xml:space="preserve"><value>Missing plugin ID.</value></data>
+  <data name="PluginDetailNotFound" xml:space="preserve"><value>Plugin not found or already uninstalled.</value></data>
+  <data name="PluginDetailSignedIn" xml:space="preserve"><value>Signed in</value></data>
+  <data name="PluginDetailSignedOut" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="PluginDetailSignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="PluginDetailSignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="PluginDetailSignOutDialogTitle" xml:space="preserve"><value>Sign out of {0}</value></data>
+  <data name="PluginDetailSignOutDialogContent" xml:space="preserve"><value>Signing out clears saved credentials and local cache for this account.</value></data>
+  <data name="PluginDetailSignOutConfirm" xml:space="preserve"><value>Sign out</value></data>
+  <data name="PluginDetailSignedOutStatus" xml:space="preserve"><value>Signed out.</value></data>
+  <data name="PluginDetailDeleteDialogTitle" xml:space="preserve"><value>Delete plugin</value></data>
+  <data name="PluginDetailDeleteDialogContent" xml:space="preserve"><value>Delete {0}? Its sources and local cache will also be removed.</value></data>
+  <data name="PluginDetailDeletedStatus" xml:space="preserve"><value>Plugin deleted.</value></data>
+  <data name="PluginDetailSignInSaved" xml:space="preserve"><value>Sign-in status saved.</value></data>
+  <data name="PluginVersionFormat" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="PluginStatusNeedsAttention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="PluginStatusEnabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="PluginStatusDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="NotificationSelectedCreatorCountFormat" xml:space="preserve"><value>{0} selected</value></data>
 </root>

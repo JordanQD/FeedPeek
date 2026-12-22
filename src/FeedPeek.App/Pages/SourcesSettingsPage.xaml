@@ -51,10 +51,12 @@
         <Grid x:Name="SettingsContent" Margin="24,16,24,36">
             <StackPanel Margin="0" MaxWidth="1000" Spacing="{StaticResource SettingsCardSpacing}">
                 <TextBlock
+                    x:Uid="SourcesAddSectionHeader"
                     Margin="0,0,0,4"
                     Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
                     Text="添加来源" />
                 <controls:SettingsCard
+                    x:Uid="SourcesAddressCard"
                     Description="输入 RSS 地址或直播间链接"
                     Header="订阅地址"
                     HorizontalContentAlignment="Stretch">
@@ -75,6 +77,7 @@
                             KeyDown="EndpointTextBox_KeyDown" />
                         <Button
                             x:Name="AddButton"
+                            x:Uid="SourcesAddButton"
                             Grid.Column="1"
                             Width="32"
                             Height="32"
@@ -88,6 +91,7 @@
                 </controls:SettingsCard>
 
                 <controls:SettingsCard
+                    x:Uid="SourcesPluginFolderCard"
                     Description="从本地文件夹安装插件"
                     Header="插件文件夹">
                     <controls:SettingsCard.HeaderIcon>
@@ -95,6 +99,7 @@
                     </controls:SettingsCard.HeaderIcon>
                     <Button
                         x:Name="InstallPluginButton"
+                        x:Uid="SourcesInstallPluginButton"
                         Content="从文件夹选择"
                         Click="InstallPluginButton_Click" />
                 </controls:SettingsCard>

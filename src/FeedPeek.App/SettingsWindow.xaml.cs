@@ -121,14 +121,15 @@ public sealed partial class SettingsWindow : Window
         var pageType = e.SourcePageType;
         titleBar.IsBackButtonVisible = IsDetailPage(pageType);
 
+        var sourcesTitle = LocalizationHelper.GetString("SourcesPageTitle.Text", "来源");
         NavigationBreadcrumb.ItemsSource = pageType switch
         {
             var t when t == typeof(GeneralSettingsPage) => new[] { LocalizationHelper.GetString("GeneralPageTitle.Text", "通用") },
-            var t when t == typeof(SourcesSettingsPage) => new[] { "来源" },
+            var t when t == typeof(SourcesSettingsPage) => new[] { sourcesTitle },
             var t when t == typeof(NotificationSettingsPage) => new[] { LocalizationHelper.GetString("NotificationPageTitle.Text", "通知") },
             var t when t == typeof(AboutSettingsPage) => new[] { LocalizationHelper.GetString("AboutPageTitle.Text", "关于") },
-            var t when t == typeof(PluginDetailPage) && e.Parameter is PluginSettingsRow plugin => new[] { "来源", plugin.DisplayName },
-            var t when t == typeof(SourceDetailPage) && e.Parameter is FeedSourceRow source => new[] { "来源", source.DisplayName },
+            var t when t == typeof(PluginDetailPage) && e.Parameter is PluginSettingsRow plugin => new[] { sourcesTitle, plugin.DisplayName },
+            var t when t == typeof(SourceDetailPage) && e.Parameter is FeedSourceRow source => new[] { sourcesTitle, source.DisplayName },
             var t when t == typeof(NotificationDetailPage) && e.Parameter is NotificationRuleRow rule => new[]
             {
                 LocalizationHelper.GetString("NotificationPageTitle.Text", "通知"),
@@ -143,7 +144,7 @@ public sealed partial class SettingsWindow : Window
     private void SourceDetailPage_SourceChanged(object? sender, EventArgs e)
     {
         if (ReferenceEquals(sender, navFrame.Content) && sender is SourceDetailPage { SourceDisplayName: { } name })
-            NavigationBreadcrumb.ItemsSource = new[] { "来源", name };
+            NavigationBreadcrumb.ItemsSource = new[] { LocalizationHelper.GetString("SourcesPageTitle.Text", "来源"), name };
     }
 
     private void NavigationBreadcrumb_ItemClicked(BreadcrumbBar sender, BreadcrumbBarItemClickedEventArgs args)

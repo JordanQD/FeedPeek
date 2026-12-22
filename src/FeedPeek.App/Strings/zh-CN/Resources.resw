@@ -360,4 +360,76 @@
   <data name="OobeSourcesInstalled" xml:space="preserve"><value>已安装插件。</value></data>
   <data name="OobeSourcesPluginCount" xml:space="preserve"><value>{0} 个来源</value></data>
   <data name="OobeLiveSectionCard.Header" xml:space="preserve"><value>正在直播</value></data>
+
+  <data name="SettingsSourcesNavItem.Content" xml:space="preserve"><value>来源</value></data>
+  <data name="SourcesPageTitle.Text" xml:space="preserve"><value>来源</value></data>
+  <data name="SourcesAddSectionHeader.Text" xml:space="preserve"><value>添加来源</value></data>
+  <data name="SourcesAddressCard.Header" xml:space="preserve"><value>订阅地址</value></data>
+  <data name="SourcesAddressCard.Description" xml:space="preserve"><value>输入 RSS 地址或直播间链接</value></data>
+  <data name="SourcesAddButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>添加订阅</value></data>
+  <data name="SourcesPluginFolderCard.Header" xml:space="preserve"><value>插件文件夹</value></data>
+  <data name="SourcesPluginFolderCard.Description" xml:space="preserve"><value>从本地文件夹安装插件</value></data>
+  <data name="SourcesInstallPluginButton.Content" xml:space="preserve"><value>从文件夹选择</value></data>
+  <data name="SourcesAddressEmptyWarning" xml:space="preserve"><value>请输入 RSS 地址或直播间链接。</value></data>
+  <data name="SourcesSubscriptionAdded" xml:space="preserve"><value>订阅已添加。</value></data>
+  <data name="SourcesPluginInstalledFormat" xml:space="preserve"><value>已安装 {0}。</value></data>
+
+  <data name="SourceDetailIconButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>修改图标</value></data>
+  <data name="SourceDetailPickIconMenuItem.Text" xml:space="preserve"><value>从文件选择图标</value></data>
+  <data name="SourceDetailResetIconMenuItem.Text" xml:space="preserve"><value>恢复默认图标</value></data>
+  <data name="SourceDetailAddressCard.Header" xml:space="preserve"><value>源链接</value></data>
+  <data name="SourceDetailAddressCard.Description" xml:space="preserve"><value>修改后自动更新名称和图标</value></data>
+  <data name="SourceDetailEndpointTextBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>源链接</value></data>
+  <data name="SourceDetailSaveEndpointButton.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="SourceDetailSaveEndpointButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保存源链接</value></data>
+  <data name="SourceDetailWebsiteCard.Header" xml:space="preserve"><value>打开的网页</value></data>
+  <data name="SourceDetailWebsiteCard.Description" xml:space="preserve"><value>点击「打开源网站」时跳转的网址</value></data>
+  <data name="SourceDetailWebsiteBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>打开的网页</value></data>
+  <data name="SourceDetailSaveWebsiteButton.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="SourceDetailPluginCard.Header" xml:space="preserve"><value>所属插件</value></data>
+  <data name="SourceDetailDeleteCard.Header" xml:space="preserve"><value>删除来源</value></data>
+  <data name="SourceDetailDeleteCard.Description" xml:space="preserve"><value>删除该来源及其本地缓存</value></data>
+  <data name="SourceDetailDeleteButton.Content" xml:space="preserve"><value>删除来源</value></data>
+  <data name="SourceDetailWebsiteSaved" xml:space="preserve"><value>已保存打开的网页。</value></data>
+  <data name="SourceDetailMissingInfo" xml:space="preserve"><value>缺少来源信息。</value></data>
+  <data name="SourceDetailDeleted" xml:space="preserve"><value>来源已被删除。</value></data>
+  <data name="SourceDetailIconUpdated" xml:space="preserve"><value>图标已更新。</value></data>
+  <data name="SourceDetailIconReset" xml:space="preserve"><value>已恢复默认图标。</value></data>
+  <data name="SourceDetailInvalidEndpoint" xml:space="preserve"><value>请输入有效的源链接。</value></data>
+  <data name="SourceDetailEndpointUpdated" xml:space="preserve"><value>源链接、名称和图标已更新。</value></data>
+  <data name="SourceDetailDeleteDialogTitle" xml:space="preserve"><value>删除来源</value></data>
+  <data name="SourceDetailDeleteDialogContent" xml:space="preserve"><value>删除 {0}？该来源的本地缓存也会删除。</value></data>
+  <data name="DeleteButton" xml:space="preserve"><value>删除</value></data>
+
+  <data name="PluginDetailIconButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve"><value>修改图标</value></data>
+  <data name="PluginDetailPickIconMenuItem.Text" xml:space="preserve"><value>从文件选择图标</value></data>
+  <data name="PluginDetailResetIconMenuItem.Text" xml:space="preserve"><value>恢复默认图标</value></data>
+  <data name="PluginDetailIdCard.Header" xml:space="preserve"><value>插件标识</value></data>
+  <data name="PluginDetailLoginCard.Header" xml:space="preserve"><value>登录状态</value></data>
+  <data name="PluginDetailWebsiteCard.Header" xml:space="preserve"><value>打开的网页</value></data>
+  <data name="PluginDetailWebsiteCard.Description" xml:space="preserve"><value>点击「打开源网站」时跳转的网址</value></data>
+  <data name="PluginDetailWebsiteBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>打开的网页</value></data>
+  <data name="PluginDetailSaveWebsiteButton.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="PluginDetailDeleteCard.Header" xml:space="preserve"><value>删除插件</value></data>
+  <data name="PluginDetailDeleteCard.Description" xml:space="preserve"><value>删除插件及其来源和本地缓存</value></data>
+  <data name="PluginDetailDeleteButton.Content" xml:space="preserve"><value>删除插件</value></data>
+  <data name="PluginDetailMissingId" xml:space="preserve"><value>缺少插件标识。</value></data>
+  <data name="PluginDetailNotFound" xml:space="preserve"><value>插件不存在或已卸载。</value></data>
+  <data name="PluginDetailSignedIn" xml:space="preserve"><value>已登录</value></data>
+  <data name="PluginDetailSignedOut" xml:space="preserve"><value>未登录</value></data>
+  <data name="PluginDetailSignIn" xml:space="preserve"><value>登录</value></data>
+  <data name="PluginDetailSignOut" xml:space="preserve"><value>退出</value></data>
+  <data name="PluginDetailSignOutDialogTitle" xml:space="preserve"><value>退出 {0}</value></data>
+  <data name="PluginDetailSignOutDialogContent" xml:space="preserve"><value>退出后将清除该账号的登录状态与本地缓存。</value></data>
+  <data name="PluginDetailSignOutConfirm" xml:space="preserve"><value>退出登录</value></data>
+  <data name="PluginDetailSignedOutStatus" xml:space="preserve"><value>已退出登录。</value></data>
+  <data name="PluginDetailDeleteDialogTitle" xml:space="preserve"><value>删除插件</value></data>
+  <data name="PluginDetailDeleteDialogContent" xml:space="preserve"><value>删除 {0}？该插件的来源和本地缓存也会删除。</value></data>
+  <data name="PluginDetailDeletedStatus" xml:space="preserve"><value>插件已删除。</value></data>
+  <data name="PluginDetailSignInSaved" xml:space="preserve"><value>登录状态已保存。</value></data>
+  <data name="PluginVersionFormat" xml:space="preserve"><value>版本 {0}</value></data>
+  <data name="PluginStatusNeedsAttention" xml:space="preserve"><value>需要处理</value></data>
+  <data name="PluginStatusEnabled" xml:space="preserve"><value>已启用</value></data>
+  <data name="PluginStatusDisabled" xml:space="preserve"><value>已停用</value></data>
+  <data name="NotificationSelectedCreatorCountFormat" xml:space="preserve"><value>{0} 人</value></data>
 </root>
