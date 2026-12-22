@@ -35,6 +35,9 @@
         </VisualStateGroup></VisualStateManager.VisualStateGroups>
         <Grid x:Name="DetailRoot" Margin="24,16,24,36">
             <StackPanel x:Name="DetailContent" MaxWidth="1000" Spacing="{StaticResource SettingsCardSpacing}">
+                <StackPanel.ChildrenTransitions>
+                    <RepositionThemeTransition IsStaggeringEnabled="False" />
+                </StackPanel.ChildrenTransitions>
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid ColumnSpacing="16" Margin="0,0,0,16">
@@ -79,20 +82,18 @@
                                 Text="还没有选择作者，点击右上角「添加作者」开始。"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Margin="1,4,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
-                            <ListView x:Name="SelectedCreatorsListView"
-                                SelectionMode="None" IsItemClickEnabled="False" IsSwipeEnabled="False"
-                                HorizontalContentAlignment="Stretch"
-                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                                ScrollViewer.VerticalScrollMode="Disabled">
-                                <ListView.ItemContainerStyle>
-                                    <Style TargetType="ListViewItem">
-                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                        <Setter Property="Padding" Value="0" />
-                                        <Setter Property="Margin" Value="0,0,0,4" />
-                                        <Setter Property="IsTabStop" Value="False" />
-                                    </Style>
-                                </ListView.ItemContainerStyle>
-                                <ListView.ItemTemplate>
+                            <ItemsControl x:Name="SelectedCreatorsListView">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="4">
+                                            <StackPanel.ChildrenTransitions>
+                                                <AddDeleteThemeTransition />
+                                                <RepositionThemeTransition IsStaggeringEnabled="False" />
+                                            </StackPanel.ChildrenTransitions>
+                                        </StackPanel>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:SelectedCreatorItem">
                                         <controls:SettingsExpander
                                             Header="{x:Bind DisplayName}"
@@ -137,8 +138,8 @@
                                             </controls:SettingsExpander.Items>
                                         </controls:SettingsExpander>
                                     </DataTemplate>
-                                </ListView.ItemTemplate>
-                            </ListView>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Grid>
                     <TextBlock x:Name="NotificationTypesHeader" Grid.Row="1" x:Uid="NotificationDetailSectionHeader" Text="通知类型" Margin="0,0,0,4" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
