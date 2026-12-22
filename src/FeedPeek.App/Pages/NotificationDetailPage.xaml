@@ -6,87 +6,184 @@
     xmlns:models="using:FeedPeek.Models"
     xmlns:helpers="using:FeedPeek.Helpers">
     <Page.Resources>
-        <DataTemplate x:Key="NotificationCandidateTemplate" x:DataType="models:NotificationCandidateRow">
-            <controls:SettingsCard Header="{x:Bind DisplayName}" Description="{x:Bind Detail}"
-                AutomationProperties.Name="{x:Bind DisplayName}"
-                helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
-        </DataTemplate>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///CommunityToolkit.WinUI.Controls.SettingsControls/SettingsExpander/SettingsExpander.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate x:Key="NotificationCandidateTemplate" x:DataType="models:NotificationCandidateRow">
+                <controls:SettingsCard Header="{x:Bind DisplayName}" Description="{x:Bind Detail}"
+                    AutomationProperties.Name="{x:Bind DisplayName}"
+                    helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
+            </DataTemplate>
+        </ResourceDictionary>
     </Page.Resources>
     <ScrollView VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
         <VisualStateManager.VisualStateGroups><VisualStateGroup>
             <VisualState x:Name="Wide"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="640" /></VisualState.StateTriggers>
-                <VisualState.Setters><Setter Target="DetailContent.Margin" Value="24,16,24,36" /></VisualState.Setters>
+                <VisualState.Setters><Setter Target="DetailRoot.Margin" Value="24,16,24,36" /></VisualState.Setters>
             </VisualState>
             <VisualState x:Name="Narrow"><VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="0" /></VisualState.StateTriggers>
-                <VisualState.Setters><Setter Target="DetailContent.Margin" Value="16,16,16,36" /></VisualState.Setters>
+                <VisualState.Setters><Setter Target="DetailRoot.Margin" Value="16,16,16,36" /></VisualState.Setters>
             </VisualState>
         </VisualStateGroup></VisualStateManager.VisualStateGroups>
-        <StackPanel x:Name="DetailContent" MaxWidth="1000" Margin="24,16,24,36" Spacing="{StaticResource SettingsCardSpacing}">
-            <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Grid ColumnSpacing="16" Margin="0,0,0,16">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <PersonPicture x:Name="SourcePicture" Width="64" Height="64" IsHitTestVisible="False" />
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock x:Name="SourceName" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
-                        <TextBlock x:Name="SourceKind" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+        <Grid x:Name="DetailRoot" Margin="24,16,24,36">
+            <StackPanel x:Name="DetailContent" MaxWidth="1000" Spacing="{StaticResource SettingsCardSpacing}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <Grid ColumnSpacing="16" Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <PersonPicture x:Name="SourcePicture" Width="64" Height="64" IsHitTestVisible="False" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="SourceName" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SourceKind" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                    <InfoBar x:Name="StatusInfoBar" Grid.Row="1" Visibility="Collapsed" IsClosable="True" />
+                </Grid>
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <Grid x:Name="CreatorPolicyPanel" Visibility="Collapsed" Grid.Row="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <controls:SettingsCard x:Name="CreatorScopeCard" x:Uid="NotificationCreatorScopeCard" Grid.Row="0" Header="通知范围">
+                            <ComboBox x:Name="CreatorScopeComboBox" x:Uid="NotificationCreatorScopeBox" MinWidth="160" MaxWidth="300" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="CreatorNotificationScope" AutomationProperties.Name="通知范围" SelectionChanged="CreatorScopeComboBox_SelectionChanged">
+                                <ComboBoxItem x:Name="MixedCreatorScopeItem" x:Uid="NotificationMixedCreatorScopeItem" Tag="mixed" Content="按类型分别设置" />
+                                <ComboBoxItem x:Name="AllFollowingCreatorScopeItem" x:Uid="NotificationAllFollowingCreatorScopeItem" Tag="all" Content="全部已关注作者" />
+                                <ComboBoxItem x:Name="SelectedCreatorScopeItem" x:Uid="NotificationSelectedCreatorScopeItem" Tag="selected" Content="自选作者" />
+                            </ComboBox>
+                        </controls:SettingsCard>
+                        <StackPanel x:Name="SelectedCreatorsPanel" Grid.Row="1" Spacing="4" Visibility="Collapsed">
+                            <Grid Margin="0,28,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="SelectedCreatorsHeader" x:Uid="NotificationSelectedCreatorsHeader"
+                                    Text="已选作者" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                                    Margin="0" VerticalAlignment="Center" />
+                                <Button x:Name="AddCreatorButton" x:Uid="NotificationAddCreatorActionButton"
+                                    Grid.Column="1" Content="添加作者" VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="AddSelectedNotificationCreator"
+                                    Click="AddCreatorCard_Click" />
+                            </Grid>
+                            <TextBlock x:Name="EmptySelectedCreatorsText" x:Uid="NotificationEmptySelectedCreators"
+                                Text="还没有选择作者，点击右上角「添加作者」开始。"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Margin="1,4,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                            <ListView x:Name="SelectedCreatorsListView"
+                                SelectionMode="None" IsItemClickEnabled="False" IsSwipeEnabled="False"
+                                HorizontalContentAlignment="Stretch"
+                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                ScrollViewer.VerticalScrollMode="Disabled">
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Margin" Value="0,0,0,4" />
+                                        <Setter Property="IsTabStop" Value="False" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:NotificationRuleRow">
+                                        <controls:SettingsExpander
+                                            Header="{x:Bind DisplayName}"
+                                            Description="{x:Bind GroupDetail}"
+                                            AutomationProperties.Name="{x:Bind DisplayName}"
+                                            DataContext="{x:Bind}"
+                                            helpers:SettingsCardAvatar.IsEnabled="True"
+                                            helpers:SettingsCardAvatar.Source="{x:Bind IconSource}"
+                                            Loaded="CreatorExpander_Loaded"
+                                            Expanded="CreatorExpander_StateChanged"
+                                            Collapsed="CreatorExpander_StateChanged">
+                                            <controls:SettingsExpander.Items>
+                                                <controls:SettingsCard
+                                                    x:Uid="NotificationDetailUpdatesCard"
+                                                    Header="更新通知"
+                                                    Description="此来源出现新内容时提醒。"
+                                                    Visibility="{x:Bind UpdatesCardVisibility}">
+                                                    <controls:SettingsCard.HeaderIcon>
+                                                        <FontIcon Glyph="&#xE714;" />
+                                                    </controls:SettingsCard.HeaderIcon>
+                                                    <ToggleSwitch
+                                                        IsOn="{x:Bind UpdatesEnabled}"
+                                                        Tag="updates"
+                                                        DataContext="{x:Bind}"
+                                                        Toggled="CreatorInlineSwitch_Toggled" />
+                                                </controls:SettingsCard>
+                                                <controls:SettingsCard
+                                                    x:Uid="NotificationDetailLiveCard"
+                                                    Header="开播通知"
+                                                    Description="此来源开始直播时提醒。"
+                                                    Visibility="{x:Bind LiveCardVisibility}">
+                                                    <controls:SettingsCard.HeaderIcon>
+                                                        <FontIcon Glyph="&#xE789;" />
+                                                    </controls:SettingsCard.HeaderIcon>
+                                                    <ToggleSwitch
+                                                        IsOn="{x:Bind LiveEnabled}"
+                                                        Tag="live"
+                                                        DataContext="{x:Bind}"
+                                                        Toggled="CreatorInlineSwitch_Toggled" />
+                                                </controls:SettingsCard>
+                                                <controls:SettingsCard
+                                                    x:Uid="NotificationDeleteRuleCard"
+                                                    Header="删除此通知项"
+                                                    Description="仅移除通知，不删除来源">
+                                                    <controls:SettingsCard.HeaderIcon>
+                                                        <FontIcon Glyph="&#xE74D;" />
+                                                    </controls:SettingsCard.HeaderIcon>
+                                                    <Button
+                                                        x:Uid="NotificationDeleteRuleButton"
+                                                        Content="删除"
+                                                        DataContext="{x:Bind}"
+                                                        Click="CreatorRemoveButton_Click" />
+                                                </controls:SettingsCard>
+                                            </controls:SettingsExpander.Items>
+                                        </controls:SettingsExpander>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="NotificationTypesHeader" Grid.Row="1" x:Uid="NotificationDetailSectionHeader" Text="通知类型" Margin="0,0,0,4" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                    <StackPanel Grid.Row="2">
+                        <controls:SettingsCard x:Name="UpdatesCard" x:Uid="NotificationDetailUpdatesCard" Header="更新通知" Description="此来源出现新内容时提醒。" Visibility="Collapsed">
+                            <controls:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE714;" /></controls:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="UpdatesSwitch" x:Uid="NotificationDetailUpdatesSwitch" AutomationProperties.Name="更新通知" AutomationProperties.AutomationId="SourceUpdatesNotificationSwitch" Toggled="NotificationSwitch_Toggled" />
+                        </controls:SettingsCard>
+                        <controls:SettingsCard x:Name="LiveCard" x:Uid="NotificationDetailLiveCard" Header="开播通知" Description="此来源开始直播时提醒。" Visibility="Collapsed">
+                            <controls:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE789;" /></controls:SettingsCard.HeaderIcon>
+                            <ToggleSwitch x:Name="LiveSwitch" x:Uid="NotificationDetailLiveSwitch" AutomationProperties.Name="开播通知" AutomationProperties.AutomationId="SourceLiveNotificationSwitch" Toggled="NotificationSwitch_Toggled" />
+                        </controls:SettingsCard>
+                        <TextBlock x:Name="UnavailableText" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock x:Name="CreatorPersonalInfoText" Visibility="Collapsed" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </Grid>
-                <InfoBar x:Name="StatusInfoBar" Grid.Row="1" Visibility="Collapsed" IsClosable="True" />
-            </Grid>
-            <Grid>
-            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <Grid x:Name="CreatorPolicyPanel" Visibility="Collapsed" Grid.Row="0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <controls:SettingsCard x:Name="CreatorScopeCard" x:Uid="NotificationCreatorScopeCard" Grid.Row="0" Header="通知范围">
-                    <ComboBox x:Name="CreatorScopeComboBox" x:Uid="NotificationCreatorScopeBox" MinWidth="160" MaxWidth="300" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="CreatorNotificationScope" AutomationProperties.Name="通知范围" SelectionChanged="CreatorScopeComboBox_SelectionChanged">
-                        <ComboBoxItem x:Name="MixedCreatorScopeItem" x:Uid="NotificationMixedCreatorScopeItem" Tag="mixed" Content="按类型分别设置" />
-                        <ComboBoxItem x:Name="AllFollowingCreatorScopeItem" x:Uid="NotificationAllFollowingCreatorScopeItem" Tag="all" Content="全部已关注作者" />
-                        <ComboBoxItem x:Name="SelectedCreatorScopeItem" x:Uid="NotificationSelectedCreatorScopeItem" Tag="selected" Content="自选作者" />
-                    </ComboBox>
-                </controls:SettingsCard>
-                <controls:SettingsCard x:Name="AddCreatorCard" x:Uid="NotificationAddSelectedCreatorCard" Grid.Row="1" Margin="0,4,0,0" Header="搜索已关注作者" Description="搜索并选择要通知的作者。" AutomationProperties.AutomationId="AddSelectedNotificationCreator" IsClickEnabled="True" Click="AddCreatorCard_Click" Visibility="Collapsed" />
-            </Grid>
-            <TextBlock x:Name="NotificationTypesHeader" Grid.Row="1" x:Uid="NotificationDetailSectionHeader" Text="通知类型" Margin="0,0,0,4" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
-            <StackPanel Grid.Row="2">
-                <controls:SettingsCard x:Name="UpdatesCard" x:Uid="NotificationDetailUpdatesCard" Header="更新通知" Description="此来源出现新内容时提醒。" Visibility="Collapsed">
-                    <controls:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE714;" /></controls:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="UpdatesSwitch" x:Uid="NotificationDetailUpdatesSwitch" AutomationProperties.Name="更新通知" AutomationProperties.AutomationId="SourceUpdatesNotificationSwitch" Toggled="NotificationSwitch_Toggled" />
-                </controls:SettingsCard>
-                <controls:SettingsCard x:Name="LiveCard" x:Uid="NotificationDetailLiveCard" Header="开播通知" Description="此来源开始直播时提醒。" Visibility="Collapsed">
-                    <controls:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE789;" /></controls:SettingsCard.HeaderIcon>
-                    <ToggleSwitch x:Name="LiveSwitch" x:Uid="NotificationDetailLiveSwitch" AutomationProperties.Name="开播通知" AutomationProperties.AutomationId="SourceLiveNotificationSwitch" Toggled="NotificationSwitch_Toggled" />
-                </controls:SettingsCard>
-                <TextBlock x:Name="UnavailableText" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <TextBlock x:Name="CreatorPersonalInfoText" Visibility="Collapsed" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            </StackPanel>
-            </Grid>
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid x:Name="SourceSettingsSection" Grid.Row="0">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock x:Uid="NotificationDetailSettingsHeader" Grid.Row="0" Text="来源设置" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
-                    <controls:SettingsCard x:Name="OpenSourceCard" x:Uid="NotificationOpenSourceCard" Grid.Row="1" Header="打开来源设置" IsClickEnabled="True" IsEnabled="False" Click="OpenSource_Click" />
-                    <controls:SettingsCard x:Name="ViewPluginCard" x:Uid="NotificationViewPluginCard" Grid.Row="2" Header="查看插件" IsClickEnabled="True" Visibility="Collapsed" Click="ViewPlugin_Click" />
+                    <Grid x:Name="SourceSettingsSection" Grid.Row="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Uid="NotificationDetailSettingsHeader" Grid.Row="0" Text="来源设置" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                        <controls:SettingsCard x:Name="OpenSourceCard" x:Uid="NotificationOpenSourceCard" Grid.Row="1" Header="打开来源设置" IsClickEnabled="True" IsEnabled="False" Click="OpenSource_Click" />
+                        <controls:SettingsCard x:Name="ViewPluginCard" x:Uid="NotificationViewPluginCard" Grid.Row="2" Header="查看插件" IsClickEnabled="True" Visibility="Collapsed" Click="ViewPlugin_Click" />
+                    </Grid>
+                    <Grid x:Name="NotificationManagementPanel" Grid.Row="1" Visibility="Collapsed">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <TextBlock x:Uid="NotificationDetailManagementHeader" Text="管理" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                        <controls:SettingsCard Grid.Row="1" x:Uid="NotificationDeleteRuleCard" Header="删除此通知项" Description="仅移除通知，不删除来源">
+                            <Button x:Name="DeleteButton" x:Uid="NotificationDeleteRuleButton" Content="删除" IsEnabled="False" Click="Delete_Click" AutomationProperties.AutomationId="DeleteNotificationRuleButton" />
+                        </controls:SettingsCard>
+                    </Grid>
                 </Grid>
-                <Grid x:Name="NotificationManagementPanel" Grid.Row="1" Visibility="Collapsed">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                    <TextBlock x:Uid="NotificationDetailManagementHeader" Text="管理" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
-                    <controls:SettingsCard Grid.Row="1" x:Uid="NotificationDeleteRuleCard" Header="删除此通知项" Description="仅移除通知，不删除来源">
-                        <Button x:Name="DeleteButton" x:Uid="NotificationDeleteRuleButton" Content="删除" IsEnabled="False" Click="Delete_Click" AutomationProperties.AutomationId="DeleteNotificationRuleButton" />
-                    </controls:SettingsCard>
-                </Grid>
-            </Grid>
-        </StackPanel>
+            </StackPanel>
+        </Grid>
     </ScrollView>
 </Page>

@@ -1,4 +1,5 @@
-﻿using FeedPeek.Core.Models;
+﻿using CommunityToolkit.WinUI.Controls;
+using FeedPeek.Core.Models;
 using FeedPeek.Helpers;
 using FeedPeek.Models;
 using FeedPeek.Services;
@@ -6,6 +7,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,14 +21,19 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
     private NotificationRuleRow? _current;
     private CreatorNotificationPolicy? _creatorPolicy;
     private CancellationTokenSource? _cancellation;
+    private readonly Dictionary<string, bool> _expandedCreators = new(StringComparer.Ordinal);
     private bool _loading = true;
+    private bool _isLoadingCreators;
     private bool _saving;
     private bool _scopeChanging;
     private bool _canOpenSource;
 
+    public ObservableCollection<NotificationRuleRow> SelectedCreators { get; } = [];
+
     public NotificationDetailPage()
     {
         InitializeComponent();
+        SelectedCreatorsListView.ItemsSource = SelectedCreators;
         InfoBarAutoDismiss.CollapseWhenClosed(StatusInfoBar);
         Loaded += async (_, _) =>
         {
@@ -72,6 +80,19 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
                     ? data.Rules.FirstOrDefault(item => item.Creator is null
                         && item.Policy?.Key == key)?.Policy
                     : null;
+
+            var creators = _current is { Creator: null, Policy: not null }
+                ? data.Rules.Where(row => row.Creator is not null && row.Key == _current.Key).ToArray()
+                : [];
+            _isLoadingCreators = true;
+            try
+            {
+                SelectedCreators.Clear();
+                foreach (var creator in creators)
+                    SelectedCreators.Add(creator);
+            }
+            finally { _isLoadingCreators = false; }
+
             Render();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
@@ -81,6 +102,9 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
             {
                 _current = null;
                 _creatorPolicy = null;
+                _isLoadingCreators = true;
+                try { SelectedCreators.Clear(); }
+                finally { _isLoadingCreators = false; }
                 Render();
                 ShowError(exception);
             }
@@ -91,7 +115,9 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
     private void ShowHeader(NotificationRuleRow row)
     {
         SourceName.Text = row.DisplayName;
-        SourceKind.Text = row.Creator is not null || row.Policy is not null ? row.Detail : row.KindText;
+        SourceKind.Text = row.Policy is not null && row.Creator is null
+            ? row.GroupDetail
+            : row.Creator is not null ? row.Detail : row.KindText;
         SourcePicture.ProfilePicture = row.IconSource;
         SourcePicture.Initials = row.Initials;
     }
@@ -115,7 +141,7 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
         UnavailableText.Text = L(_current is null ? "NotificationRuleMissing" : "NotificationRuleUnavailable",
             _current is null ? "此通知项已移除，请返回通知页面。" : "此来源暂不可用或不支持通知。启用插件或订阅后可恢复，已保存的开关保持不变。");
         CreatorPolicyPanel.Visibility = policy is null ? Visibility.Collapsed : Visibility.Visible;
-        NotificationTypesHeader.Margin = new Thickness(0, policy is null ? 0 : 32, 0, 4);
+        NotificationTypesHeader.Margin = new Thickness(0, policy is null ? 0 : 28, 0, 4);
         CreatorPersonalInfoText.Text = _current?.Creator is null
             ? string.Empty
             : GetCreatorPersonalInfo(_creatorPolicy);
@@ -125,12 +151,15 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
         {
             SelectScopeItem(policy);
             AllFollowingCreatorScopeItem.IsEnabled = HasCreatorFollowingCapability(_current);
-            AddCreatorCard.Visibility = policy.ShouldShowSelectedCreators(policy.Key, _current?.Capabilities)
+            var showSelectedCreators = policy.ShouldShowSelectedCreators(policy.Key, _current?.Capabilities);
+            SelectedCreatorsPanel.Visibility = showSelectedCreators ? Visibility.Visible : Visibility.Collapsed;
+            EmptySelectedCreatorsText.Visibility = showSelectedCreators && SelectedCreators.Count == 0
                 ? Visibility.Visible : Visibility.Collapsed;
         }
         else
         {
-            AddCreatorCard.Visibility = Visibility.Collapsed;
+            SelectedCreatorsPanel.Visibility = Visibility.Collapsed;
+            EmptySelectedCreatorsText.Visibility = Visibility.Collapsed;
             AllFollowingCreatorScopeItem.IsEnabled = true;
         }
         var source = _current?.Source;
@@ -148,6 +177,95 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
         SourceSettingsSection.Visibility = showOpenSource || showViewPlugin ? Visibility.Visible : Visibility.Collapsed;
         NotificationManagementPanel.Visibility = isCreator ? Visibility.Visible : Visibility.Collapsed;
         DeleteButton.IsEnabled = isCreator;
+    }
+
+    private void CreatorExpander_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is SettingsExpander { DataContext: NotificationRuleRow row } expander
+            && !string.IsNullOrEmpty(row.CreatorIdentityKey))
+            expander.IsExpanded = _expandedCreators.GetValueOrDefault(row.CreatorIdentityKey);
+    }
+
+    private void CreatorExpander_StateChanged(object sender, object e)
+    {
+        if (sender is SettingsExpander { DataContext: NotificationRuleRow row } expander
+            && expander.IsLoaded
+            && !string.IsNullOrEmpty(row.CreatorIdentityKey))
+            _expandedCreators[row.CreatorIdentityKey] = expander.IsExpanded;
+    }
+
+    private async void CreatorInlineSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_isLoadingCreators || _loading || _saving || _cancellation is null
+            || sender is not ToggleSwitch { DataContext: NotificationRuleRow row } toggle
+            || row.Creator is not { } creator)
+            return;
+        var isUpdates = string.Equals(toggle.Tag as string, "updates", StringComparison.Ordinal);
+        var enabled = toggle.IsOn;
+        if (enabled == (isUpdates ? row.UpdatesEnabled : row.LiveEnabled))
+            return;
+
+        var token = _cancellation.Token;
+        _saving = true;
+        toggle.IsEnabled = false;
+        try
+        {
+            var creators = AppSettings.CustomNotificationCreators.ToList();
+            var current = creators.FirstOrDefault(item => item.IdentityKey == creator.IdentityKey);
+            if (current is not null)
+            {
+                if (isUpdates) current.VideoNotificationsEnabled = enabled;
+                else current.LiveNotificationsEnabled = enabled;
+                AppSettings.CustomNotificationCreators = creators;
+            }
+            if (IsLoaded && !token.IsCancellationRequested)
+                await ReloadAsync(token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            if (IsLoaded && !token.IsCancellationRequested)
+            {
+                _isLoadingCreators = true;
+                try { toggle.IsOn = isUpdates ? row.UpdatesEnabled : row.LiveEnabled; }
+                finally { _isLoadingCreators = false; }
+                ShowError(exception);
+            }
+        }
+        finally
+        {
+            _saving = false;
+            if (IsLoaded) toggle.IsEnabled = true;
+        }
+    }
+
+    private async void CreatorRemoveButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading || _saving || _cancellation is null
+            || sender is not FrameworkElement { DataContext: NotificationRuleRow { Creator: { } creator } })
+            return;
+        var token = _cancellation.Token;
+        _saving = true;
+        SetActionsEnabled(false);
+        try
+        {
+            AppSettings.CustomNotificationCreators = AppSettings.CustomNotificationCreators
+                .Where(item => item.IdentityKey != creator.IdentityKey).ToList();
+            _expandedCreators.Remove(creator.IdentityKey);
+            if (IsLoaded && !token.IsCancellationRequested)
+                await ReloadAsync(token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            if (IsLoaded && !token.IsCancellationRequested) ShowError(exception);
+        }
+        finally
+        {
+            _saving = false;
+            if (IsLoaded && !token.IsCancellationRequested)
+                SetActionsEnabled(true);
+        }
     }
 
     private static bool HasCreatorFollowingCapability(NotificationRuleRow? row)
@@ -349,7 +467,8 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
         ViewPluginCard.IsEnabled = enabled;
         var isPolicy = _current?.Creator is null && _current?.Policy is not null;
         CreatorScopeCard.IsEnabled = enabled && isPolicy;
-        AddCreatorCard.IsEnabled = enabled && AddCreatorCard.Visibility == Visibility.Visible;
+        AddCreatorButton.IsEnabled = enabled && SelectedCreatorsPanel.Visibility == Visibility.Visible;
+        SelectedCreatorsListView.IsEnabled = enabled;
     }
 
     private async void Delete_Click(object sender, RoutedEventArgs e)

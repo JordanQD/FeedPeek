@@ -439,4 +439,7 @@
   <data name="NotificationStateUpdatesOnly" xml:space="preserve"><value>Updates only</value></data>
   <data name="NotificationStateLiveOnly" xml:space="preserve"><value>Live only</value></data>
   <data name="NotificationStateOff" xml:space="preserve"><value>Off</value></data>
+  <data name="NotificationSelectedCreatorsHeader.Text" xml:space="preserve"><value>Selected creators</value></data>
+  <data name="NotificationAddCreatorActionButton.Content" xml:space="preserve"><value>Add creator</value></data>
+  <data name="NotificationEmptySelectedCreators.Text" xml:space="preserve"><value>No creators selected yet. Click "Add creator" to get started.</value></data>
 </root>

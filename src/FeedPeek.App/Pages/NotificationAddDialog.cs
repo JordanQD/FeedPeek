@@ -349,7 +349,10 @@ internal sealed class NotificationAddDialog
                     : choice.Source is { } source ? fresh.Rules.FirstOrDefault(row => row.Creator is null && row.Key == source.Key) : null;
                 if (old is not null)
                 {
-                    navigation = () => Frame.Navigate(typeof(NotificationDetailPage), old); dialog.Hide(); return;
+                    if (request?.AuthorsOnly != true)
+                        navigation = () => Frame.Navigate(typeof(NotificationDetailPage), old);
+                    dialog.Hide();
+                    return;
                 }
                 if (choice.Creator is { } creator && choice.Target is { } target)
                 {
@@ -370,7 +373,13 @@ internal sealed class NotificationAddDialog
                         var duplicate = latest.Rules.FirstOrDefault(row => row.Creator?.ProviderId == verified.ProviderId
                             && row.Creator.SourceId == verified.SourceId && row.Creator.CreatorKey == verified.CreatorKey);
                         if (closed || token.IsCancellationRequested || !IsLoaded) return;
-                        if (duplicate is not null) { navigation = () => Frame.Navigate(typeof(NotificationDetailPage), duplicate); dialog.Hide(); return; }
+                        if (duplicate is not null)
+                        {
+                            if (request?.AuthorsOnly != true)
+                                navigation = () => Frame.Navigate(typeof(NotificationDetailPage), duplicate);
+                            dialog.Hide();
+                            return;
+                        }
                         throw new InvalidOperationException(N("NotificationAlreadyConfigured", "该通知项已添加，请重新打开窗口查看。"));
                     }
                     saved.Add(new NotificationCreatorSubscription { ProviderId = verified.ProviderId, SourceId = verified.SourceId,

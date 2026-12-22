@@ -75,11 +75,6 @@
                 <RepositionThemeTransition IsStaggeringEnabled="False" />
             </StackPanel.ChildrenTransitions>
 
-            <TextBlock
-                x:Uid="NotificationTargetSectionHeader"
-                Margin="0,0,0,4"
-                Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
-                Text="通知对象" />
             <controls:SettingsCard
                 x:Name="NotificationTargetCard"
                 x:Uid="NotificationTargetCard"
@@ -104,11 +99,6 @@
             </controls:SettingsCard>
 
             <StackPanel x:Name="ActiveNotificationPanel" Spacing="{StaticResource SettingsCardSpacing}">
-            <TextBlock
-                x:Name="NotificationIntervalSectionHeader"
-                x:Uid="NotificationIntervalSectionHeader"
-                Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
-                Text="检查频率" />
             <controls:SettingsCard
                 x:Name="NotificationIntervalCard"
                 x:Uid="NotificationIntervalCard"
@@ -191,6 +181,11 @@
                                         AutomationProperties.Name="{x:Bind Source.DisplayName}" DataContext="{x:Bind Source}"
                                         Click="NotificationRule_Click" helpers:SettingsCardAvatar.IsEnabled="True"
                                         helpers:SettingsCardAvatar.Source="{x:Bind Source.IconSource}" />
+                                    <controls:SettingsCard Visibility="{x:Bind DirectPolicyVisibility}" IsClickEnabled="True"
+                                        Header="{x:Bind DisplayName}" Description="{x:Bind Detail}"
+                                        AutomationProperties.Name="{x:Bind DisplayName}" DataContext="{x:Bind DirectPolicyTarget}"
+                                        Click="NotificationRule_Click" helpers:SettingsCardAvatar.IsEnabled="True"
+                                        helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
                                     <controls:SettingsExpander Visibility="{x:Bind PluginVisibility}"
                                         Header="{x:Bind DisplayName}" Description="{x:Bind Detail}" AutomationProperties.Name="{x:Bind DisplayName}"
                                         DataContext="{x:Bind}" ItemsSource="{x:Bind NotificationItems}" ItemTemplate="{StaticResource NotificationRuleTemplateSelector}"

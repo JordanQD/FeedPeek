@@ -75,9 +75,27 @@ public sealed class NotificationSettingsGroup
 
     public ImageSource? IconSource => Plugin?.IconSource ?? Source?.IconSource ?? Items.FirstOrDefault()?.IconSource;
 
-    /// <summary>All groups without a direct source card are plugin groups, including orphaned sources.</summary>
-    public bool IsPluginGroup => Source is null;
+    /// <summary>
+    /// A plugin group with a single author-policy source and no separate non-policy sources
+    /// (e.g. Bilibili) is rendered as a single clickable card straight to NotificationDetailPage.
+    /// </summary>
+    public NotificationRuleRow? DirectPolicyTarget
+    {
+        get
+        {
+            if (Source is not null)
+                return null;
+            var sourceRows = Items.Where(item => item.Creator is null).ToArray();
+            return sourceRows.Length == 1 && sourceRows[0].Policy is not null
+                ? sourceRows[0]
+                : null;
+        }
+    }
+
+    /// <summary>All groups without a direct source or direct policy card are multi-source plugin expanders.</summary>
+    public bool IsPluginGroup => Source is null && DirectPolicyTarget is null;
     public Visibility DirectInlineSourceVisibility => Source is { IsSingleToggleSource: true } ? Visibility.Visible : Visibility.Collapsed;
     public Visibility SourceVisibility => Source is not null && !Source.IsSingleToggleSource ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility DirectPolicyVisibility => DirectPolicyTarget is not null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility PluginVisibility => IsPluginGroup ? Visibility.Visible : Visibility.Collapsed;
 }

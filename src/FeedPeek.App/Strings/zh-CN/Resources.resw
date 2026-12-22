@@ -439,4 +439,7 @@
   <data name="NotificationStateUpdatesOnly" xml:space="preserve"><value>仅更新</value></data>
   <data name="NotificationStateLiveOnly" xml:space="preserve"><value>仅开播</value></data>
   <data name="NotificationStateOff" xml:space="preserve"><value>已关闭</value></data>
+  <data name="NotificationSelectedCreatorsHeader.Text" xml:space="preserve"><value>已选作者</value></data>
+  <data name="NotificationAddCreatorActionButton.Content" xml:space="preserve"><value>添加作者</value></data>
+  <data name="NotificationEmptySelectedCreators.Text" xml:space="preserve"><value>还没有选择作者，点击右上角「添加作者」开始。</value></data>
 </root>

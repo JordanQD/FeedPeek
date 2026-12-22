@@ -57,7 +57,10 @@ public sealed class NotificationRuleRow
     public bool SingleToggleEnabled => SupportsUpdates ? UpdatesEnabled : LiveEnabled;
     public Visibility InlineToggleVisibility => IsSingleToggleSource ? Visibility.Visible : Visibility.Collapsed;
     public Visibility DetailClickCardVisibility => IsSingleToggleSource ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility UpdatesCardVisibility => SupportsUpdates ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility LiveCardVisibility => SupportsLive ? Visibility.Visible : Visibility.Collapsed;
     public string InlineGroupDescription => Source?.GroupDetail ?? string.Empty;
+    public string CreatorIdentityKey => Creator?.IdentityKey ?? string.Empty;
 
     /// <summary>
     /// Whether this policy still has a selected-author type to show in the
