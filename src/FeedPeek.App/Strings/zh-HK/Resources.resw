@@ -442,4 +442,9 @@
   <data name="NotificationSelectedCreatorsHeader.Text" xml:space="preserve"><value>已選作者</value></data>
   <data name="NotificationAddCreatorActionButton.Content" xml:space="preserve"><value>新增作者</value></data>
   <data name="NotificationEmptySelectedCreators.Text" xml:space="preserve"><value>尚未選擇作者，點擊右上角「新增作者」開始。</value></data>
+  <data name="AddButton" xml:space="preserve"><value>新增</value></data>
+  <data name="NotificationAlreadyAdded" xml:space="preserve"><value>已新增</value></data>
+  <data name="NotificationCreatorUpdatesCard.Header" xml:space="preserve"><value>更新通知</value></data>
+  <data name="NotificationCreatorLiveCard.Header" xml:space="preserve"><value>開播通知</value></data>
+  <data name="NotificationCreatorRemoveCard.Header" xml:space="preserve"><value>刪除此通知項目</value></data>
 </root>

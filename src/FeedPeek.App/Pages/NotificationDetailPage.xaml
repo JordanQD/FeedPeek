@@ -15,7 +15,12 @@
             <DataTemplate x:Key="NotificationCandidateTemplate" x:DataType="models:NotificationCandidateRow">
                 <controls:SettingsCard Header="{x:Bind DisplayName}" Description="{x:Bind Detail}"
                     AutomationProperties.Name="{x:Bind DisplayName}"
-                    helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
+                    helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}">
+                    <FontIcon Glyph="&#xE73E;" FontSize="16"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Visibility="{x:Bind ExistingVisibility}"
+                        ToolTipService.ToolTip="{x:Bind ExistingTooltip}" />
+                </controls:SettingsCard>
             </DataTemplate>
         </ResourceDictionary>
     </Page.Resources>
@@ -101,9 +106,8 @@
                                             Collapsed="CreatorExpander_StateChanged">
                                             <controls:SettingsExpander.Items>
                                                 <controls:SettingsCard
-                                                    x:Uid="NotificationDetailUpdatesCard"
+                                                    x:Uid="NotificationCreatorUpdatesCard"
                                                     Header="更新通知"
-                                                    Description="此来源出现新内容时提醒。"
                                                     Visibility="{x:Bind UpdatesCardVisibility}">
                                                     <ToggleSwitch
                                                         IsOn="{x:Bind UpdatesEnabled}"
@@ -112,9 +116,8 @@
                                                         Toggled="CreatorInlineSwitch_Toggled" />
                                                 </controls:SettingsCard>
                                                 <controls:SettingsCard
-                                                    x:Uid="NotificationDetailLiveCard"
+                                                    x:Uid="NotificationCreatorLiveCard"
                                                     Header="开播通知"
-                                                    Description="此来源开始直播时提醒。"
                                                     Visibility="{x:Bind LiveCardVisibility}">
                                                     <ToggleSwitch
                                                         IsOn="{x:Bind LiveEnabled}"
@@ -123,9 +126,8 @@
                                                         Toggled="CreatorInlineSwitch_Toggled" />
                                                 </controls:SettingsCard>
                                                 <controls:SettingsCard
-                                                    x:Uid="NotificationDeleteRuleCard"
-                                                    Header="删除此通知项"
-                                                    Description="仅移除通知，不删除来源">
+                                                    x:Uid="NotificationCreatorRemoveCard"
+                                                    Header="删除此通知项">
                                                     <Button
                                                         x:Uid="NotificationDeleteRuleButton"
                                                         Content="删除"

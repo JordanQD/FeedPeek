@@ -14,7 +14,12 @@
         <DataTemplate x:Key="NotificationCandidateTemplate" x:DataType="models:NotificationCandidateRow">
             <controls:SettingsCard Header="{x:Bind DisplayName}" Description="{x:Bind Detail}"
                 AutomationProperties.Name="{x:Bind DisplayName}"
-                helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
+                helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}">
+                <FontIcon Glyph="&#xE73E;" FontSize="16"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                    Visibility="{x:Bind ExistingVisibility}"
+                    ToolTipService.ToolTip="{x:Bind ExistingTooltip}" />
+            </controls:SettingsCard>
         </DataTemplate>
         <DataTemplate x:Key="NotificationRuleDetailTemplate" x:DataType="models:NotificationRuleRow">
             <controls:SettingsCard IsClickEnabled="True" DataContext="{x:Bind}" Click="NotificationRule_Click"

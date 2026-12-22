@@ -76,14 +76,12 @@ internal sealed class NotificationAddDialog
             Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"] };
         var info = new InfoBar { IsClosable = true, Visibility = Visibility.Collapsed };
         InfoBarAutoDismiss.CollapseWhenClosed(info);
-        var types = new StackPanel { Spacing = 4, Visibility = Visibility.Collapsed };
-        var updates = new ToggleSwitch();
-        var live = new ToggleSwitch();
+        var types = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Visibility = Visibility.Collapsed };
+        var updates = new CheckBox { Content = N("NotificationUpdates", "更新通知") };
+        var live = new CheckBox { Content = N("NotificationLive", "开播通知") };
         AutomationProperties.SetName(updates, N("NotificationUpdates", "更新通知"));
         AutomationProperties.SetName(live, N("NotificationLive", "开播通知"));
-        var updatesCard = new SettingsCard { Header = N("NotificationUpdates", "更新通知"), Content = updates };
-        var liveCard = new SettingsCard { Header = N("NotificationLive", "开播通知"), Content = live };
-        types.Children.Add(updatesCard); types.Children.Add(liveCard);
+        types.Children.Add(updates); types.Children.Add(live);
         // Reserve the same space for empty, loading and selected states. The display area
         // fits roughly 1.5 result cards plus two notification cards (68 DIPs each).
         // Keep the original card layout above SettingsCard's 476-DIP wrapping threshold.
@@ -114,7 +112,7 @@ internal sealed class NotificationAddDialog
             MaxHeight = Math.Max(160, (XamlRoot?.Size.Height ?? 800) - 220) };
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = request?.AuthorsOnly == true
                 ? N("NotificationAuthorSearchTitle", "添加作者通知") : N("NotificationAddTitle", "添加通知"),
-            Content = scroll, PrimaryButtonText = N("SaveButton", "保存"), CloseButtonText = N("CancelButton", "取消"),
+            Content = scroll, PrimaryButtonText = N("AddButton", "添加"), CloseButtonText = N("CancelButton", "取消"),
             DefaultButton = ContentDialogButton.None, IsPrimaryButtonEnabled = false };
         dialog.Resources["ContentDialogMinWidth"] = 538d;
         dialog.Resources["ContentDialogMaxWidth"] = 538d;
@@ -180,11 +178,11 @@ internal sealed class NotificationAddDialog
             info.IsOpen = false;
             types.Visibility = Visibility.Collapsed;
             dialog.IsPrimaryButtonEnabled = choice is not null;
-            dialog.PrimaryButtonText = N("SaveButton", "保存");
+            dialog.PrimaryButtonText = N("AddButton", "添加");
             if (choice is null) return;
             if (choice.IsExisting)
             {
-                dialog.PrimaryButtonText = N("NotificationViewConfiguration", "查看设置");
+                dialog.IsPrimaryButtonEnabled = false;
                 return;
             }
             if (choice.Creator is null && choice.Source?.IsAvailable != true)
@@ -194,16 +192,16 @@ internal sealed class NotificationAddDialog
             }
             if (choice.Source?.Policy is not null)
             {
-                dialog.PrimaryButtonText = N("NotificationViewConfiguration", "查看设置");
+                dialog.PrimaryButtonText = N("NotificationOpenSettings", "打开设置");
                 return;
             }
             var supportsUpdates = choice.Creator is { } creator ? creator.SupportedNotificationKinds.Any(kind => kind is "video" or "updates")
                 : choice.Source!.SupportsUpdates;
             var supportsLive = choice.Creator is { } liveCreator ? liveCreator.SupportedNotificationKinds.Contains("live", StringComparer.Ordinal)
                 : choice.Source!.SupportsLive;
-            updates.IsOn = supportsUpdates; live.IsOn = supportsLive;
-            updatesCard.Visibility = supportsUpdates ? Visibility.Visible : Visibility.Collapsed;
-            liveCard.Visibility = supportsLive ? Visibility.Visible : Visibility.Collapsed;
+            updates.IsChecked = supportsUpdates; live.IsChecked = supportsLive;
+            updates.Visibility = supportsUpdates ? Visibility.Visible : Visibility.Collapsed;
+            live.Visibility = supportsLive ? Visibility.Visible : Visibility.Collapsed;
             types.Visibility = Visibility.Visible;
         }
         void LeaveForSettings(NotificationCandidateRow? choice)
@@ -384,8 +382,8 @@ internal sealed class NotificationAddDialog
                     }
                     saved.Add(new NotificationCreatorSubscription { ProviderId = verified.ProviderId, SourceId = verified.SourceId,
                             CreatorKey = verified.CreatorKey, Name = verified.DisplayName, AvatarUrl = verified.AvatarUrl ?? string.Empty,
-                            VideoNotificationsEnabled = updates.IsOn && verified.SupportedNotificationKinds.Any(kind => kind is "video" or "updates"),
-                            LiveNotificationsEnabled = live.IsOn && verified.SupportedNotificationKinds.Contains("live", StringComparer.Ordinal) });
+                            VideoNotificationsEnabled = updates.IsChecked == true && verified.SupportedNotificationKinds.Any(kind => kind is "video" or "updates"),
+                            LiveNotificationsEnabled = live.IsChecked == true && verified.SupportedNotificationKinds.Contains("live", StringComparer.Ordinal) });
                     AppSettings.CustomNotificationCreators = saved;
                 }
                 else if (choice.Source is { } sourceRow)
@@ -398,8 +396,8 @@ internal sealed class NotificationAddDialog
                         await panel.SaveCreatorNotificationPolicyAsync(policy, token);
                     }
                     else if (current.Rule is { } rule)
-                        await panel.SaveSourceNotificationRuleAsync(rule with { UpdateNotificationsEnabled = updates.IsOn && current.SupportsUpdates,
-                            LiveNotificationsEnabled = live.IsOn && current.SupportsLive }, token);
+                        await panel.SaveSourceNotificationRuleAsync(rule with { UpdateNotificationsEnabled = updates.IsChecked == true && current.SupportsUpdates,
+                            LiveNotificationsEnabled = live.IsChecked == true && current.SupportsLive }, token);
                     else throw new InvalidOperationException(N("NotificationUnavailable", "暂不可用"));
                 }
                 else { LeaveForSettings(choice); return; }
@@ -419,7 +417,7 @@ internal sealed class NotificationAddDialog
                 UpdateProgress();
                 if (!closed && IsLoaded) { search.IsEnabled = true; list.IsEnabled = true; sourcePicker.IsEnabled = true;
                     updates.IsEnabled = true; live.IsEnabled = true;
-                    dialog.IsPrimaryButtonEnabled = selected is not null; }
+                    dialog.IsPrimaryButtonEnabled = selected is not null && !selected.IsExisting; }
             }
         };
         Filter(); SetStatus(string.Empty);

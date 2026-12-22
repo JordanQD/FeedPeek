@@ -442,4 +442,9 @@
   <data name="NotificationSelectedCreatorsHeader.Text" xml:space="preserve"><value>Selected creators</value></data>
   <data name="NotificationAddCreatorActionButton.Content" xml:space="preserve"><value>Add creator</value></data>
   <data name="NotificationEmptySelectedCreators.Text" xml:space="preserve"><value>No creators selected yet. Click "Add creator" to get started.</value></data>
+  <data name="AddButton" xml:space="preserve"><value>Add</value></data>
+  <data name="NotificationAlreadyAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="NotificationCreatorUpdatesCard.Header" xml:space="preserve"><value>Update notifications</value></data>
+  <data name="NotificationCreatorLiveCard.Header" xml:space="preserve"><value>Live notifications</value></data>
+  <data name="NotificationCreatorRemoveCard.Header" xml:space="preserve"><value>Remove notification</value></data>
 </root>
