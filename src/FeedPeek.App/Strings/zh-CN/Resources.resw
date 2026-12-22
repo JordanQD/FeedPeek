@@ -84,6 +84,7 @@
   <data name="GeneralLanguageSystemItem.Content" xml:space="preserve"><value>跟随系统</value></data>
   <data name="GeneralLanguageZhCnItem.Content" xml:space="preserve"><value>简体中文</value></data>
   <data name="GeneralLanguageZhHkItem.Content" xml:space="preserve"><value>繁體中文（香港）</value></data>
+  <data name="GeneralLanguageEnUsItem.Content" xml:space="preserve"><value>English (United States)</value></data>
 
   <data name="NotificationPageTitle.Text" xml:space="preserve"><value>通知</value></data>
   <data name="NotificationIntervalSectionHeader.Text" xml:space="preserve"><value>检查频率</value></data>

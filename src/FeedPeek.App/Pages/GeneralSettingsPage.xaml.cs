@@ -204,7 +204,9 @@ public sealed partial class GeneralSettingsPage : Page
 
     private void UpdateCustomLaunchWebPageUrlBoxState()
     {
-        CustomLaunchWebPageUrlBox.IsEnabled = RunningLaunchActionBox.SelectedIndex == 1;
+        var showCustomWebPage = RunningLaunchActionBox.SelectedIndex == 1;
+        CustomLaunchWebPageCard.Visibility = showCustomWebPage ? Visibility.Visible : Visibility.Collapsed;
+        CustomLaunchWebPageUrlBox.IsEnabled = showCustomWebPage;
     }
 
     private void MainPanelHeightBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -335,7 +337,7 @@ public sealed partial class GeneralSettingsPage : Page
             MainPanelHeightBox.SelectedIndex = AppSettings.MainPanelHeight switch { 600 => 0, 1000 => 2, _ => 1 };
             LiveSectionDisplayModeBox.SelectedIndex = (int)AppSettings.LiveSectionDisplayMode;
             KeepSourceFilterSwitch.IsOn = AppSettings.KeepPanelSourceFilter;
-            LanguageSelectorBox.SelectedIndex = AppSettings.AppLanguage switch { "zh-CN" => 1, "zh-HK" => 2, _ => 0 };
+            LanguageSelectorBox.SelectedIndex = AppSettings.AppLanguage switch { "zh-CN" => 1, "zh-HK" => 2, "en-US" => 3, _ => 0 };
             UpdateCustomLaunchWebPageUrlBoxState();
         }
         finally
@@ -353,6 +355,7 @@ public sealed partial class GeneralSettingsPage : Page
         {
             "zh-CN" => 1,
             "zh-HK" => 2,
+            "en-US" => 3,
             _ => 0,
         };
         _isLoadingSettings = false;
@@ -378,6 +381,7 @@ public sealed partial class GeneralSettingsPage : Page
             AppSettings.SystemLanguage => LocalizationHelper.GetString("GeneralLanguageSystemItem.Content", "跟随系统"),
             "zh-CN" => "简体中文",
             "zh-HK" => "繁體中文（香港）",
+            "en-US" => "English (United States)",
             _ => "简体中文",
         }), InfoBarSeverity.Informational);
     }

@@ -75,7 +75,13 @@
                     Visibility="Collapsed" />
             </Grid>
 
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
             <controls:SettingsCard
+                Grid.Row="0"
                 x:Uid="GeneralRunningLaunchActionCard"
                 Description="后台运行时再次打开应用的行为"
                 Header="重复打开应用时">
@@ -96,6 +102,10 @@
                 </ComboBox>
             </controls:SettingsCard>
             <controls:SettingsCard
+                x:Name="CustomLaunchWebPageCard"
+                Grid.Row="1"
+                Margin="0,4,0,0"
+                Visibility="Collapsed"
                 x:Uid="GeneralCustomLaunchWebPageCard"
                 Description="选择“打开自定义网页”时跳转的地址"
                 Header="自定义网页">
@@ -114,6 +124,7 @@
                     PlaceholderText="https://github.com/JordanQD/FeedPeek"
                     TextChanged="CustomLaunchWebPageUrlBox_TextChanged" />
             </controls:SettingsCard>
+            </Grid>
             <controls:SettingsCard
                 x:Uid="GeneralDefaultOpenPageCard"
                 Description="打开托盘弹窗时默认显示的页面"
@@ -288,6 +299,7 @@
                     <ComboBoxItem x:Uid="GeneralLanguageSystemItem" Content="跟随系统" Tag="system" />
                     <ComboBoxItem x:Uid="GeneralLanguageZhCnItem" Content="简体中文" Tag="zh-CN" />
                     <ComboBoxItem x:Uid="GeneralLanguageZhHkItem" Content="繁體中文（香港）" Tag="zh-HK" />
+                    <ComboBoxItem x:Uid="GeneralLanguageEnUsItem" Content="English (United States)" Tag="en-US" />
                 </ComboBox>
             </controls:SettingsCard>
         </StackPanel>

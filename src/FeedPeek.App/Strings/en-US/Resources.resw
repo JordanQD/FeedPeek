@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="MainFollowingSelectorItem.Text" xml:space="preserve"><value>Following</value></data>
+  <data name="MainHistorySelectorItem.Text" xml:space="preserve"><value>History</value></data>
+  <data name="MainViewLaterSelectorItem.Text" xml:space="preserve"><value>Watch Later</value></data>
+  <data name="MainLiveSectionHeader.Text" xml:space="preserve"><value>Live Now</value></data>
+  <data name="MainLatestVideosHeader.Text" xml:space="preserve"><value>Latest</value></data>
+  <data name="MainHistoryEmptyTitle.Text" xml:space="preserve"><value>No history yet</value></data>
+  <data name="MainHistoryEmptyDescription.Text" xml:space="preserve"><value>Recently watched items will appear here after signing in.</value></data>
+  <data name="MainViewLaterEmptyTitle.Text" xml:space="preserve"><value>Watch Later is empty</value></data>
+  <data name="MainViewLaterEmptyDescription.Text" xml:space="preserve"><value>Saved items will appear here.</value></data>
+
+  <data name="SettingsGeneralNavItem.Content" xml:space="preserve"><value>General</value></data>
+  <data name="SettingsNotificationNavItem.Content" xml:space="preserve"><value>Notifications</value></data>
+  <data name="SettingsAboutNavItem.Content" xml:space="preserve"><value>About</value></data>
+  <data name="WebSignInTitleBar.Title" xml:space="preserve"><value>FeedPeek Sign In</value></data>
+
+  <data name="GeneralPageTitle.Text" xml:space="preserve"><value>General</value></data>
+  <data name="GeneralStartupSectionHeader.Text" xml:space="preserve"><value>Startup</value></data>
+  <data name="GeneralAutoStartCard.Header" xml:space="preserve"><value>Launch at startup</value></data>
+  <data name="GeneralAutoStartCard.Description" xml:space="preserve"><value>Start automatically when you sign in to Windows.</value></data>
+  <data name="GeneralAutoStartSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Launch at startup</value></data>
+  <data name="GeneralLaunchOptionsSectionHeader.Text" xml:space="preserve"><value>Launch Options</value></data>
+  <data name="GeneralRunningLaunchActionCard.Header" xml:space="preserve"><value>When reopened while running</value></data>
+  <data name="GeneralRunningLaunchActionCard.Description" xml:space="preserve"><value>Action when opening the app again while running in background</value></data>
+  <data name="GeneralRunningLaunchActionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>When reopened while running</value></data>
+  <data name="GeneralRunningLaunchOpenSettingsItem.Content" xml:space="preserve"><value>Open Settings</value></data>
+  <data name="GeneralRunningLaunchOpenCustomWebPageItem.Content" xml:space="preserve"><value>Open custom web page</value></data>
+  <data name="GeneralCustomLaunchWebPageCard.Header" xml:space="preserve"><value>Custom web page</value></data>
+  <data name="GeneralCustomLaunchWebPageCard.Description" xml:space="preserve"><value>URL to open when "Open custom web page" is selected</value></data>
+  <data name="GeneralCustomLaunchWebPageUrlBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Custom web page</value></data>
+  <data name="GeneralDefaultOpenPageCard.Header" xml:space="preserve"><value>Default page</value></data>
+  <data name="GeneralDefaultOpenPageCard.Description" xml:space="preserve"><value>Default tab shown when opening the tray panel</value></data>
+  <data name="GeneralDefaultOpenPageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Default page</value></data>
+  <data name="GeneralDefaultOpenFollowingItem.Content" xml:space="preserve"><value>Following</value></data>
+  <data name="GeneralDefaultOpenHistoryItem.Content" xml:space="preserve"><value>History</value></data>
+  <data name="GeneralDefaultOpenViewLaterItem.Content" xml:space="preserve"><value>Watch Later</value></data>
+  <data name="GeneralSaveMainPanelPositionCard.Header" xml:space="preserve"><value>Remember last view</value></data>
+  <data name="GeneralSaveMainPanelPositionCard.Description" xml:space="preserve"><value>Remember the last tab and live section state</value></data>
+  <data name="GeneralSaveMainPanelPositionSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Remember last view</value></data>
+  <data name="GeneralLoginStatusCard.Header" xml:space="preserve"><value>Sign-in status</value></data>
+  <data name="GeneralLoginStatusCard.Description" xml:space="preserve"><value>Sign in to fetch your following feed.</value></data>
+  <data name="GeneralAccountNameText.Text" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="GeneralAccountDetailText.Text" xml:space="preserve"><value>Sign-in status is saved locally.</value></data>
+  <data name="GeneralSignInButton.Content" xml:space="preserve"><value>Sign in</value></data>
+  <data name="GeneralRefreshStatusButton.Content" xml:space="preserve"><value>Refresh</value></data>
+  <data name="GeneralSignOutButton.Content" xml:space="preserve"><value>Clear</value></data>
+  <data name="GeneralAccountInfoBar.Message" xml:space="preserve"><value>Checking sign-in status...</value></data>
+  <data name="GeneralDisplaySectionHeader.Text" xml:space="preserve"><value>Display</value></data>
+  <data name="GeneralMainPanelHeightCard.Header" xml:space="preserve"><value>Panel height</value></data>
+  <data name="GeneralMainPanelHeightCard.Description" xml:space="preserve"><value>Takes effect next time you open the panel</value></data>
+  <data name="GeneralMainPanelHeightBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Panel height</value></data>
+  <data name="GeneralMainPanelHeight600Item.Content" xml:space="preserve"><value>Compact</value></data>
+  <data name="GeneralMainPanelHeight800Item.Content" xml:space="preserve"><value>Medium</value></data>
+  <data name="GeneralMainPanelHeight1000Item.Content" xml:space="preserve"><value>Tall</value></data>
+  <data name="GeneralLiveSectionDisplayModeCard.Header" xml:space="preserve"><value>Live section</value></data>
+  <data name="GeneralLiveSectionDisplayModeCard.Description" xml:space="preserve"><value>Live bar display mode on Following, applies on next open</value></data>
+  <data name="GeneralLiveSectionDisplayModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Live section</value></data>
+  <data name="GeneralLiveExpandedItem.Content" xml:space="preserve"><value>Expanded</value></data>
+  <data name="GeneralLiveCollapsedItem.Content" xml:space="preserve"><value>Collapsed</value></data>
+  <data name="GeneralLiveHiddenItem.Content" xml:space="preserve"><value>Hidden</value></data>
+  <data name="GeneralKeepSourceFilterCard.Header" xml:space="preserve"><value>Remember source filter</value></data>
+  <data name="GeneralKeepSourceFilterCard.Description" xml:space="preserve"><value>Keep the last selected source filter</value></data>
+  <data name="GeneralKeepSourceFilterSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Remember source filter</value></data>
+  <data name="GeneralConfigSectionHeader.Text" xml:space="preserve"><value>Configuration</value></data>
+  <data name="GeneralExportConfigCard.Header" xml:space="preserve"><value>Export configuration</value></data>
+  <data name="GeneralExportConfigCard.Description" xml:space="preserve"><value>Back up settings, subscriptions, and notification rules (excludes sign-in data)</value></data>
+  <data name="GeneralExportConfigButton.Content" xml:space="preserve"><value>Export</value></data>
+  <data name="GeneralImportConfigCard.Header" xml:space="preserve"><value>Import configuration</value></data>
+  <data name="GeneralImportConfigCard.Description" xml:space="preserve"><value>Restore settings, subscriptions, and notification rules from JSON</value></data>
+  <data name="GeneralImportConfigButton.Content" xml:space="preserve"><value>Import</value></data>
+  <data name="GeneralDebugSectionHeader.Text" xml:space="preserve"><value>Debug</value></data>
+  <data name="GeneralFeedPeekPreviewCard.Header" xml:space="preserve"><value>FeedPeek RSS Preview</value></data>
+  <data name="GeneralFeedPeekPreviewCard.Description" xml:space="preserve"><value>Applies on next panel open.</value></data>
+  <data name="GeneralFeedPeekPreviewSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>FeedPeek RSS Preview</value></data>
+  <data name="GeneralLanguageCard.Header" xml:space="preserve"><value>Language</value></data>
+  <data name="GeneralLanguageCard.Description" xml:space="preserve"><value>Takes effect after restarting the app</value></data>
+  <data name="GeneralLanguageSelectorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Language</value></data>
+  <data name="GeneralLanguageSystemItem.Content" xml:space="preserve"><value>Follow system</value></data>
+  <data name="GeneralLanguageZhCnItem.Content" xml:space="preserve"><value>简体中文</value></data>
+  <data name="GeneralLanguageZhHkItem.Content" xml:space="preserve"><value>繁體中文（香港）</value></data>
+  <data name="GeneralLanguageEnUsItem.Content" xml:space="preserve"><value>English (United States)</value></data>
+
+  <data name="NotificationPageTitle.Text" xml:space="preserve"><value>Notifications</value></data>
+  <data name="NotificationIntervalSectionHeader.Text" xml:space="preserve"><value>Polling</value></data>
+  <data name="NotificationIntervalCard.Header" xml:space="preserve"><value>Check interval (minutes)</value></data>
+  <data name="NotificationIntervalCard.Description" xml:space="preserve"><value>How often to check for updates in the background</value></data>
+  <data name="NotificationCheckIntervalBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Check interval (minutes)</value></data>
+  <data name="NotificationTargetSectionHeader.Text" xml:space="preserve"><value>Targets</value></data>
+  <data name="NotificationTargetCard.Header" xml:space="preserve"><value>Notify for</value></data>
+  <data name="NotificationTargetCard.Description" xml:space="preserve"><value>Choose which sources send notifications</value></data>
+  <data name="NotificationTargetModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Notify for</value></data>
+  <data name="NotificationTargetNoneItem.Content" xml:space="preserve"><value>Off</value></data>
+  <data name="NotificationTargetAllFollowingItem.Content" xml:space="preserve"><value>All sources</value></data>
+  <data name="NotificationTargetCustomCreatorsItem.Content" xml:space="preserve"><value>Custom</value></data>
+  <data name="NotificationVideoNotifyCard.Header" xml:space="preserve"><value>Update notifications</value></data>
+  <data name="NotificationVideoNotifyCard.Description" xml:space="preserve"><value>Notify when new items arrive.</value></data>
+  <data name="NotificationVideoNotificationSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Update notifications</value></data>
+  <data name="NotificationLiveNotifyCard.Header" xml:space="preserve"><value>Live notifications</value></data>
+  <data name="NotificationLiveNotifyCard.Description" xml:space="preserve"><value>Notify when a creator goes live.</value></data>
+  <data name="NotificationLiveNotificationSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Live notifications</value></data>
+  <data name="NotificationCustomSectionHeader.Text" xml:space="preserve"><value>Custom notifications</value></data>
+  <data name="NotificationCustomSectionDescription.Text" xml:space="preserve"><value>Configure notifications per source</value></data>
+  <data name="NotificationAddCustomCreatorCard.Header" xml:space="preserve"><value>Add notification</value></data>
+  <data name="NotificationAddCustomCreatorCard.Description" xml:space="preserve"><value>Choose a source or creator</value></data>
+  <data name="NotificationAddCreatorButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add notification</value></data>
+  <data name="NotificationAddCreatorButtonText.Text" xml:space="preserve"><value>Add notification</value></data>
+  <data name="NotificationCustomVideoLabel.Text" xml:space="preserve"><value>Updates</value></data>
+  <data name="NotificationCustomVideoSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Update notifications</value></data>
+  <data name="NotificationCustomLiveLabel.Text" xml:space="preserve"><value>Live</value></data>
+  <data name="NotificationCustomLiveSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Live notifications</value></data>
+  <data name="NotificationRemoveCreatorButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Remove creator</value></data>
+  <data name="NotificationSettings.VideoNotifyCard.Header" xml:space="preserve"><value>Update notifications</value></data>
+  <data name="NotificationAddSourceMenuItem.Text" xml:space="preserve"><value>Add source notification</value></data>
+  <data name="NotificationAddAuthorMenuItem.Text" xml:space="preserve"><value>Add creator notification</value></data>
+  <data name="NotificationEmptyList.Text" xml:space="preserve"><value>No sources yet. Add one in Sources first.</value></data>
+  <data name="NotificationDetailSectionHeader.Text" xml:space="preserve"><value>Notification types</value></data>
+  <data name="NotificationDetailUpdatesCard.Header" xml:space="preserve"><value>Update notifications</value></data>
+  <data name="NotificationDetailUpdatesCard.Description" xml:space="preserve"><value>Notify when this source posts new items.</value></data>
+  <data name="NotificationDetailUpdatesSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Update notifications</value></data>
+  <data name="NotificationDetailLiveCard.Header" xml:space="preserve"><value>Live notifications</value></data>
+  <data name="NotificationDetailLiveCard.Description" xml:space="preserve"><value>Notify when this source goes live.</value></data>
+  <data name="NotificationDetailLiveSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Live notifications</value></data>
+  <data name="NotificationDetailSettingsHeader.Text" xml:space="preserve"><value>Source settings</value></data>
+  <data name="NotificationOpenSourceCard.Header" xml:space="preserve"><value>Open source settings</value></data>
+  <data name="NotificationViewPluginCard.Header" xml:space="preserve"><value>View plugin</value></data>
+  <data name="NotificationDetailManagementHeader.Text" xml:space="preserve"><value>Management</value></data>
+  <data name="NotificationDeleteRuleCard.Header" xml:space="preserve"><value>Remove notification</value></data>
+  <data name="NotificationDeleteRuleCard.Description" xml:space="preserve"><value>Removes this notification without deleting the source</value></data>
+  <data name="NotificationDeleteRuleButton.Content" xml:space="preserve"><value>Remove</value></data>
+  <data name="NotificationDeleteRuleButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Remove notification</value></data>
+  <data name="NotificationSettings.LiveNotifyCard.Header" xml:space="preserve"><value>Live notifications</value></data>
+
+  <data name="AboutPageTitle.Text" xml:space="preserve"><value>About</value></data>
+  <data name="AboutExpander.Header" xml:space="preserve"><value>FeedPeek</value></data>
+  <data name="AboutExpander.Description" xml:space="preserve"><value>A system-tray feed and update viewer for Windows.</value></data>
+  <data name="AboutCloneRepositoryCard.Header" xml:space="preserve"><value>Clone this repository</value></data>
+  <data name="AboutIssueRequestCard.Header" xml:space="preserve"><value>Report an issue or feature request</value></data>
+  <data name="AboutDependenciesCard.Header" xml:space="preserve"><value>Dependencies &amp; references</value></data>
+
+  <data name="VideoLoadFailed" xml:space="preserve"><value>Failed to load updates: {0}</value></data>
+  <data name="NoVideoUpdates" xml:space="preserve"><value>No updates yet.</value></data>
+  <data name="AddedToViewLater" xml:space="preserve"><value>Added to Watch Later</value></data>
+  <data name="AddedToViewLaterDetail" xml:space="preserve"><value>You can watch it later on the source site.</value></data>
+  <data name="AddToViewLaterFailed" xml:space="preserve"><value>Failed to add to Watch Later</value></data>
+  <data name="LoadEarlierFailed" xml:space="preserve"><value>Failed to load older items: {0}</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>No history yet.</value></data>
+  <data name="HistoryLoadFailed" xml:space="preserve"><value>Failed to load history: {0}</value></data>
+  <data name="LoadEarlierHistoryFailed" xml:space="preserve"><value>Failed to load older history: {0}</value></data>
+  <data name="NoViewLater" xml:space="preserve"><value>Watch Later is empty.</value></data>
+  <data name="ViewLaterLoadFailed" xml:space="preserve"><value>Failed to load Watch Later: {0}</value></data>
+  <data name="LoadMoreViewLaterFailed" xml:space="preserve"><value>Failed to load more Watch Later items: {0}</value></data>
+  <data name="CookieCleared" xml:space="preserve"><value>Cookies cleared.</value></data>
+  <data name="InvalidVideoLink" xml:space="preserve"><value>Invalid item link.</value></data>
+  <data name="InvalidLiveRoomLink" xml:space="preserve"><value>Invalid live room link.</value></data>
+  <data name="InvalidCreatorLink" xml:space="preserve"><value>Invalid creator link.</value></data>
+  <data name="UnfollowFailed" xml:space="preserve"><value>Failed to unfollow: {0}</value></data>
+  <data name="FollowFailed" xml:space="preserve"><value>Failed to follow: {0}</value></data>
+  <data name="Followed" xml:space="preserve"><value>Followed: {0}</value></data>
+  <data name="Unfollowed" xml:space="preserve"><value>Unfollowed: {0}</value></data>
+  <data name="AddedToViewLaterToast" xml:space="preserve"><value>Added to Watch Later: {0}</value></data>
+  <data name="AddToViewLaterFailedToast" xml:space="preserve"><value>Failed to add to Watch Later: {0}</value></data>
+  <data name="RemovedFromViewLater" xml:space="preserve"><value>Removed from Watch Later: {0}</value></data>
+  <data name="RemoveFromViewLaterFailed" xml:space="preserve"><value>Failed to remove from Watch Later: {0}</value></data>
+  <data name="LoginWindowInitFailed" xml:space="preserve"><value>Failed to initialize sign-in window: {0}</value></data>
+  <data name="LoginSuccessExchanging" xml:space="preserve"><value>Signed in, saving credentials...</value></data>
+  <data name="LoginSuccessSaved" xml:space="preserve"><value>Signed in and credentials saved.</value></data>
+  <data name="StartupTaskFallback" xml:space="preserve"><value>Startup task is unavailable; using user startup entry instead.</value></data>
+  <data name="StartupDisabledByUser" xml:space="preserve"><value>Startup is disabled in Windows Settings. Re-enable it under Startup Apps.</value></data>
+  <data name="StartupDisabledByPolicy" xml:space="preserve"><value>Startup is disabled by system policy.</value></data>
+  <data name="NotLoggedIn" xml:space="preserve"><value>Not signed in.</value></data>
+  <data name="NotLoggedInShort" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="LoginStatusHint" xml:space="preserve"><value>Sign in to fetch updates.</value></data>
+  <data name="CheckingLoginStatus" xml:space="preserve"><value>Checking sign-in status...</value></data>
+  <data name="CookieInvalid" xml:space="preserve"><value>Saved session is invalid or expired.</value></data>
+  <data name="LoginStatusInvalid" xml:space="preserve"><value>Session expired</value></data>
+  <data name="PleaseRelogin" xml:space="preserve"><value>Please sign in again.</value></data>
+  <data name="LoggedIn" xml:space="preserve"><value>Signed in.</value></data>
+  <data name="StatusUnknown" xml:space="preserve"><value>Status unknown</value></data>
+  <data name="CookieUnverifiable" xml:space="preserve"><value>Credentials saved, but could not be verified right now.</value></data>
+  <data name="LoginStatusCheckFailed" xml:space="preserve"><value>Sign-in check failed: {0}</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Export failed: {0}</value></data>
+  <data name="ExportedTo" xml:space="preserve"><value>Exported to: {0}</value></data>
+  <data name="ImportFailed" xml:space="preserve"><value>Import failed: {0}</value></data>
+  <data name="ImportedFrom" xml:space="preserve"><value>Imported: {0}</value></data>
+  <data name="InvalidConfigFile" xml:space="preserve"><value>Configuration file is empty or invalid.</value></data>
+  <data name="OpenedUrl" xml:space="preserve"><value>Opened: {0}</value></data>
+  <data name="OpenLinkFailed" xml:space="preserve"><value>Failed to open link: {0}</value></data>
+  <data name="AddCreatorDialogTitle" xml:space="preserve"><value>Add creator notification</value></data>
+  <data name="EnterLinkOrUid" xml:space="preserve"><value>Enter creator URL or ID</value></data>
+  <data name="ClickQueryToFetch" xml:space="preserve"><value>Click Search to look up the creator</value></data>
+  <data name="FetchingCreatorInfo" xml:space="preserve"><value>Looking up creator...</value></data>
+  <data name="InputInvalid" xml:space="preserve"><value>Invalid input</value></data>
+  <data name="InputInvalidDetail" xml:space="preserve"><value>Enter a supported creator URL or ID.</value></data>
+  <data name="AlreadyExists" xml:space="preserve"><value>Already added</value></data>
+  <data name="AlreadyExistsDetail" xml:space="preserve"><value>This creator is already in the notification list.</value></data>
+  <data name="FetchFailed" xml:space="preserve"><value>Lookup failed</value></data>
+  <data name="AddedCreator" xml:space="preserve"><value>Added: {0}</value></data>
+  <data name="RemovedCreator" xml:space="preserve"><value>Removed: {0}</value></data>
+  <data name="On" xml:space="preserve"><value>On</value></data>
+  <data name="Off" xml:space="preserve"><value>Off</value></data>
+  <data name="SaveButton" xml:space="preserve"><value>Save</value></data>
+  <data name="CancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CreatorLinkPlaceholder" xml:space="preserve"><value>Creator URL or ID</value></data>
+  <data name="CreatorLinkAutomationName" xml:space="preserve"><value>Creator URL or ID</value></data>
+  <data name="FilePickerJsonLabel" xml:space="preserve"><value>JSON Configuration</value></data>
+  <data name="NoFollowingData" xml:space="preserve"><value>No following data</value></data>
+  <data name="LastCheckedNotYet" xml:space="preserve"><value>Not checked yet</value></data>
+  <data name="OpenLiveRoomTooltip" xml:space="preserve"><value>Open {0}'s live stream</value></data>
+  <data name="AddToViewLaterTooltip" xml:space="preserve"><value>Add to Watch Later</value></data>
+  <data name="RemoveFromViewLaterTooltip" xml:space="preserve"><value>Remove from Watch Later</value></data>
+  <data name="OpenCreatorHomeTooltip" xml:space="preserve"><value>Open creator page</value></data>
+  <data name="FollowCreatorMenuItem" xml:space="preserve"><value>Follow</value></data>
+  <data name="UnfollowCreatorMenuItem" xml:space="preserve"><value>Unfollow</value></data>
+  <data name="TraySettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
+  <data name="VideoNotificationTitle" xml:space="preserve"><value>{0} posted a new video</value></data>
+  <data name="UpdateNotificationTitle" xml:space="preserve"><value>New update from {0}</value></data>
+  <data name="AddToViewLaterButton" xml:space="preserve"><value>Add to Watch Later</value></data>
+  <data name="OpenItemInBackground" xml:space="preserve"><value>Open in background</value></data>
+  <data name="RemoveFromViewLaterMenuItem" xml:space="preserve"><value>Remove from Watch Later</value></data>
+  <data name="OpenVideoButton" xml:space="preserve"><value>Open video</value></data>
+  <data name="OpenItemButton" xml:space="preserve"><value>Open</value></data>
+  <data name="LiveNotificationFallbackTitle" xml:space="preserve"><value>Live Now</value></data>
+  <data name="LiveNotificationTitle" xml:space="preserve"><value>{0} is live</value></data>
+  <data name="CloneCommandCopied" xml:space="preserve"><value>Clone command copied.</value></data>
+  <data name="LanguageRestartMessage" xml:space="preserve"><value>Language set to {0}. Restart the app to apply.</value></data>
+  <data name="MainWindow.Title" xml:space="preserve"><value>FeedPeek</value></data>
+  <data name="SettingsWindow.Title" xml:space="preserve"><value>FeedPeek Settings</value></data>
+  <data name="WebSignInWindow.Title" xml:space="preserve"><value>FeedPeek Sign In</value></data>
+  <data name="AddCreatorDialogVideoLabel" xml:space="preserve"><value>Updates</value></data>
+  <data name="AddCreatorDialogLiveLabel" xml:space="preserve"><value>Live</value></data>
+  <data name="AddToNotificationListMenuItem" xml:space="preserve"><value>Add to notifications</value></data>
+  <data name="RemoveFromNotificationListMenuItem" xml:space="preserve"><value>Remove from notifications</value></data>
+  <data name="AddedToNotificationList" xml:space="preserve"><value>Added to notifications: {0}</value></data>
+  <data name="RemovedFromNotificationList" xml:space="preserve"><value>Removed from notifications: {0}</value></data>
+  <data name="CreatorNotFollowed" xml:space="preserve"><value>Not following</value></data>
+  <data name="CreatorNotFollowedDetail" xml:space="preserve"><value>Only creators you follow can be added to notifications.</value></data>
+  <data name="CreatorQuerySource" xml:space="preserve"><value>Source</value></data>
+  <data name="CreatorChooseSource" xml:space="preserve"><value>Select a source</value></data>
+  <data name="CreatorAmbiguousSource" xml:space="preserve"><value>Multiple sources match. Choose one to look up this creator.</value></data>
+  <data name="CreatorNoAvailableSource" xml:space="preserve"><value>No source supports creator notifications. Add a source or enable a plugin first.</value></data>
+  <data name="CreatorFollowUnknown" xml:space="preserve"><value>Follow status unknown</value></data>
+  <data name="CreatorFollowUnknownDetail" xml:space="preserve"><value>Could not verify follow status. Try entering the creator ID.</value></data>
+  <data name="CreatorLoginRequired" xml:space="preserve"><value>Sign-in required</value></data>
+  <data name="CreatorLoginRequiredDetail" xml:space="preserve"><value>Sign in from the plugin settings and try again.</value></data>
+  <data name="CreatorQueryFailed" xml:space="preserve"><value>Creator lookup failed</value></data>
+  <data name="CreatorQueryFailedDetail" xml:space="preserve"><value>Lookup failed. Please try again later.</value></data>
+  <data name="CreatorSourceUnavailable" xml:space="preserve"><value>Selected source is unavailable</value></data>
+  <data name="CreatorNotificationUnavailable" xml:space="preserve"><value>No notification types available</value></data>
+  <data name="CreatorNotificationUnavailableDetail" xml:space="preserve"><value>This source has no notification-enabled feeds.</value></data>
+  <data name="SignInNotificationTitle" xml:space="preserve"><value>Welcome to FeedPeek</value></data>
+  <data name="SignInNotificationBody" xml:space="preserve"><value>Click to sign in and fetch updates</value></data>
+  <data name="SourceNotificationSyncFailed" xml:space="preserve"><value>Sync failed. Previous settings were kept; please try again.</value></data>
+  <data name="NotificationListLoadFailed" xml:space="preserve"><value>Failed to load notifications. Reopen this page to retry.</value></data>
+  <data name="NotificationNoAvailableSources" xml:space="preserve"><value>No sources available. Add one in Sources first.</value></data>
+  <data name="NotificationSourcePicker" xml:space="preserve"><value>Select source</value></data>
+  <data name="NotificationAddSourceTitle" xml:space="preserve"><value>Add source notification</value></data>
+  <data name="NotificationUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="NotificationSaveFailed" xml:space="preserve"><value>Save failed. Please try again.</value></data>
+  <data name="NotificationRuleMissing" xml:space="preserve"><value>This notification was removed. Return to Notifications.</value></data>
+  <data name="NotificationRuleUnavailable" xml:space="preserve"><value>This source is currently unavailable. Saved settings will resume once restored.</value></data>
+  <data name="NotificationSourceMissing" xml:space="preserve"><value>Source deleted</value></data>
+  <data name="NotificationAuthor" xml:space="preserve"><value>Creator</value></data>
+  <data name="NotificationUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="NotificationLive" xml:space="preserve"><value>Live</value></data>
+  <data name="NotificationCreatorPolicy" xml:space="preserve"><value>Creator notifications</value></data>
+  <data name="NotificationCreatorNotFollowed" xml:space="preserve"><value>Unfollowed / Unavailable</value></data>
+  <data name="NotificationCreatorRelationUnknown" xml:space="preserve"><value>Status unverified</value></data>
+  <data name="NotificationAllFollowingCreators" xml:space="preserve"><value>All followed creators</value></data>
+  <data name="NotificationSelectedCreators" xml:space="preserve"><value>Selected creators</value></data>
+  <data name="NotificationCreatorUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="NotificationCreatorLive" xml:space="preserve"><value>Live</value></data>
+  <data name="NotificationAddTitle" xml:space="preserve"><value>Add notification</value></data>
+  <data name="NotificationSearchPlaceholder" xml:space="preserve"><value>Search followed creators, or enter ID / URL</value></data>
+  <data name="NotificationSearchName" xml:space="preserve"><value>Search notification target</value></data>
+  <data name="NotificationCandidates" xml:space="preserve"><value>Targets</value></data>
+  <data name="NotificationScope" xml:space="preserve"><value>Scope</value></data>
+  <data name="NotificationPluginNeedsSource" xml:space="preserve"><value>Sign in or add a source in plugin settings</value></data>
+  <data name="NotificationAlreadyConfigured" xml:space="preserve"><value>Added — view settings</value></data>
+  <data name="NotificationViewConfiguration" xml:space="preserve"><value>View settings</value></data>
+  <data name="NotificationOpenSettings" xml:space="preserve"><value>Open settings</value></data>
+  <data name="NotificationSavedAuthorPreference" xml:space="preserve"><value>Saved. Switch scope to "Selected creators" for per-creator filtering.</value></data>
+  <data name="NotificationNewSelectedScope" xml:space="preserve"><value>Add creators in details for "Selected"; "All" notifies every followed creator.</value></data>
+  <data name="NotificationLoadingAuthors" xml:space="preserve"><value>Loading followed creators...</value></data>
+  <data name="NotificationEnterAuthorId" xml:space="preserve"><value>Enter a creator ID or URL to search.</value></data>
+  <data name="NotificationSearchHint" xml:space="preserve"><value>Search by creator name, ID, or URL.</value></data>
+  <data name="NotificationPartialAuthors" xml:space="preserve"><value>List may be incomplete; enter a creator ID or URL directly.</value></data>
+  <data name="NotificationAuthorLoadFailed" xml:space="preserve"><value>Failed to load creators. Enter an ID or URL to search directly.</value></data>
+  <data name="NotificationConfigurationSaved" xml:space="preserve"><value>Notification settings saved.</value></data>
+  <data name="NotificationCreatorPersonalNone" xml:space="preserve"><value>Global notifications are off; this setting is inactive.</value></data>
+  <data name="NotificationCreatorPersonalAllSources" xml:space="preserve"><value>Global mode is "All sources"; per-creator switches are inactive.</value></data>
+  <data name="NotificationCreatorPersonalAllScope" xml:space="preserve"><value>All followed creators are enabled; per-creator switches are inactive.</value></data>
+  <data name="NotificationCreatorPersonalMixedScope" xml:space="preserve"><value>Per-creator switches apply only to types set to "Selected creators".</value></data>
+  <data name="NotificationCreatorAllFollowingUnavailable" xml:space="preserve"><value>This plugin does not provide a full following list.</value></data>
+  <data name="NotificationCreatorScopeCard.Header" xml:space="preserve"><value>Notification scope</value></data>
+  <data name="NotificationCreatorScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Notification scope</value></data>
+  <data name="NotificationMixedCreatorScopeItem.Content" xml:space="preserve"><value>Per type</value></data>
+  <data name="NotificationAllFollowingCreatorScopeItem.Content" xml:space="preserve"><value>All followed creators</value></data>
+  <data name="NotificationSelectedCreatorScopeItem.Content" xml:space="preserve"><value>Selected creators</value></data>
+  <data name="NotificationAddSelectedCreatorCard.Header" xml:space="preserve"><value>Search followed creators</value></data>
+  <data name="NotificationAddSelectedCreatorCard.Description" xml:space="preserve"><value>Search and select creators to notify.</value></data>
+  <data name="NotificationSourceSearchPlaceholder" xml:space="preserve"><value>Search added sources</value></data>
+  <data name="NotificationSourceSearchHint" xml:space="preserve"><value>Choose a source to notify.</value></data>
+  <data name="NotificationAuthorSearchTitle" xml:space="preserve"><value>Add creator notification</value></data>
+  <data name="NotificationPluginAddCard.Header" xml:space="preserve"><value>Add notification</value></data>
+  <data name="NotificationPluginAddButton.Content" xml:space="preserve"><value>Add notification</value></data>
+  <data name="NotificationPluginAddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add notification</value></data>
+  <data name="NotificationPluginGroupCount" xml:space="preserve"><value>{0} followed</value></data>
+  <data name="NotificationPluginSettingsCard.Header" xml:space="preserve"><value>Notification settings</value></data>
+  <data name="NotificationPluginSettingsButton.Content" xml:space="preserve"><value>Settings</value></data>
+  <data name="NotificationRoomKind" xml:space="preserve"><value>Live room</value></data>
+  <data name="NotificationWebsiteKind" xml:space="preserve"><value>Website</value></data>
+  <data name="SourcesMySourcesHeader.Text" xml:space="preserve"><value>My sources</value></data>
+  <data name="SourcesPluginSettingsCard.Header" xml:space="preserve"><value>Plugin settings</value></data>
+  <data name="SourcesPluginSettingsButton.Content" xml:space="preserve"><value>Settings</value></data>
+  <data name="SourcesEmptyList.Text" xml:space="preserve"><value>No sources or plugins added yet</value></data>
+  <data name="SourcesPluginUnavailable" xml:space="preserve"><value>Plugin unavailable</value></data>
+  <data name="SourcesPluginKind" xml:space="preserve"><value>Plugin</value></data>
+  <data name="ConfigStartupRestoreFailed" xml:space="preserve"><value>Could not apply startup setting. Check Windows Startup Apps.</value></data>
+  <data name="ConfigLegacyImported" xml:space="preserve"><value>Legacy file restored available fields only (excludes subscriptions).</value></data>
+  <data name="ConfigLanguageRestart" xml:space="preserve"><value>Language changes apply after restarting the app.</value></data>
+  <data name="AboutOnboardingCard.Description" xml:space="preserve"><value>Revisit the FeedPeek quick start guide.</value></data>
+  <data name="GeneralOnboardingCard.Header" xml:space="preserve"><value>Getting started</value></data>
+  <data name="GeneralOnboardingCard.Description" xml:space="preserve"><value>Revisit the FeedPeek quick start guide.</value></data>
+  <data name="OobeWizard.ContinueText" xml:space="preserve"><value>Continue</value></data>
+  <data name="OobeWelcomeStep.Label" xml:space="preserve"><value>Welcome</value></data>
+  <data name="OobeWelcomeBody.Text" xml:space="preserve"><value>Check updates you follow right from the system tray.</value></data>
+  <data name="OobeSourcesStep.Label" xml:space="preserve"><value>Add Sources</value></data>
+  <data name="OobeReadyTitle.Text" xml:space="preserve"><value>You're all set</value></data>
+  <data name="OobeWindowTitle" xml:space="preserve"><value>Welcome to FeedPeek</value></data>
+  <data name="OobePreferencesStep.Label" xml:space="preserve"><value>Preferences</value></data>
+  <data name="OobeReadyHint.Text" xml:space="preserve"><value>Reopen this guide anytime under General → Configuration.</value></data>
+  <data name="OobeWizard.BackText" xml:space="preserve"><value>Back</value></data>
+  <data name="OobeWizard.FinishText" xml:space="preserve"><value>Get started</value></data>
+  <data name="OobeWelcomeTitle.Text" xml:space="preserve"><value>Welcome to FeedPeek</value></data>
+  <data name="OobeSourcesTitle.Text" xml:space="preserve"><value>Add Sources</value></data>
+  <data name="OobePreferencesTitle.Text" xml:space="preserve"><value>Preferences</value></data>
+  <data name="OobeAutoStartCard.Header" xml:space="preserve"><value>Launch at startup</value></data>
+  <data name="OobeHeightCard.Header" xml:space="preserve"><value>Panel height</value></data>
+  <data name="OobeHeightCard.Description" xml:space="preserve"><value>Takes effect next time you open the panel.</value></data>
+  <data name="OobeReadyStep.Label" xml:space="preserve"><value>Ready</value></data>
+  <data name="OobeReadyBody.Text" xml:space="preserve"><value>Left-click the tray icon to view updates; right-click for Settings.</value></data>
+  <data name="OobeLaterLink.Content" xml:space="preserve"><value>Later</value></data>
+  <data name="OobeWizard.CounterFormat" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="OobeSourcesAddressHeader" xml:space="preserve"><value>Feed URL</value></data>
+  <data name="OobeSourcesAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="OobeSourcesPluginHeader" xml:space="preserve"><value>Site plugins</value></data>
+  <data name="OobeSourcesInstall" xml:space="preserve"><value>Choose folder</value></data>
+  <data name="OobeSourcesCountHeader" xml:space="preserve"><value>My sources</value></data>
+  <data name="OobeSourcesLoggedIn" xml:space="preserve"><value>Signed in</value></data>
+  <data name="OobeSourcesNotLoggedIn" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="OobeSourcesLogin" xml:space="preserve"><value>Sign in</value></data>
+  <data name="OobeSourcesAdded" xml:space="preserve"><value>Source added.</value></data>
+  <data name="OobeSourcesInstalled" xml:space="preserve"><value>Plugin installed.</value></data>
+  <data name="OobeSourcesPluginCount" xml:space="preserve"><value>{0} sources</value></data>
+  <data name="OobeLiveSectionCard.Header" xml:space="preserve"><value>Live section</value></data>
+</root>

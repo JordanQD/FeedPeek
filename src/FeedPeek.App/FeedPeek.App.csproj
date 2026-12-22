@@ -159,7 +159,7 @@
     <AppxBundle>Always</AppxBundle>
     <HoursBetweenUpdateChecks>0</HoursBetweenUpdateChecks>
     <AppxBundlePlatforms>x64|arm64</AppxBundlePlatforms>
-    <PackageAndDeploySatelliteResourceLanguages>zh-CN;zh-HK</PackageAndDeploySatelliteResourceLanguages>
+    <PackageAndDeploySatelliteResourceLanguages>zh-CN;zh-HK;en-US</PackageAndDeploySatelliteResourceLanguages>
     <AppxSymbolPackageEnabled>False</AppxSymbolPackageEnabled>
     <GenerateTemporaryStoreCertificate Condition="'$(UapAppxPackageBuildMode)' != 'SideloadOnly'">True</GenerateTemporaryStoreCertificate>
   </PropertyGroup>
