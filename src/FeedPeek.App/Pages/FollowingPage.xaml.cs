@@ -2,8 +2,10 @@ using FeedPeek.Models;
 using FeedPeek.PluginContracts.Dtos;
 using FeedPeek.Services;
 using FeedPeek.Helpers;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -25,12 +27,15 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
     private readonly System.Collections.ObjectModel.ObservableCollection<FeedLiveItemRow> _liveItems = [];
     private readonly UISettings _uiSettings = new();
     private Storyboard? _liveToggleStoryboard;
+    private Storyboard? _liveSectionVisibilityStoryboard;
     private FeedPeekPanelSession? _session;
     private bool _isLiveSectionExpanded;
     private readonly LiveSectionDisplayMode _initialLiveSectionDisplayMode;
     private bool _isDisposed;
     private bool _hasLoadedItems;
     private bool _hasLoadedExtras;
+    private bool _hasAppliedInitialLiveState;
+    private bool _isLiveSectionShown;
     private bool _itemTransitionsEnabled;
 
     public FollowingPage()
@@ -67,7 +72,8 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
         if (_isDisposed || cancellationToken.IsCancellationRequested) return;
         SyncLiveItems(live.Items);
         _hasLoadedExtras = live.IsComplete;
-        ApplyLiveSectionState();
+        ApplyLiveSectionState(animateSectionVisibility: _hasAppliedInitialLiveState);
+        _hasAppliedInitialLiveState = true;
     }
 
     public async Task ActivateAsync(CancellationToken cancellationToken = default)
@@ -88,7 +94,8 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
         if (_isDisposed || cancellationToken.IsCancellationRequested) return;
         SyncLiveItems(extras.LiveItems);
         _hasLoadedExtras = true;
-        ApplyLiveSectionState();
+        ApplyLiveSectionState(animateSectionVisibility: _hasAppliedInitialLiveState);
+        _hasAppliedInitialLiveState = true;
     }
 
     private void SyncLiveItems(IReadOnlyList<PluginLiveItem> incoming)
@@ -240,22 +247,55 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
         return null;
     }
 
-    private void ApplyLiveSectionState(bool animate = false)
+    private void LiveItemsRepeater_ElementPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args)
+    {
+        if (!_uiSettings.AnimationsEnabled || args.Element is not UIElement element)
+        {
+            return;
+        }
+
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+        var compositor = visual.Compositor;
+
+        var offsetAnim = compositor.CreateVector3KeyFrameAnimation();
+        offsetAnim.Target = "Offset";
+        offsetAnim.InsertExpressionKeyFrame(1f, "this.FinalValue");
+        offsetAnim.Duration = LiveSectionAnimationDuration;
+
+        var implicitAnimations = compositor.CreateImplicitAnimationCollection();
+        implicitAnimations["Offset"] = offsetAnim;
+        visual.ImplicitAnimations = implicitAnimations;
+
+        var showAnim = compositor.CreateScalarKeyFrameAnimation();
+        showAnim.Target = "Opacity";
+        showAnim.InsertKeyFrame(0f, 0f);
+        showAnim.InsertKeyFrame(1f, 1f);
+        showAnim.Duration = LiveSectionAnimationDuration;
+        ElementCompositionPreview.SetImplicitShowAnimation(element, showAnim);
+
+        var hideAnim = compositor.CreateScalarKeyFrameAnimation();
+        hideAnim.Target = "Opacity";
+        hideAnim.InsertKeyFrame(1f, 0f);
+        hideAnim.Duration = TimeSpan.FromMilliseconds(180);
+        ElementCompositionPreview.SetImplicitHideAnimation(element, hideAnim);
+    }
+
+    private void ApplyLiveSectionState(bool animate = false, bool animateSectionVisibility = false)
     {
         var isHidden = AppSettings.LiveSectionDisplayMode == LiveSectionDisplayMode.Hidden;
-        LiveCreatorsSection.Visibility = !isHidden && _liveItems.Count > 0
-            ? Visibility.Visible
-            : Visibility.Collapsed;
+        var shouldShowSection = !isHidden && _liveItems.Count > 0;
         EmptyPanel.Visibility = _hasLoadedItems && _items.Count == 0
             && (isHidden || (_hasLoadedExtras && _liveItems.Count == 0))
             ? Visibility.Visible
             : Visibility.Collapsed;
 
+        ApplyLiveSectionVisibility(shouldShowSection, animateSectionVisibility);
+
         var targetExpanded = _isLiveSectionExpanded;
         var targetAngle = targetExpanded ? 180d : 0d;
         var targetOpacity = targetExpanded ? 1d : 0d;
 
-        if (!animate || !_uiSettings.AnimationsEnabled || LiveCreatorsSection.Visibility != Visibility.Visible)
+        if (!animate || !_uiSettings.AnimationsEnabled || !shouldShowSection)
         {
             StopLiveToggleAnimation();
             LiveSectionChevronRotate.Angle = targetAngle;
@@ -353,6 +393,110 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
             : LiveItemsFallbackHeight;
     }
 
+    private void ApplyLiveSectionVisibility(bool shouldShow, bool animate)
+    {
+        if (!animate || !_uiSettings.AnimationsEnabled || shouldShow == _isLiveSectionShown)
+        {
+            StopLiveSectionVisibilityAnimation();
+            _isLiveSectionShown = shouldShow;
+            LiveCreatorsSection.Height = double.NaN;
+            LiveCreatorsSection.Opacity = shouldShow ? 1d : 0d;
+            LiveCreatorsSection.Visibility = shouldShow ? Visibility.Visible : Visibility.Collapsed;
+            return;
+        }
+
+        _isLiveSectionShown = shouldShow;
+        StopLiveSectionVisibilityAnimation();
+
+        double fromHeight;
+        double targetHeight;
+        double fromOpacity;
+        double targetOpacity;
+
+        if (shouldShow)
+        {
+            LiveCreatorsSection.Visibility = Visibility.Visible;
+            LiveCreatorsSection.Height = double.NaN;
+            LiveCreatorsSection.Measure(new Windows.Foundation.Size(
+                ItemsListView.ActualWidth > 16d ? ItemsListView.ActualWidth - 16d : double.PositiveInfinity,
+                double.PositiveInfinity));
+            targetHeight = LiveCreatorsSection.DesiredSize.Height > 0d
+                ? LiveCreatorsSection.DesiredSize.Height
+                : LiveItemsFallbackHeight + 36d;
+            fromHeight = 0d;
+            fromOpacity = 0d;
+            targetOpacity = 1d;
+            LiveCreatorsSection.Height = 0d;
+            LiveCreatorsSection.Opacity = 0d;
+        }
+        else
+        {
+            fromHeight = LiveCreatorsSection.ActualHeight > 0d
+                ? LiveCreatorsSection.ActualHeight
+                : LiveItemsFallbackHeight + 36d;
+            targetHeight = 0d;
+            fromOpacity = LiveCreatorsSection.Opacity;
+            targetOpacity = 0d;
+            LiveCreatorsSection.Height = fromHeight;
+        }
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        var heightAnim = new DoubleAnimation
+        {
+            From = fromHeight,
+            To = targetHeight,
+            Duration = new Duration(LiveSectionAnimationDuration),
+            EasingFunction = ease,
+            EnableDependentAnimation = true,
+        };
+        Storyboard.SetTarget(heightAnim, LiveCreatorsSection);
+        Storyboard.SetTargetProperty(heightAnim, "Height");
+
+        var opacityAnim = new DoubleAnimation
+        {
+            From = fromOpacity,
+            To = targetOpacity,
+            Duration = new Duration(LiveSectionAnimationDuration),
+            EasingFunction = ease,
+        };
+        Storyboard.SetTarget(opacityAnim, LiveCreatorsSection);
+        Storyboard.SetTargetProperty(opacityAnim, "Opacity");
+
+        var storyboard = new Storyboard();
+        storyboard.Children.Add(heightAnim);
+        storyboard.Children.Add(opacityAnim);
+        storyboard.Completed += (_, _) =>
+        {
+            if (_liveSectionVisibilityStoryboard != storyboard)
+            {
+                return;
+            }
+
+            _liveSectionVisibilityStoryboard = null;
+            LiveCreatorsSection.Height = double.NaN;
+            LiveCreatorsSection.Opacity = targetOpacity;
+            if (!shouldShow)
+            {
+                LiveCreatorsSection.Visibility = Visibility.Collapsed;
+            }
+        };
+
+        _liveSectionVisibilityStoryboard = storyboard;
+        storyboard.Begin();
+    }
+
+    private void StopLiveSectionVisibilityAnimation()
+    {
+        if (_liveSectionVisibilityStoryboard is null)
+        {
+            return;
+        }
+
+        _liveSectionVisibilityStoryboard.Stop();
+        _liveSectionVisibilityStoryboard = null;
+    }
+
     private void StopLiveToggleAnimation()
     {
         if (_liveToggleStoryboard is null)
@@ -418,8 +562,18 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
     private void EnableItemTransitions()
     {
         if (_itemTransitionsEnabled || _isDisposed) return;
+        if (ItemsListView.ItemsPanelRoot is not Panel panel)
+        {
+            return;
+        }
+
         _itemTransitionsEnabled = true;
         ItemsListView.ItemContainerTransitions = new TransitionCollection
+        {
+            new AddDeleteThemeTransition(),
+            new ReorderThemeTransition(),
+        };
+        panel.ChildrenTransitions = new TransitionCollection
         {
             new AddDeleteThemeTransition(),
             new ReorderThemeTransition(),
@@ -442,6 +596,7 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
         if (_isDisposed) return;
         _isDisposed = true;
         StopLiveToggleAnimation();
+        StopLiveSectionVisibilityAnimation();
         _items.StopLoading();
         _session = null;
         ItemsListView.ItemsSource = null;

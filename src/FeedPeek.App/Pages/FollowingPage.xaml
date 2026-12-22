@@ -64,7 +64,9 @@
                         VerticalScrollBarVisibility="Disabled"
                         VerticalScrollMode="Disabled"
                         ZoomMode="Disabled">
-                        <ItemsRepeater x:Name="LiveItemsRepeater">
+                        <ItemsRepeater
+                            x:Name="LiveItemsRepeater"
+                            ElementPrepared="LiveItemsRepeater_ElementPrepared">
                             <ItemsRepeater.Layout>
                                 <StackLayout Orientation="Horizontal" Spacing="6" />
                             </ItemsRepeater.Layout>

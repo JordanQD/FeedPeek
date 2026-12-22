@@ -163,8 +163,18 @@ public sealed partial class HistoryPage : Page, IMainPanelPage, IDisposable
     private void EnableItemTransitions()
     {
         if (_itemTransitionsEnabled || _isDisposed) return;
+        if (ItemsListView.ItemsPanelRoot is not Panel panel)
+        {
+            return;
+        }
+
         _itemTransitionsEnabled = true;
         ItemsListView.ItemContainerTransitions = new TransitionCollection
+        {
+            new AddDeleteThemeTransition(),
+            new ReorderThemeTransition(),
+        };
+        panel.ChildrenTransitions = new TransitionCollection
         {
             new AddDeleteThemeTransition(),
             new ReorderThemeTransition(),
