@@ -31,6 +31,7 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
     private bool _isDisposed;
     private bool _hasLoadedItems;
     private bool _hasLoadedExtras;
+    private bool _itemTransitionsEnabled;
 
     public FollowingPage()
     {
@@ -60,6 +61,7 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
         if (_isDisposed || cancellationToken.IsCancellationRequested) return;
         _items.Reset(result.Items, result.HasMore);
         _hasLoadedItems = true;
+        ScheduleEnableItemTransitions();
         ApplyLiveSectionState();
         var live = await session.GetCachedLiveItemsAsync(cancellationToken);
         if (_isDisposed || cancellationToken.IsCancellationRequested) return;
@@ -74,8 +76,13 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
         if (session is null || _isDisposed || cancellationToken.IsCancellationRequested) return;
         var result = await session.GetFollowingPageAsync(cancellationToken);
         if (_isDisposed || cancellationToken.IsCancellationRequested) return;
+        if (_hasLoadedItems)
+        {
+            EnableItemTransitions();
+        }
         _items.Reset(result.Items, result.HasMore);
         _hasLoadedItems = true;
+        ScheduleEnableItemTransitions();
         ApplyLiveSectionState();
         var extras = await session.GetFollowingExtrasAsync(cancellationToken);
         if (_isDisposed || cancellationToken.IsCancellationRequested) return;
@@ -398,6 +405,25 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
                 // The session already reports the actionable error through its status notification.
             }
         }
+    }
+
+    private void ScheduleEnableItemTransitions()
+    {
+        if (_itemTransitionsEnabled || _isDisposed) return;
+        DispatcherQueue.TryEnqueue(
+            Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
+            EnableItemTransitions);
+    }
+
+    private void EnableItemTransitions()
+    {
+        if (_itemTransitionsEnabled || _isDisposed) return;
+        _itemTransitionsEnabled = true;
+        ItemsListView.ItemContainerTransitions = new TransitionCollection
+        {
+            new AddDeleteThemeTransition(),
+            new ReorderThemeTransition(),
+        };
     }
 
     public void ResetScrollPosition()
