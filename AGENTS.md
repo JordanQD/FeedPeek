@@ -74,7 +74,7 @@ Services/
 3. **页面不缓存 UI 树** — `Frame.CacheSize=0`，三个 Page 不使用 `NavigationCacheMode="Required"`。切页前主动 Dispose 当前页并置空 `ContentFrame.Content`，避免已访问页面的 UI 内存叠加。
 4. **数据由 Core 持久化** — 页面 UI 可销毁，`FeedPeekPanelSession` 从 SQLite 和动态 Provider 恢复数据；不保留站点专属 UI 模型。
 5. **插件能力驱动行为** — 来源、作者、直播、稍后再看和通知动作按 provider/source/item 标识及 manifest capability 分发，不按内置网站 ID 判断。
-6. **插件与来源分离** — FeedPeek 本体不随包发布任何视频网站插件。所有网站插件均由用户从文件夹手动安装，安装、启用或登录均不得自动创建 Source/Subscription，且均可停用和卸载。独立插件仓库位于 `..\FeedPeek-Plugin`。
+6. **内置默认插件与用户可管理性** — 应用随包内置 `feedpeek.bilibili`（位于 `src/FeedPeek.App/BundledPlugins/feedpeek.bilibili/`），首次启动由 `PluginInstallationService` 自动安装到用户插件目录（支持在 OOBE 和设置页直接登录使用），仍可通过设置页停用、手动覆盖升级或卸载（卸载后不会在下次启动时强制重装）。其他网站插件由用户从文件夹手动安装；独立插件源码仓库位于 `..\FeedPeek-Plugin`。
 7. **插件沙箱与 Runtime 约束** — `src/FeedPeek.PluginContracts` 与 `src/FeedPeek.PluginRuntime` 锁定 `Jint 4.18.2`；同一插件 realm 串行调用，通过 JSON `IPluginTransport` 保持 transport-neutral。插件只能使用显式 Host Bridge，不开放 CLR、文件系统、进程、注册表、COM 或 WinUI。mock JS fixture 和验证复用 `tests/FeedPeek.Core.Tests`。
 8. **Flyout 按需创建与关闭后资源回收** — `MainPanelControl` 在托盘左键打开时创建；关闭后 Dispose 面板与会话，并在 `DisposeCoreAsync` 中通过 `WorkingSetTrimmer.RequestTrim()` 低优先级执行 GC + working set trim；下次从持久层重建。
 9. **取消请求链路** — 页面刷新和加载更多通过 `CancellationToken` 传到 `FeedPeekPanelSession`、Core 轮询和插件 Runtime。Flyout 关闭触发取消时，不应显示错误 InfoBar。
