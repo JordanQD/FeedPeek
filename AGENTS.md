@@ -4,7 +4,7 @@
 
 FeedPeek 是一个 Windows 桌面通用更新查看器（WinUI 3 + Windows App SDK），通过 RSS 与网站插件提供更新、历史记录、稍后再看、作者和直播内容。应用驻留系统托盘，点击弹出 Flyout 面板。
 
-**技术栈**：C# / WinUI 3 / Windows App SDK 2.6.5 / DesktopFlyouts.WinUI 2.2.0 / CommunityToolkit.WinUI.Controls.SettingsControls 8.2 / DevWinUI 10.9.1 / WebView2 / .NET 10
+**技术栈**：C# / WinUI 3 / Windows App SDK 2.7.2 / DesktopFlyouts.WinUI 4.1.0 / CommunityToolkit.WinUI.Controls.SettingsControls 8.3 / DevWinUI 11.2.0 / WebView2 / .NET 10
 
 ## 架构总览
 
@@ -75,7 +75,7 @@ Services/
 4. **数据由 Core 持久化** — 页面 UI 可销毁，`FeedPeekPanelSession` 从 SQLite 和动态 Provider 恢复数据；不保留站点专属 UI 模型。
 5. **插件能力驱动行为** — 来源、作者、直播、稍后再看和通知动作按 provider/source/item 标识及 manifest capability 分发，不按内置网站 ID 判断。
 6. **插件与来源分离** — FeedPeek 本体不随包发布任何视频网站插件。所有网站插件均由用户从文件夹手动安装，安装、启用或登录均不得自动创建 Source/Subscription，且均可停用和卸载。独立插件仓库位于 `..\FeedPeek-Plugin`。
-7. **插件沙箱与 Runtime 约束** — `src/FeedPeek.PluginContracts` 与 `src/FeedPeek.PluginRuntime` 锁定 `Jint 4.18.0`；同一插件 realm 串行调用，通过 JSON `IPluginTransport` 保持 transport-neutral。插件只能使用显式 Host Bridge，不开放 CLR、文件系统、进程、注册表、COM 或 WinUI。mock JS fixture 和验证复用 `tests/FeedPeek.Core.Tests`。
+7. **插件沙箱与 Runtime 约束** — `src/FeedPeek.PluginContracts` 与 `src/FeedPeek.PluginRuntime` 锁定 `Jint 4.18.2`；同一插件 realm 串行调用，通过 JSON `IPluginTransport` 保持 transport-neutral。插件只能使用显式 Host Bridge，不开放 CLR、文件系统、进程、注册表、COM 或 WinUI。mock JS fixture 和验证复用 `tests/FeedPeek.Core.Tests`。
 8. **Flyout 按需创建与关闭后资源回收** — `MainPanelControl` 在托盘左键打开时创建；关闭后 Dispose 面板与会话，并在 `DisposeCoreAsync` 中通过 `WorkingSetTrimmer.RequestTrim()` 低优先级执行 GC + working set trim；下次从持久层重建。
 9. **取消请求链路** — 页面刷新和加载更多通过 `CancellationToken` 传到 `FeedPeekPanelSession`、Core 轮询和插件 Runtime。Flyout 关闭触发取消时，不应显示错误 InfoBar。
 10. **右键菜单范围** — 左键托盘图标负责打开/关闭主 Flyout；右键菜单只保留“设置”和“退出”。不要重新加入右键“打开”，之前在 `MenuFlyout` 命令中主动 `ShowAt(...)` 会造成状态重入和卡死风险。
@@ -138,7 +138,7 @@ dotnet build src/FeedPeek.App/FeedPeek.App.csproj -p:Platform=x64 --no-restore
 不要只根据“能编译”决定是否升级。候选版本必须是 Stable 通道，并按以下顺序评测：
 
 1. **依赖审计** — 用 `dotnet list src/FeedPeek.App/FeedPeek.App.csproj package --outdated` 确认候选版本；检查直接和传递依赖是否出现降级、冲突、弃用或安全警告，并确认 DesktopFlyouts 版本支持该 Windows App SDK。
-2. **构建与打包矩阵** — 项目支持 x64 和 ARM64，分别验证构建与对应架构包，支持合并为同一个商店上传包。ReleaseLite 保留 .NET、共享 Windows App Runtime。ARM64 的 DesktopFlyouts 2.2.0 来自同版官方源码重编译，见 `third_party/DesktopFlyouts.WinUI/2.2.0/arm64/PROVENANCE.md`（若升级至自带原生 ARM64 的 DesktopFlyouts 4.x，可同步评估移除此目录）。还原成功后构建统一使用 `--no-restore`；ARM64 构建通过不等于真机运行验收。
+2. **构建与打包矩阵** — 项目支持 x64 和 ARM64，分别验证构建与对应架构包，支持合并为同一个商店上传包。ReleaseLite 保留 .NET、共享 Windows App Runtime。`DesktopFlyouts.WinUI 4.1.0` 官方 NuGet 已原生包含 x64 与 ARM64 实现，不再需要手动重编译。还原成功后构建统一使用 `--no-restore`；ARM64 构建通过不等于真机运行验收。
 3. **启动与生命周期** — 安装/注册并真实启动 MSIX，验证二次启动的单实例重定向、开机启动、通知激活、设置窗口、OOBE 和 WebView2 登录链路，不能只检查进程存在。
 4. **托盘关键路径** — 验证托盘左键 Flyout、右键仅“设置/退出”、Explorer 重启后的图标恢复、切换显示器/DPI 后图标清晰，以及连续开关 Flyout 不出现重入或卡死。
 5. **WinUI 关键路径** — 验证三页切换、`ListView`/`ItemsRepeater` 虚拟化与滚动加载、稍后再看移除、关注/取消关注、直播卡片操作；刷新或加载中关闭 Flyout 时，取消请求不能产生错误 InfoBar。

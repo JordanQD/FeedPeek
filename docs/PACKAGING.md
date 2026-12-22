@@ -18,7 +18,7 @@
 
 ReleaseLite 保持发布优化、ReadyToRun 和不裁剪设置。核心与插件项目映射到 Release，不改动应用代码或插件版本。`win-x64-lite.pubxml` 是对应发布配置。
 
-精简包声明最低 Windows App Runtime **2.6.5.0**。已安装兼容 x64 共享框架的电脑会复用它；缺少时需要安装流程能获取对应的微软框架包。旁加载、离线或依赖下载源不可用时，可能需要先安装 Windows App Runtime。不能把“本机启动通过”视为已验证干净电脑自动下载依赖。
+精简包声明最低 Windows App Runtime **2.7.2.0**。已安装兼容 x64 共享框架的电脑会复用它；缺少时需要安装流程能获取对应的微软框架包。旁加载、离线或依赖下载源不可用时，可能需要先安装 Windows App Runtime。不能把“本机启动通过”视为已验证干净电脑自动下载依赖。
 
 使用 Windows App Runtime 的共享机制，不代表所有应用库都可以移出。Jint、SQLite、DesktopFlyouts、托管 API 桥接程序集，以及当前 SDK 引入的其他组件仍按依赖图随包携带。
 
@@ -52,7 +52,7 @@ VS 向导选择 **Microsoft Store，作为已有应用**，架构勾选 **x64** 
 
 ## ARM64 托盘库
 
-DesktopFlyouts.WinUI 2.2.0 官方 NuGet 中的程序集固定为 AMD64。x64 继续使用官方包；ARM64 使用官方相同 commit 的源码重编译版本，位于 `third_party/DesktopFlyouts.WinUI/2.2.0/arm64/`，附有许可证和来源说明。可通过 `scripts/Build-DesktopFlyoutsArm64.ps1` 重新生成，不修改上游功能代码。
+`DesktopFlyouts.WinUI 4.1.0` 官方 NuGet 包已原生包含 Windows `x86`、`x64` 和 `ARM64` 实现，x64 与 ARM64 构建直接由 NuGet 按目标 RID 自动选择对应程序集，不再需要手动重编译。
 
 ARM64 的构建和包内容检查不能代替 ARM64 真机验证；托盘交互、通知及 WebView2 登录仍需在 ARM64 设备上验收。
 

@@ -1,6 +1,6 @@
 # 首次使用引导（OOBE）
 
-使用 DevWinUI 10.9.1 的 `MorphingWizard`，由独立 `OobeWindow` 承载。官方示例：
+使用 DevWinUI 11.2.0 的 `MorphingWizard`，由独立 `OobeWindow` 承载。官方示例：
 https://ghost1372.github.io/DevWinUI/controls/morphingWizard/index
 
 窗口不显示系统标题栏，不再保留顶部拖动行或关闭按钮；应用 Logo 只出现在欢迎步骤内。第一页左下角的「稍后再说」使用文字链接样式。
