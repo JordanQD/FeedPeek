@@ -114,9 +114,8 @@ public sealed partial class SettingsWindow : Window
 
     private void FloatingInfoBar_IsOpenChanged(DependencyObject sender, DependencyProperty dp)
     {
-        if (FloatingInfoBar.IsOpen)
+        if (FloatingInfoBar.IsOpen && !_isClosingNotification)
         {
-            _isClosingNotification = false;
             FloatingNotificationHost.Visibility = Visibility.Visible;
             AnimateFloatingNotification(fromOpacity: 0, toOpacity: 1, fromY: 16, toY: 0, durationMs: 200, easeOut: true, onCompleted: null);
         }
