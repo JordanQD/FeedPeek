@@ -40,7 +40,7 @@ public sealed partial class GeneralSettingsPage : Page
         InitializeComponent();
         // 关闭状态的 InfoBar 自身仍是 Visible 并保留 Margin，会占位；统一让它跟随 IsOpen 折叠。
         InfoBarAutoDismiss.CollapseWhenClosed(StartupInfoBar);
-        InfoBarAutoDismiss.CollapseWhenClosed(ConfigInfoBar);
+        InfoBarAutoDismiss.CollapseWhenClosed(LanguageInfoBar);
         ExportConfigButton.IsEnabled = false;
         ImportConfigButton.IsEnabled = false;
         Loaded += GeneralSettingsPage_Loaded;
@@ -376,19 +376,21 @@ public sealed partial class GeneralSettingsPage : Page
         AppSettings.AppLanguage = tag;
         LocalizationHelper.SetLanguage(tag);
 
-        SetConfigStatus(LocalizationHelper.Format("LanguageRestartMessage", tag switch
+        LanguageInfoBar.Severity = InfoBarSeverity.Informational;
+        LanguageInfoBar.Message = LocalizationHelper.Format("LanguageRestartMessage", tag switch
         {
             AppSettings.SystemLanguage => LocalizationHelper.GetString("GeneralLanguageSystemItem.Content", "跟随系统"),
             "zh-CN" => "简体中文",
             "zh-HK" => "繁體中文（香港）",
             "en-US" => "English (United States)",
             _ => "简体中文",
-        }), InfoBarSeverity.Informational);
+        });
+        LanguageInfoBar.IsOpen = true;
     }
 
     private void SetConfigStatus(string message, InfoBarSeverity severity)
     {
-        if (!string.IsNullOrWhiteSpace(message)) InfoBarAutoDismiss.Show(ConfigInfoBar, message, severity);
+        if (!string.IsNullOrWhiteSpace(message)) SettingsWindow.ShowNotification(message, severity);
     }
 
 }

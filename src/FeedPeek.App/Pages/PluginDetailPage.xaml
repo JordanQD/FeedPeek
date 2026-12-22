@@ -150,12 +150,6 @@
                     Click="DeletePluginButton_Click" />
             </controls:SettingsCard>
             </Grid>
-
-            <InfoBar
-                x:Name="StatusInfoBar"
-                IsClosable="True"
-                IsOpen="False"
-                Visibility="Collapsed" />
         </StackPanel>
     </ScrollView>
 </Page>

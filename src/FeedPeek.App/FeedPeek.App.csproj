@@ -106,6 +106,7 @@
     <ProjectCapability Include="Msix" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.WinUI.Behaviors" Version="8.3.261208" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261208" />
     <PackageReference Include="DesktopFlyouts.WinUI" Version="4.1.0" />
     <PackageReference Include="DevWinUI" Version="11.2.0" />

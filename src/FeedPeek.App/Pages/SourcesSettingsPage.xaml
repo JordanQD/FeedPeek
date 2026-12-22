@@ -104,24 +104,7 @@
                         Click="InstallPluginButton_Click" />
                 </controls:SettingsCard>
 
-                <!-- 提示条与紧随其后的分节标题放在同一个 Grid 里，作为 StackPanel 的单个子元素：
-                     关闭状态的 InfoBar 仍会被 StackPanel 计入 Spacing，会让标题多出 4px。 -->
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <InfoBar
-                        x:Name="StatusInfoBar"
-                        IsClosable="True"
-                        IsOpen="False"
-                        Visibility="Collapsed" />
-                    <TextBlock
-                        x:Uid="SourcesMySourcesHeader"
-                        Grid.Row="1"
-                        Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
-                        Text="我的来源" />
-                </Grid>
+                <TextBlock x:Uid="SourcesMySourcesHeader" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="我的来源" />
                 <Grid x:Name="SourceGroupsContainer">
                         <ListView
                             x:Name="SourceGroupsListView"

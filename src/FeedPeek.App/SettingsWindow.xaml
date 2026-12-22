@@ -2,7 +2,9 @@
 <Window
     x:Class="FeedPeek.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:interactivity="using:Microsoft.Xaml.Interactivity"
+    xmlns:behaviors="using:CommunityToolkit.WinUI.Behaviors">
 
     <Window.SystemBackdrop>
         <MicaBackdrop />
@@ -112,5 +114,30 @@
                 </Frame.ContentTransitions>
             </Frame>
         </NavigationView>
+
+        <Grid
+            x:Name="FloatingNotificationHost"
+            Grid.Row="1"
+            MaxWidth="560"
+            Margin="24,0,24,24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Opacity="0"
+            Visibility="Collapsed">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="FloatingNotificationTranslate" Y="16" />
+            </Grid.RenderTransform>
+            <InfoBar
+                x:Name="FloatingInfoBar"
+                MinWidth="320"
+                IsClosable="True"
+                IsOpen="False"
+                Closing="FloatingInfoBar_Closing"
+                Closed="FloatingInfoBar_Closed">
+                <interactivity:Interaction.Behaviors>
+                    <behaviors:StackedNotificationsBehavior x:Name="NotificationQueue" />
+                </interactivity:Interaction.Behaviors>
+            </InfoBar>
+        </Grid>
     </Grid>
 </Window>

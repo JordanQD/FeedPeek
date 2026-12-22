@@ -183,12 +183,6 @@
                     Content="删除来源"
                     Click="DeleteSourceButton_Click" />
             </controls:SettingsCard>
-
-            <InfoBar
-                x:Name="StatusInfoBar"
-                IsClosable="True"
-                IsOpen="False"
-                Visibility="Collapsed" />
         </StackPanel>
     </ScrollView>
 </Page>

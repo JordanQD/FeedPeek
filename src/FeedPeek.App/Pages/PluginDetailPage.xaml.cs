@@ -287,7 +287,9 @@ public sealed partial class PluginDetailPage : Page, IDisposable
         => ShowStatus(status.Message, status.Severity);
 
     private void ShowStatus(string message, InfoBarSeverity severity)
-        => InfoBarAutoDismiss.Show(StatusInfoBar, message, severity);
+    {
+        if (!_disposed) SettingsWindow.ShowNotification(message, severity);
+    }
 
     private async Task RunBusyAsync(Func<Task> operation)
     {

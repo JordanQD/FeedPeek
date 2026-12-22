@@ -187,7 +187,7 @@ public sealed partial class SourcesSettingsPage : Page, IDisposable
 
     private void ShowStatus(string message, InfoBarSeverity severity)
     {
-        if (!_disposed) InfoBarAutoDismiss.Show(StatusInfoBar, message, severity);
+        if (!_disposed) SettingsWindow.ShowNotification(message, severity);
     }
 
     private void SetBusy(bool isBusy)

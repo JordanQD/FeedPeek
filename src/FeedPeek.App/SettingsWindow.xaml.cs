@@ -1,3 +1,4 @@
+using CommunityToolkit.WinUI.Behaviors;
 using FeedPeek.Helpers;
 using FeedPeek.Models;
 using FeedPeek.Pages;
@@ -5,6 +6,7 @@ using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Runtime.InteropServices;
@@ -20,13 +22,35 @@ public sealed partial class SettingsWindow : Window
     private const int WindowHeight = 900;
     private const double StandardTitleBarHeight = 32;
 
+    private static SettingsWindow? _activeInstance;
+
     private readonly AppWindow _appWindow;
     private bool _isSynchronizingNavigationSelection;
     private SourceDetailPage? _sourceDetailPage;
+    private Storyboard? _notificationStoryboard;
+    private bool _isClosingNotification;
+    private bool _allowCloseNotification;
 
     public SettingsWindow()
     {
         InitializeComponent();
+        _activeInstance = this;
+        Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_activeInstance, this))
+                _activeInstance = null;
+        };
+        FloatingInfoBar.Translation = new System.Numerics.Vector3(0, 0, 32);
+        RootGrid.Loaded += (_, _) =>
+        {
+            if (FloatingInfoBar.Shadow is null)
+            {
+                var shadow = new Microsoft.UI.Xaml.Media.ThemeShadow();
+                shadow.Receivers.Add(navView);
+                FloatingInfoBar.Shadow = shadow;
+            }
+        };
+        FloatingInfoBar.RegisterPropertyChangedCallback(InfoBar.IsOpenProperty, FloatingInfoBar_IsOpenChanged);
 
         var hwnd = WindowNative.GetWindowHandle(this);
         _appWindow = AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(hwnd));
@@ -63,6 +87,104 @@ public sealed partial class SettingsWindow : Window
     public void ShowWindow()
     {
         Activate();
+    }
+
+    public static void ShowNotification(
+        string message,
+        InfoBarSeverity severity = InfoBarSeverity.Informational,
+        int durationMs = 3500)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return;
+        _activeInstance?.EnqueueNotification(message, severity, durationMs);
+    }
+
+    private void EnqueueNotification(string message, InfoBarSeverity severity, int durationMs)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            NotificationQueue.Show(new Notification
+            {
+                Message = message,
+                Severity = severity,
+                Duration = TimeSpan.FromMilliseconds(durationMs),
+            });
+        });
+    }
+
+    private void FloatingInfoBar_IsOpenChanged(DependencyObject sender, DependencyProperty dp)
+    {
+        if (FloatingInfoBar.IsOpen)
+        {
+            _isClosingNotification = false;
+            FloatingNotificationHost.Visibility = Visibility.Visible;
+            AnimateFloatingNotification(fromOpacity: 0, toOpacity: 1, fromY: 16, toY: 0, durationMs: 200, easeOut: true, onCompleted: null);
+        }
+    }
+
+    private void FloatingInfoBar_Closing(InfoBar sender, InfoBarClosingEventArgs args)
+    {
+        if (_allowCloseNotification)
+            return;
+        args.Cancel = true;
+        if (_isClosingNotification)
+            return;
+        _isClosingNotification = true;
+        AnimateFloatingNotification(fromOpacity: FloatingNotificationHost.Opacity, toOpacity: 0, fromY: FloatingNotificationTranslate.Y, toY: 12, durationMs: 180, easeOut: false, onCompleted: () =>
+        {
+            _isClosingNotification = false;
+            _allowCloseNotification = true;
+            try { FloatingInfoBar.IsOpen = false; }
+            finally { _allowCloseNotification = false; }
+        });
+    }
+
+    private void FloatingInfoBar_Closed(InfoBar sender, InfoBarClosedEventArgs args)
+    {
+        if (!FloatingInfoBar.IsOpen)
+            FloatingNotificationHost.Visibility = Visibility.Collapsed;
+    }
+
+    private void AnimateFloatingNotification(
+        double fromOpacity,
+        double toOpacity,
+        double fromY,
+        double toY,
+        int durationMs,
+        bool easeOut,
+        Action? onCompleted)
+    {
+        _notificationStoryboard?.Stop();
+        var duration = new Duration(TimeSpan.FromMilliseconds(durationMs));
+        var ease = new CubicEase { EasingMode = easeOut ? EasingMode.EaseOut : EasingMode.EaseIn };
+
+        var opacityAnim = new DoubleAnimation
+        {
+            From = fromOpacity,
+            To = toOpacity,
+            Duration = duration,
+            EasingFunction = ease,
+        };
+        Storyboard.SetTarget(opacityAnim, FloatingNotificationHost);
+        Storyboard.SetTargetProperty(opacityAnim, "Opacity");
+
+        var translateAnim = new DoubleAnimation
+        {
+            From = fromY,
+            To = toY,
+            Duration = duration,
+            EasingFunction = ease,
+        };
+        Storyboard.SetTarget(translateAnim, FloatingNotificationTranslate);
+        Storyboard.SetTargetProperty(translateAnim, "Y");
+
+        var sb = new Storyboard();
+        sb.Children.Add(opacityAnim);
+        sb.Children.Add(translateAnim);
+        if (onCompleted is not null)
+            sb.Completed += (_, _) => onCompleted();
+        _notificationStoryboard = sb;
+        sb.Begin();
     }
 
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

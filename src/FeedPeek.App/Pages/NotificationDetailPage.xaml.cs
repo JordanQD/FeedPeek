@@ -33,7 +33,6 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
     public NotificationDetailPage()
     {
         InitializeComponent();
-        InfoBarAutoDismiss.CollapseWhenClosed(StatusInfoBar);
         Loaded += async (_, _) =>
         {
             Dispose();
@@ -608,7 +607,7 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
         }
     }
 
-    private void ShowError(Exception exception) => InfoBarAutoDismiss.Show(StatusInfoBar,
+    private void ShowError(Exception exception) => SettingsWindow.ShowNotification(
         L("NotificationSaveFailed", "操作失败，请重试。") + " " + exception.Message, InfoBarSeverity.Error);
     private static string L(string key, string fallback) => LocalizationHelper.GetString(key, fallback);
 
