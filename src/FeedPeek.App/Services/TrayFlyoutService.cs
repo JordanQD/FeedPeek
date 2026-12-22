@@ -309,7 +309,10 @@ internal sealed class TrayFlyoutService : IDisposable
         _mainFlyout.IsLightDismissEnabled = false;
         _keepFlyoutOpenTimer.Stop();
         _keepFlyoutOpenTimer.Start();
-        TraceFlyout($"Background open: watching. flyout={_flyoutWindow}");
+        var boundsText = TryGetPanelScreenBounds(out var bounds)
+            ? $"({bounds.Left},{bounds.Top})-({bounds.Right},{bounds.Bottom})"
+            : "unknown";
+        TraceFlyout($"Background open: watching. flyout={_flyoutWindow}; panelBounds={boundsText}");
     }
 
     private void KeepFlyoutOpenTimer_Tick(DispatcherQueueTimer sender, object args)
@@ -447,13 +450,15 @@ internal sealed class TrayFlyoutService : IDisposable
         => (GetAsyncKeyState(virtualKey) & 0x8001) != 0;
 
     /// <summary>
-    /// Returns <see langword="true"/> only when the press is known to be outside the panel. When the
-    /// panel rectangle cannot be determined the press is treated as inside, because a wrong "outside"
-    /// would close the panel under the user's cursor.
+    /// Returns <see langword="true"/> only when the press is known to be outside the visible panel.
+    /// DesktopFlyouts 4.x hosts islands inside a full-screen transparent overlay window, so
+    /// <c>GetWindowRect</c> on the host HWND covers the entire monitor; we instead project the
+    /// island's <see cref="FrameworkElement"/> bounds into screen coordinates via
+    /// <see cref="Microsoft.UI.Content.ContentCoordinateConverter"/>.
     /// </summary>
     private bool IsPressOutsideFlyout()
     {
-        if (!IsOwnWindow(_flyoutWindow) || !GetWindowRect(_flyoutWindow, out var rect))
+        if (!TryGetPanelScreenBounds(out var rect))
         {
             return false;
         }
@@ -468,6 +473,50 @@ internal sealed class TrayFlyoutService : IDisposable
             && point.Y >= rect.Top
             && point.Y < rect.Bottom;
         return !inside;
+    }
+
+    private bool TryGetPanelScreenBounds(out NativeRect rect)
+    {
+        rect = default;
+        if (_mainFlyoutIsland.Content is not FrameworkElement panel
+            || panel.ActualWidth <= 0
+            || panel.ActualHeight <= 0)
+        {
+            return false;
+        }
+
+        var converter = panel.XamlRoot?.ContentIsland?.CoordinateConverter;
+        if (converter is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            var transform = panel.TransformToVisual(null);
+            var topLeftLocal = transform.TransformPoint(new Windows.Foundation.Point(0, 0));
+            var bottomRightLocal = transform.TransformPoint(
+                new Windows.Foundation.Point(panel.ActualWidth, panel.ActualHeight));
+            var topLeft = converter.ConvertLocalToScreen(topLeftLocal);
+            var bottomRight = converter.ConvertLocalToScreen(bottomRightLocal);
+            if (bottomRight.X <= topLeft.X || bottomRight.Y <= topLeft.Y)
+            {
+                return false;
+            }
+
+            rect = new NativeRect
+            {
+                Left = topLeft.X,
+                Top = topLeft.Y,
+                Right = bottomRight.X,
+                Bottom = bottomRight.Y,
+            };
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private void QueuePendingContextMenuShow()
