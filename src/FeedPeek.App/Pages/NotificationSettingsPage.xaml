@@ -16,21 +16,22 @@
                 AutomationProperties.Name="{x:Bind DisplayName}"
                 helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
         </DataTemplate>
-        <DataTemplate x:Key="NotificationRuleTemplate" x:DataType="models:NotificationRuleRow">
-            <Grid>
-                <controls:SettingsCard Visibility="{x:Bind DetailClickCardVisibility}" IsClickEnabled="True" DataContext="{x:Bind}" Click="NotificationRule_Click"
-                    Header="{x:Bind DisplayName}" Description="{x:Bind GroupDetail}" AutomationProperties.Name="{x:Bind DisplayName}"
-                    Style="{StaticResource DefaultSettingsExpanderItemStyle}"
-                    helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
-                <controls:SettingsCard Visibility="{x:Bind InlineToggleVisibility}" DataContext="{x:Bind}"
-                    Header="{x:Bind DisplayName}" Description="{x:Bind InlineGroupDescription}" AutomationProperties.Name="{x:Bind DisplayName}"
-                    Style="{StaticResource DefaultSettingsExpanderItemStyle}"
-                    helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}">
-                    <ToggleSwitch IsOn="{x:Bind SingleToggleEnabled}" DataContext="{x:Bind}"
-                        AutomationProperties.Name="{x:Bind DisplayName}" Toggled="InlineNotificationSwitch_Toggled" />
-                </controls:SettingsCard>
-            </Grid>
+        <DataTemplate x:Key="NotificationRuleDetailTemplate" x:DataType="models:NotificationRuleRow">
+            <controls:SettingsCard IsClickEnabled="True" DataContext="{x:Bind}" Click="NotificationRule_Click"
+                Header="{x:Bind DisplayName}" Description="{x:Bind GroupDetail}" AutomationProperties.Name="{x:Bind DisplayName}"
+                helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
         </DataTemplate>
+        <DataTemplate x:Key="NotificationRuleInlineToggleTemplate" x:DataType="models:NotificationRuleRow">
+            <controls:SettingsCard DataContext="{x:Bind}"
+                Header="{x:Bind DisplayName}" Description="{x:Bind InlineGroupDescription}" AutomationProperties.Name="{x:Bind DisplayName}"
+                helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}">
+                <ToggleSwitch IsOn="{x:Bind SingleToggleEnabled}" DataContext="{x:Bind}"
+                    AutomationProperties.Name="{x:Bind DisplayName}" Toggled="InlineNotificationSwitch_Toggled" />
+            </controls:SettingsCard>
+        </DataTemplate>
+        <helpers:NotificationRuleTemplateSelector x:Key="NotificationRuleTemplateSelector"
+            DetailTemplate="{StaticResource NotificationRuleDetailTemplate}"
+            InlineToggleTemplate="{StaticResource NotificationRuleInlineToggleTemplate}" />
         <DataTemplate x:Key="PluginNotificationSettingsTemplate" x:DataType="models:NotificationFooterRow">
             <controls:SettingsCard x:Uid="NotificationPluginSettingsCard" Header="通知设置" Description="{x:Bind Description}"
                 Style="{StaticResource DefaultSettingsExpanderItemStyle}">
@@ -192,7 +193,7 @@
                                         helpers:SettingsCardAvatar.Source="{x:Bind Source.IconSource}" />
                                     <controls:SettingsExpander Visibility="{x:Bind PluginVisibility}"
                                         Header="{x:Bind DisplayName}" Description="{x:Bind Detail}" AutomationProperties.Name="{x:Bind DisplayName}"
-                                        DataContext="{x:Bind}" ItemsSource="{x:Bind NotificationItems}" ItemTemplate="{StaticResource NotificationRuleTemplate}"
+                                        DataContext="{x:Bind}" ItemsSource="{x:Bind NotificationItems}" ItemTemplate="{StaticResource NotificationRuleTemplateSelector}"
                                         helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}"
                                         Loaded="PluginExpander_Loaded" Expanded="PluginExpander_StateChanged" Collapsed="PluginExpander_StateChanged">
                                         <controls:SettingsExpander.ItemsFooter>
