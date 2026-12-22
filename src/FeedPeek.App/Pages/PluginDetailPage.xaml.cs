@@ -147,7 +147,7 @@ public sealed partial class PluginDetailPage : Page, IDisposable
                 {
                     XamlRoot = XamlRoot,
                     Title = $"退出 {_plugin.DisplayName}",
-                    Content = "退出后，依赖该登录状态的来源及其本地内容会被移除。",
+                    Content = "退出后将清除该账号的登录状态与本地缓存。",
                     PrimaryButtonText = "退出登录",
                     CloseButtonText = "取消",
                 };
@@ -155,7 +155,7 @@ public sealed partial class PluginDetailPage : Page, IDisposable
                 await _session.ClearPluginCredentialsAsync(_plugin.PluginId, profileId);
                 LoginCard.Description = "未登录";
                 LoginButton.Content = "登录";
-                ShowStatus("已退出登录并清除需要登录的来源内容。", InfoBarSeverity.Success);
+                ShowStatus("已退出登录。", InfoBarSeverity.Success);
                 return;
             }
 

@@ -116,7 +116,7 @@
                 Grid.Row="0"
                 Visibility="Collapsed"
                 Margin="0,0,0,4"
-                Description="主面板「打开源网站」使用的网址。未设置时打开前会询问。"
+                Description="点击「打开源网站」时跳转的网址"
                 Header="打开的网页">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8A7;" />

@@ -27,21 +27,21 @@
   <data name="GeneralAutoStartSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>開機後自動運行</value></data>
   <data name="GeneralLaunchOptionsSectionHeader.Text" xml:space="preserve"><value>登錄選項</value></data>
   <data name="GeneralRunningLaunchActionCard.Header" xml:space="preserve"><value>重複打開應用時</value></data>
-  <data name="GeneralRunningLaunchActionCard.Description" xml:space="preserve"><value>應用已經在後台運行時，從開始菜單再次打開後的行為。</value></data>
+  <data name="GeneralRunningLaunchActionCard.Description" xml:space="preserve"><value>背景執行時再次開啟應用程式的行為</value></data>
   <data name="GeneralRunningLaunchActionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>重複打開應用時</value></data>
   <data name="GeneralRunningLaunchOpenSettingsItem.Content" xml:space="preserve"><value>打開設定</value></data>
   <data name="GeneralRunningLaunchOpenCustomWebPageItem.Content" xml:space="preserve"><value>打開自訂網頁</value></data>
   <data name="GeneralCustomLaunchWebPageCard.Header" xml:space="preserve"><value>自訂網頁</value></data>
-  <data name="GeneralCustomLaunchWebPageCard.Description" xml:space="preserve"><value>重複打開應用並選擇打開網頁時使用。</value></data>
+  <data name="GeneralCustomLaunchWebPageCard.Description" xml:space="preserve"><value>選擇「打開自訂網頁」時跳轉的網址</value></data>
   <data name="GeneralCustomLaunchWebPageUrlBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>自訂網頁</value></data>
   <data name="GeneralDefaultOpenPageCard.Header" xml:space="preserve"><value>默認打開頁面</value></data>
-  <data name="GeneralDefaultOpenPageCard.Description" xml:space="preserve"><value>重新開啟托盤彈窗時的預設頁面；啟用「保留彈窗位置」後優先還原上次頁面。</value></data>
+  <data name="GeneralDefaultOpenPageCard.Description" xml:space="preserve"><value>開啟系統匣彈窗時預設顯示的頁面</value></data>
   <data name="GeneralDefaultOpenPageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>默認打開頁面</value></data>
   <data name="GeneralDefaultOpenFollowingItem.Content" xml:space="preserve"><value>關注</value></data>
   <data name="GeneralDefaultOpenHistoryItem.Content" xml:space="preserve"><value>歷史</value></data>
   <data name="GeneralDefaultOpenViewLaterItem.Content" xml:space="preserve"><value>稍後再看</value></data>
   <data name="GeneralSaveMainPanelPositionCard.Header" xml:space="preserve"><value>保留彈窗位置</value></data>
-  <data name="GeneralSaveMainPanelPositionCard.Description" xml:space="preserve"><value>啟用後記住上次頁面和直播區域展開狀態；關閉此選項後，每次開啟按預設設定顯示。</value></data>
+  <data name="GeneralSaveMainPanelPositionCard.Description" xml:space="preserve"><value>記住上次開啟的頁面與直播欄狀態</value></data>
   <data name="GeneralSaveMainPanelPositionSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保留彈窗位置</value></data>
   <data name="GeneralLoginStatusCard.Header" xml:space="preserve"><value>登錄狀態</value></data>
   <data name="GeneralLoginStatusCard.Description" xml:space="preserve"><value>登錄 Bilibili 賬號後可以獲取關注動態。</value></data>
@@ -53,33 +53,33 @@
   <data name="GeneralAccountInfoBar.Message" xml:space="preserve"><value>正在檢查登錄狀態...</value></data>
   <data name="GeneralDisplaySectionHeader.Text" xml:space="preserve"><value>顯示</value></data>
   <data name="GeneralMainPanelHeightCard.Header" xml:space="preserve"><value>主彈窗高度</value></data>
-  <data name="GeneralMainPanelHeightCard.Description" xml:space="preserve"><value>設定托盤主彈窗的高度。關閉並重新開啟彈窗後生效，實際高度受螢幕可用空間限制。</value></data>
+  <data name="GeneralMainPanelHeightCard.Description" xml:space="preserve"><value>下次開啟彈窗時生效</value></data>
   <data name="GeneralMainPanelHeightBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>主彈窗高度</value></data>
   <data name="GeneralMainPanelHeight600Item.Content" xml:space="preserve"><value>低</value></data>
   <data name="GeneralMainPanelHeight800Item.Content" xml:space="preserve"><value>中</value></data>
   <data name="GeneralMainPanelHeight1000Item.Content" xml:space="preserve"><value>高</value></data>
   <data name="GeneralLiveSectionDisplayModeCard.Header" xml:space="preserve"><value>正在直播</value></data>
-  <data name="GeneralLiveSectionDisplayModeCard.Description" xml:space="preserve"><value>設定關注頁直播區域的預設顯示方式。關閉並重新開啟托盤彈窗後生效。</value></data>
+  <data name="GeneralLiveSectionDisplayModeCard.Description" xml:space="preserve"><value>關注頁直播區域的顯示方式，下次開啟生效</value></data>
   <data name="GeneralLiveSectionDisplayModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>正在直播</value></data>
   <data name="GeneralLiveExpandedItem.Content" xml:space="preserve"><value>展開顯示</value></data>
   <data name="GeneralLiveCollapsedItem.Content" xml:space="preserve"><value>折疊顯示</value></data>
   <data name="GeneralLiveHiddenItem.Content" xml:space="preserve"><value>不顯示</value></data>
   <data name="GeneralKeepSourceFilterCard.Header" xml:space="preserve"><value>保留來源篩選</value></data>
-  <data name="GeneralKeepSourceFilterCard.Description" xml:space="preserve"><value>啟用後記住上次選擇的來源，下次開啟繼續篩選；關閉後，下次開啟顯示所有來源。</value></data>
+  <data name="GeneralKeepSourceFilterCard.Description" xml:space="preserve"><value>記住上次選擇的來源篩選條件</value></data>
   <data name="GeneralKeepSourceFilterSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保留來源篩選</value></data>
   <data name="GeneralConfigSectionHeader.Text" xml:space="preserve"><value>配置</value></data>
   <data name="GeneralExportConfigCard.Header" xml:space="preserve"><value>導出配置</value></data>
-  <data name="GeneralExportConfigCard.Description" xml:space="preserve"><value>備份一般設定、來源訂閱和通知規則；不包含外掛檔案和登入憑證。</value></data>
+  <data name="GeneralExportConfigCard.Description" xml:space="preserve"><value>備份設定、訂閱與通知規則（不含登入資訊）</value></data>
   <data name="GeneralExportConfigButton.Content" xml:space="preserve"><value>導出</value></data>
   <data name="GeneralImportConfigCard.Header" xml:space="preserve"><value>導入配置</value></data>
-  <data name="GeneralImportConfigCard.Description" xml:space="preserve"><value>從 JSON 檔案合併還原設定、來源訂閱和通知規則。對應外掛需另外安裝並登入。</value></data>
+  <data name="GeneralImportConfigCard.Description" xml:space="preserve"><value>從 JSON 檔案還原設定、訂閱與通知規則</value></data>
   <data name="GeneralImportConfigButton.Content" xml:space="preserve"><value>導入</value></data>
   <data name="GeneralDebugSectionHeader.Text" xml:space="preserve"><value>調試</value></data>
   <data name="GeneralFeedPeekPreviewCard.Header" xml:space="preserve"><value>FeedPeek RSS 預覽介面</value></data>
   <data name="GeneralFeedPeekPreviewCard.Description" xml:space="preserve"><value>關閉並重新開啟托盤面板後生效；舊三頁仍會保留。</value></data>
   <data name="GeneralFeedPeekPreviewSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>FeedPeek RSS 預覽介面</value></data>
   <data name="GeneralLanguageCard.Header" xml:space="preserve"><value>界面語言</value></data>
-  <data name="GeneralLanguageCard.Description" xml:space="preserve"><value>選擇跟隨 Windows 語言，或手動指定界面顯示語言。重新啟動應用後生效。</value></data>
+  <data name="GeneralLanguageCard.Description" xml:space="preserve"><value>重新啟動應用程式後生效</value></data>
   <data name="GeneralLanguageSelectorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>界面語言</value></data>
   <data name="GeneralLanguageSystemItem.Content" xml:space="preserve"><value>跟隨系統</value></data>
   <data name="GeneralLanguageZhCnItem.Content" xml:space="preserve"><value>简体中文</value></data>
@@ -88,11 +88,11 @@
   <data name="NotificationPageTitle.Text" xml:space="preserve"><value>通知</value></data>
   <data name="NotificationIntervalSectionHeader.Text" xml:space="preserve"><value>檢查頻率</value></data>
   <data name="NotificationIntervalCard.Header" xml:space="preserve"><value>通知檢查間隔（分鐘）</value></data>
-  <data name="NotificationIntervalCard.Description" xml:space="preserve"><value>應用在後台檢查動態和直播狀態的時間間隔。</value></data>
+  <data name="NotificationIntervalCard.Description" xml:space="preserve"><value>背景檢查更新的時間間隔</value></data>
   <data name="NotificationCheckIntervalBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通知檢查間隔（分鐘）</value></data>
   <data name="NotificationTargetSectionHeader.Text" xml:space="preserve"><value>通知對象</value></data>
   <data name="NotificationTargetCard.Header" xml:space="preserve"><value>通知對象</value></data>
-  <data name="NotificationTargetCard.Description" xml:space="preserve"><value>選擇所有來源、自訂來源或關閉通知。</value></data>
+  <data name="NotificationTargetCard.Description" xml:space="preserve"><value>選擇接收通知的範圍</value></data>
   <data name="NotificationTargetModeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通知對象</value></data>
   <data name="NotificationTargetNoneItem.Content" xml:space="preserve"><value>不通知</value></data>
   <data name="NotificationTargetAllFollowingItem.Content" xml:space="preserve"><value>所有來源更新</value></data>
@@ -104,9 +104,9 @@
   <data name="NotificationLiveNotifyCard.Description" xml:space="preserve"><value>來源開始直播時提醒。</value></data>
   <data name="NotificationLiveNotificationSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>開播通知</value></data>
   <data name="NotificationCustomSectionHeader.Text" xml:space="preserve"><value>自訂通知</value></data>
-  <data name="NotificationCustomSectionDescription.Text" xml:space="preserve"><value>自訂來源和作者的通知按各自來源設定發送。</value></data>
+  <data name="NotificationCustomSectionDescription.Text" xml:space="preserve"><value>按各來源單獨設定通知</value></data>
   <data name="NotificationAddCustomCreatorCard.Header" xml:space="preserve"><value>添加通知</value></data>
-  <data name="NotificationAddCustomCreatorCard.Description" xml:space="preserve"><value>選擇已新增的來源，或進入外掛通知詳情設定作者。</value></data>
+  <data name="NotificationAddCustomCreatorCard.Description" xml:space="preserve"><value>選擇來源或作者</value></data>
   <data name="NotificationAddCreatorButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>添加通知</value></data>
   <data name="NotificationAddCreatorButtonText.Text" xml:space="preserve"><value>添加通知</value></data>
   <data name="NotificationCustomVideoLabel.Text" xml:space="preserve"><value>更新</value></data>
@@ -117,7 +117,7 @@
   <data name="NotificationSettings.VideoNotifyCard.Header" xml:space="preserve"><value>更新通知</value></data>
   <data name="NotificationAddSourceMenuItem.Text" xml:space="preserve"><value>添加來源通知</value></data>
   <data name="NotificationAddAuthorMenuItem.Text" xml:space="preserve"><value>添加作者通知</value></data>
-  <data name="NotificationEmptyList.Text" xml:space="preserve"><value>還沒有已新增的來源。請先在來源頁面新增訂閱或外掛來源。</value></data>
+  <data name="NotificationEmptyList.Text" xml:space="preserve"><value>暫無來源，請先在「來源」頁新增</value></data>
   <data name="NotificationDetailSectionHeader.Text" xml:space="preserve"><value>通知類型</value></data>
   <data name="NotificationDetailUpdatesCard.Header" xml:space="preserve"><value>更新通知</value></data>
   <data name="NotificationDetailUpdatesCard.Description" xml:space="preserve"><value>此來源出現新內容時提醒。</value></data>
@@ -130,7 +130,7 @@
   <data name="NotificationViewPluginCard.Header" xml:space="preserve"><value>查看插件</value></data>
   <data name="NotificationDetailManagementHeader.Text" xml:space="preserve"><value>管理</value></data>
   <data name="NotificationDeleteRuleCard.Header" xml:space="preserve"><value>刪除此通知項</value></data>
-  <data name="NotificationDeleteRuleCard.Description" xml:space="preserve"><value>保留來源及其內容。刪除的通知項不會自動補回。</value></data>
+  <data name="NotificationDeleteRuleCard.Description" xml:space="preserve"><value>僅移除通知，不刪除來源</value></data>
   <data name="NotificationDeleteRuleButton.Content" xml:space="preserve"><value>刪除</value></data>
   <data name="NotificationDeleteRuleButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刪除此通知項</value></data>
   <data name="NotificationSettings.LiveNotifyCard.Header" xml:space="preserve"><value>開播通知</value></data>
@@ -245,17 +245,17 @@
   <data name="CreatorAmbiguousSource" xml:space="preserve"><value>有多個可查詢的來源，請選擇作者所屬的來源和帳號。</value></data>
   <data name="CreatorNoAvailableSource" xml:space="preserve"><value>沒有支援作者通知的來源，請先在來源頁添加訂閱或啟用插件。</value></data>
   <data name="CreatorFollowUnknown" xml:space="preserve"><value>無法確認關注關係</value></data>
-  <data name="CreatorFollowUnknownDetail" xml:space="preserve"><value>插件未提供完整關注資訊，無法確認該作者是否已關注。請更新插件或嘗試作者 ID。</value></data>
+  <data name="CreatorFollowUnknownDetail" xml:space="preserve"><value>無法確認是否已關注該作者，請嘗試輸入作者 ID。</value></data>
   <data name="CreatorLoginRequired" xml:space="preserve"><value>需要登入</value></data>
   <data name="CreatorLoginRequiredDetail" xml:space="preserve"><value>請到所選來源的插件設定中登入後重試。</value></data>
   <data name="CreatorQueryFailed" xml:space="preserve"><value>作者查詢失敗</value></data>
-  <data name="CreatorQueryFailedDetail" xml:space="preserve"><value>此次查詢失敗，未判斷為未關注，請稍後重試。</value></data>
+  <data name="CreatorQueryFailedDetail" xml:space="preserve"><value>查詢失敗，請稍後重試。</value></data>
   <data name="CreatorSourceUnavailable" xml:space="preserve"><value>所選來源已不可用</value></data>
   <data name="CreatorNotificationUnavailable" xml:space="preserve"><value>沒有可用的通知類型</value></data>
   <data name="CreatorNotificationUnavailableDetail" xml:space="preserve"><value>該作者或所選來源未啟用支援通知的更新、直播訂閱。</value></data>
   <data name="SignInNotificationTitle" xml:space="preserve"><value>歡迎使用 FeedPeek</value></data>
   <data name="SignInNotificationBody" xml:space="preserve"><value>點擊登錄 Bilibili 賬號以獲取關注動態</value></data>
-  <data name="SourceNotificationSyncFailed" xml:space="preserve"><value>來源通知清單同步失敗，已保留原通知模式。請重新開啟此頁或重新選擇以重試。</value></data>
+  <data name="SourceNotificationSyncFailed" xml:space="preserve"><value>同步失敗，已保留原設定，請重試。</value></data>
   <data name="NotificationListLoadFailed" xml:space="preserve"><value>無法載入通知清單，請重新開啟此頁面。</value></data>
   <data name="NotificationNoAvailableSources" xml:space="preserve"><value>沒有可添加的來源，請先在來源頁面添加訂閱或啟用插件。</value></data>
   <data name="NotificationSourcePicker" xml:space="preserve"><value>選擇來源</value></data>
@@ -263,7 +263,7 @@
   <data name="NotificationUnavailable" xml:space="preserve"><value>暫不可用</value></data>
   <data name="NotificationSaveFailed" xml:space="preserve"><value>保存失敗，請重試。</value></data>
   <data name="NotificationRuleMissing" xml:space="preserve"><value>此通知項已移除，請返回通知頁面。</value></data>
-  <data name="NotificationRuleUnavailable" xml:space="preserve"><value>此來源暫不可用或不支援通知。啟用插件或訂閱後可恢復，已保存的開關保持不變。</value></data>
+  <data name="NotificationRuleUnavailable" xml:space="preserve"><value>此來源暫不可用，恢復後將沿用原設定。</value></data>
   <data name="NotificationSourceMissing" xml:space="preserve"><value>來源已刪除</value></data>
   <data name="NotificationAuthor" xml:space="preserve"><value>作者</value></data>
   <data name="NotificationUpdates" xml:space="preserve"><value>更新通知</value></data>
@@ -284,28 +284,28 @@
   <data name="NotificationAlreadyConfigured" xml:space="preserve"><value>已添加，查看設定</value></data>
   <data name="NotificationViewConfiguration" xml:space="preserve"><value>查看設定</value></data>
   <data name="NotificationOpenSettings" xml:space="preserve"><value>開啟設定</value></data>
-  <data name="NotificationSavedAuthorPreference" xml:space="preserve"><value>保存自選作者偏好會保留目前來源範圍。全部範圍下，這些個人開關暫不參與篩選；可在來源通知詳情中修改範圍。</value></data>
-  <data name="NotificationNewSelectedScope" xml:space="preserve"><value>自選範圍保存後，可在通知詳情添加作者；選擇全部會通知目前及以後已關注的作者。</value></data>
-  <data name="NotificationLoadingAuthors" xml:space="preserve"><value>正在載入已關注作者，請輸入名稱搜尋。</value></data>
-  <data name="NotificationEnterAuthorId" xml:space="preserve"><value>此插件支援按作者 ID 或連結查詢。請輸入後按 Enter 或點擊搜尋。</value></data>
-  <data name="NotificationSearchHint" xml:space="preserve"><value>輸入已關注作者名稱搜尋，或輸入作者 ID、連結後查詢。</value></data>
-  <data name="NotificationPartialAuthors" xml:space="preserve"><value>作者列表不完整，可輸入作者 ID 或連結直接查詢。缺項不代表未關注。</value></data>
-  <data name="NotificationAuthorLoadFailed" xml:space="preserve"><value>已關注作者載入失敗，可輸入作者 ID 或連結重試查詢。</value></data>
+  <data name="NotificationSavedAuthorPreference" xml:space="preserve"><value>已儲存作者偏好。若範圍設為「全部」，需切回「自選作者」才會單獨篩選。</value></data>
+  <data name="NotificationNewSelectedScope" xml:space="preserve"><value>「自選作者」可在詳情中新增；「全部」將通知所有已關注作者。</value></data>
+  <data name="NotificationLoadingAuthors" xml:space="preserve"><value>正在載入已關注作者...</value></data>
+  <data name="NotificationEnterAuthorId" xml:space="preserve"><value>輸入作者 ID 或主頁連結後搜尋。</value></data>
+  <data name="NotificationSearchHint" xml:space="preserve"><value>搜尋作者名稱、ID 或主頁連結。</value></data>
+  <data name="NotificationPartialAuthors" xml:space="preserve"><value>清單可能不完整，可直接輸入作者 ID 或連結查詢。</value></data>
+  <data name="NotificationAuthorLoadFailed" xml:space="preserve"><value>載入失敗，可直接輸入作者 ID 或連結查詢。</value></data>
   <data name="NotificationConfigurationSaved" xml:space="preserve"><value>已保存通知設定。</value></data>
-  <data name="NotificationCreatorPersonalNone" xml:space="preserve"><value>目前全域模式為「不通知」，此作者設定暫不生效。</value></data>
-  <data name="NotificationCreatorPersonalAllSources" xml:space="preserve"><value>目前全域模式為「所有來源更新」，使用全域類型開關通知全部已關注作者，個人開關暫不參與篩選。</value></data>
-  <data name="NotificationCreatorPersonalAllScope" xml:space="preserve"><value>此來源使用全部已關注作者範圍，個人作者開關暫不參與篩選。</value></data>
-  <data name="NotificationCreatorPersonalMixedScope" xml:space="preserve"><value>此來源按更新和開播分別設定範圍，個人開關僅在對應類型為自選時生效。</value></data>
-  <data name="NotificationCreatorAllFollowingUnavailable" xml:space="preserve"><value>目前插件不支援完整關注列表，無法選擇全部已關注作者。</value></data>
+  <data name="NotificationCreatorPersonalNone" xml:space="preserve"><value>目前已關閉全域通知，此設定暫不生效。</value></data>
+  <data name="NotificationCreatorPersonalAllSources" xml:space="preserve"><value>目前為「所有來源更新」模式，個人開關暫不生效。</value></data>
+  <data name="NotificationCreatorPersonalAllScope" xml:space="preserve"><value>目前通知全部已關注作者，個人開關暫不生效。</value></data>
+  <data name="NotificationCreatorPersonalMixedScope" xml:space="preserve"><value>個人開關僅在對應類型為「自選作者」時生效。</value></data>
+  <data name="NotificationCreatorAllFollowingUnavailable" xml:space="preserve"><value>此外掛不支援取得完整關注清單。</value></data>
   <data name="NotificationCreatorScopeCard.Header" xml:space="preserve"><value>通知範圍</value></data>
   <data name="NotificationCreatorScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>通知範圍</value></data>
-  <data name="NotificationMixedCreatorScopeItem.Content" xml:space="preserve"><value>按通知類型分別設定（保留舊設定）</value></data>
+  <data name="NotificationMixedCreatorScopeItem.Content" xml:space="preserve"><value>按類型分別設定</value></data>
   <data name="NotificationAllFollowingCreatorScopeItem.Content" xml:space="preserve"><value>全部已關注作者</value></data>
   <data name="NotificationSelectedCreatorScopeItem.Content" xml:space="preserve"><value>自選作者</value></data>
   <data name="NotificationAddSelectedCreatorCard.Header" xml:space="preserve"><value>搜尋已關注作者</value></data>
   <data name="NotificationAddSelectedCreatorCard.Description" xml:space="preserve"><value>搜尋並選擇要通知的作者。</value></data>
   <data name="NotificationSourceSearchPlaceholder" xml:space="preserve"><value>搜尋已新增的來源</value></data>
-  <data name="NotificationSourceSearchHint" xml:space="preserve"><value>選擇已新增的來源；外掛的作者通知在其詳情中設定。</value></data>
+  <data name="NotificationSourceSearchHint" xml:space="preserve"><value>選擇要通知的來源。</value></data>
   <data name="NotificationAuthorSearchTitle" xml:space="preserve"><value>新增作者通知</value></data>
   <data name="NotificationPluginAddCard.Header" xml:space="preserve"><value>新增通知</value></data>
   <data name="NotificationPluginAddButton.Content" xml:space="preserve"><value>新增通知</value></data>

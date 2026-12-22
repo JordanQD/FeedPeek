@@ -77,7 +77,7 @@
 
             <controls:SettingsCard
                 x:Uid="GeneralRunningLaunchActionCard"
-                Description="应用已经在后台运行时，从开始菜单再次打开后的行为。"
+                Description="后台运行时再次打开应用的行为"
                 Header="重复打开应用时">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8EE;" />
@@ -97,7 +97,7 @@
             </controls:SettingsCard>
             <controls:SettingsCard
                 x:Uid="GeneralCustomLaunchWebPageCard"
-                Description="重复打开应用并选择打开网页时使用。"
+                Description="选择“打开自定义网页”时跳转的地址"
                 Header="自定义网页">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE774;" />
@@ -116,7 +116,7 @@
             </controls:SettingsCard>
             <controls:SettingsCard
                 x:Uid="GeneralDefaultOpenPageCard"
-                Description="重新打开托盘弹窗时的默认页面；开启“保留弹窗位置”后优先恢复上次页面。"
+                Description="打开托盘弹窗时默认显示的页面"
                 Header="默认打开页面">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE71B;" />
@@ -137,7 +137,7 @@
             </controls:SettingsCard>
             <controls:SettingsCard
                 x:Uid="GeneralSaveMainPanelPositionCard"
-                Description="开启后记住上次页面和直播区域展开状态；关闭此选项后，每次打开按默认设置显示。"
+                Description="记住上次打开的页面和直播栏状态"
                 Header="保留弹窗位置">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE81C;" />
@@ -156,7 +156,7 @@
                 Text="显示" />
             <controls:SettingsCard
                 x:Uid="GeneralMainPanelHeightCard"
-                Description="设置托盘主弹窗的高度。关闭并重新打开弹窗后生效，实际高度受屏幕可用空间限制。"
+                Description="下次打开弹窗时生效"
                 Header="主弹窗高度">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE9D9;" />
@@ -177,7 +177,7 @@
             </controls:SettingsCard>
             <controls:SettingsCard
                 x:Uid="GeneralLiveSectionDisplayModeCard"
-                Description="设置关注页直播区域的默认显示方式。关闭并重新打开托盘弹窗后生效。"
+                Description="关注页直播区域的显示方式，下次打开生效"
                 Header="正在直播">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8B2;" />
@@ -198,7 +198,7 @@
             </controls:SettingsCard>
             <controls:SettingsCard
                 x:Uid="GeneralKeepSourceFilterCard"
-                Description="开启后记住上次选择的来源，下次打开继续筛选；关闭后，下次打开显示所有来源。"
+                Description="记住上次选择的来源筛选条件"
                 Header="保留源筛选">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE71C;" />
@@ -228,7 +228,7 @@
             </controls:SettingsCard>
             <controls:SettingsCard
                 x:Uid="GeneralExportConfigCard"
-                Description="备份通用设置、来源订阅和通知规则；不包含插件文件和登录凭据。"
+                Description="备份设置、订阅与通知规则（不含登录信息）"
                 Header="导出配置">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xEDE1;" />
@@ -247,7 +247,7 @@
                 </Grid.RowDefinitions>
                 <controls:SettingsCard
                     x:Uid="GeneralImportConfigCard"
-                    Description="从 JSON 文件合并恢复设置、来源订阅和通知规则。对应插件需另外安装并登录。"
+                    Description="从 JSON 文件恢复设置、订阅与通知规则"
                     Header="导入配置">
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xEDE2;" />
@@ -271,7 +271,7 @@
             <controls:SettingsCard
                 x:Name="LanguageSettingsCard"
                 x:Uid="GeneralLanguageCard"
-                Description="选择跟随 Windows 语言，或手动指定界面显示语言。重启应用后生效。"
+                Description="重启应用后生效"
                 Header="界面语言">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xF2B7;" />

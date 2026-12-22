@@ -43,7 +43,7 @@
                 </Grid.RowDefinitions>
                 <controls:SettingsCard x:Name="CreatorScopeCard" x:Uid="NotificationCreatorScopeCard" Grid.Row="0" Header="通知范围">
                     <ComboBox x:Name="CreatorScopeComboBox" x:Uid="NotificationCreatorScopeBox" MinWidth="160" MaxWidth="300" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="CreatorNotificationScope" AutomationProperties.Name="通知范围" SelectionChanged="CreatorScopeComboBox_SelectionChanged">
-                        <ComboBoxItem x:Name="MixedCreatorScopeItem" x:Uid="NotificationMixedCreatorScopeItem" Tag="mixed" Content="按通知类型分别设置（保留旧配置）" />
+                        <ComboBoxItem x:Name="MixedCreatorScopeItem" x:Uid="NotificationMixedCreatorScopeItem" Tag="mixed" Content="按类型分别设置" />
                         <ComboBoxItem x:Name="AllFollowingCreatorScopeItem" x:Uid="NotificationAllFollowingCreatorScopeItem" Tag="all" Content="全部已关注作者" />
                         <ComboBoxItem x:Name="SelectedCreatorScopeItem" x:Uid="NotificationSelectedCreatorScopeItem" Tag="selected" Content="自选作者" />
                     </ComboBox>
@@ -72,7 +72,7 @@
             <Grid x:Name="NotificationManagementPanel" Visibility="Collapsed">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <TextBlock x:Uid="NotificationDetailManagementHeader" Text="管理" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
-            <controls:SettingsCard Grid.Row="1" x:Uid="NotificationDeleteRuleCard" Header="删除此通知项" Description="保留来源及其内容。删除的通知项不会自动补回。">
+            <controls:SettingsCard Grid.Row="1" x:Uid="NotificationDeleteRuleCard" Header="删除此通知项" Description="仅移除通知，不删除来源">
                 <Button x:Name="DeleteButton" x:Uid="NotificationDeleteRuleButton" Content="删除" IsEnabled="False" Click="Delete_Click" AutomationProperties.AutomationId="DeleteNotificationRuleButton" />
             </controls:SettingsCard>
             </Grid>

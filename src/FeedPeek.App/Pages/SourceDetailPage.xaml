@@ -93,7 +93,7 @@
                 x:Name="SourceAddressCard"
                 Grid.Row="0"
                 Visibility="Collapsed"
-                Description="修改链接并保存，同步更新来源名称和图标"
+                Description="修改后自动更新名称和图标"
                 Header="源链接">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE71B;" />
@@ -120,7 +120,7 @@
                 x:Name="WebsiteCard"
                 Grid.Row="1"
                 Visibility="Collapsed"
-                Description="主面板「打开源网站」使用的网址。未设置时打开前会询问。"
+                Description="点击「打开源网站」时跳转的网址"
                 Header="打开的网页">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8A7;" />

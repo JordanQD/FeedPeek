@@ -79,7 +79,7 @@
             <controls:SettingsCard
                 x:Name="NotificationTargetCard"
                 x:Uid="NotificationTargetCard"
-                Description="选择所有来源、自定义来源或关闭通知。"
+                Description="选择接收通知的范围"
                 Header="通知对象">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE715;" />
@@ -108,7 +108,7 @@
             <controls:SettingsCard
                 x:Name="NotificationIntervalCard"
                 x:Uid="NotificationIntervalCard"
-                Description="应用在后台检查动态和直播状态的时间间隔。"
+                Description="后台检查更新的时间间隔"
                 Header="通知检查间隔（分钟）">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE823;" />
@@ -166,7 +166,7 @@
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <TextBlock x:Name="CustomNotificationStatusText" Margin="1,0,0,4" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="Collapsed" />
                     <Grid Grid.Row="1">
-                        <TextBlock x:Name="EmptyNotificationsText" x:Uid="NotificationEmptyList" Text="还没有已添加的来源。请先在来源页面添加订阅或插件来源。" Margin="1,12,0,0" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
+                        <TextBlock x:Name="EmptyNotificationsText" x:Uid="NotificationEmptyList" Text="暂无来源，请先在「来源」页添加" Margin="1,12,0,0" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
                         <ListView x:Name="NotificationGroupsList" SelectionMode="None" HorizontalContentAlignment="Stretch" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollMode="Disabled">
                             <ListView.ItemContainerStyle><Style TargetType="ListViewItem">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />

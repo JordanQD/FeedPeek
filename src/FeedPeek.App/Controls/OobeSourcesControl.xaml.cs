@@ -62,12 +62,13 @@ public sealed partial class OobeSourcesControl : UserControl, IDisposable
                 && await _accounts.HasCredentialsAsync(plugin.PluginId, ProfileId(plugin.PluginId));
             if (_disposed) return;
             var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            var pluginSourceCount = sources.Count(source => source.ProviderId == plugin.PluginId);
             var card = new SettingsCard
             {
                 Header = plugin.DisplayName,
                 Description = string.Join(" · ", new[]
                 {
-                    string.Format(Text("OobeSourcesPluginCount", "{0} 个来源"), sources.Count(source => source.ProviderId == plugin.PluginId)),
+                    pluginSourceCount > 0 ? string.Format(Text("OobeSourcesPluginCount", "{0} 个来源"), pluginSourceCount) : string.Empty,
                     string.Join("、", sources.Where(source => source.ProviderId == plugin.PluginId
                         && source.DisplayName != plugin.DisplayName).Select(source => source.DisplayName)),
                     hasLogin ? Text(loggedIn ? "OobeSourcesLoggedIn" : "OobeSourcesNotLoggedIn", loggedIn ? "已登录" : "未登录") : string.Empty,

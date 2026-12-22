@@ -55,7 +55,7 @@
                     Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
                     Text="添加来源" />
                 <controls:SettingsCard
-                    Description="粘贴 RSS / Atom 地址或插件支持的直播间链接。"
+                    Description="输入 RSS 地址或直播间链接"
                     Header="订阅地址"
                     HorizontalContentAlignment="Stretch">
                     <controls:SettingsCard.HeaderIcon>
@@ -88,7 +88,7 @@
                 </controls:SettingsCard>
 
                 <controls:SettingsCard
-                    Description="从文件夹安装网站或直播间插件。"
+                    Description="从本地文件夹安装插件"
                     Header="插件文件夹">
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE8B7;" />
