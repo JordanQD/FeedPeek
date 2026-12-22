@@ -4,79 +4,97 @@
 
 FeedPeek 是一个 Windows 桌面通用更新查看器（WinUI 3 + Windows App SDK），通过 RSS 与网站插件提供更新、历史记录、稍后再看、作者和直播内容。应用驻留系统托盘，点击弹出 Flyout 面板。
 
-**技术栈**：C# / WinUI 3 / DesktopFlyouts.WinUI 2.2.0 / CommunityToolkit 8.2 / .NET 10
+**技术栈**：C# / WinUI 3 / Windows App SDK 2.6.5 / DesktopFlyouts.WinUI 2.2.0 / CommunityToolkit.WinUI.Controls.SettingsControls 8.2 / DevWinUI 10.9.1 / WebView2 / .NET 10
 
 ## 架构总览
 
-项目已从旧 `MainWindow.xaml.cs` 单体窗口迁移到 DesktopFlyouts `SystemTrayIcon` + `DesktopFlyout` + 页面化架构。Flyout 内容关闭后重建，三页纵向视频列表使用虚拟化 `ListView`，关注页直播横向区域使用 `ItemsRepeater`。
+应用使用 DesktopFlyouts `SystemTrayIcon` + `DesktopFlyout` + 页面化架构。Flyout 内容关闭后销毁并在下次打开时重建，三页纵向列表使用虚拟化 `ListView`，关注页直播横向区域使用 `ItemsRepeater`。
 
 ```
-App.xaml.cs                    ← 应用入口，初始化托盘、数据监控
-├── TrayFlyoutService          ← DesktopFlyouts SystemTrayIcon + DesktopFlyout/DesktopMenuFlyout
-│   └── MainPanelControl       ← Flyout 内容（420px 宽面板）
-│       ├── SelectorBar        ← 关注/历史/稍后再看 三页切换
-│       ├── Frame              ← 承载三个 Page（CacheSize=0, 切页释放旧页）
-│       ├── ProgressBar        ← 顶部刷新进度条
-│       └── InfoBar            ← 底部状态通知（3 秒后自动消失）
-├── BackgroundNotificationMonitor ← 后台轮询推送通知
-└── SettingsWindow             ← 独立设置窗口（常规/通知/关于 三个页面）
+App.xaml.cs                       ← 应用入口，初始化诊断、数据迁移、通知、托盘与 OOBE/设置窗口
+├── TrayFlyoutService             ← DesktopFlyouts SystemTrayIcon + DesktopFlyout/DesktopMenuFlyout
+│   └── MainPanelControl          ← Flyout 内容（420px 宽面板）
+│       ├── SelectorBar           ← 关注/历史/稍后再看 三页切换 + 来源筛选/打开源网站
+│       ├── Frame                 ← 承载三个 Page（CacheSize=0，切页释放旧页）
+│       ├── ProgressBar           ← 顶部刷新进度条（悬浮覆盖，不占布局空间）
+│       └── InfoBar               ← 底部状态通知（3 秒后自动消失）
+├── BackgroundNotificationMonitor ← 后台轮询与桌面通知激活
+├── SettingsWindow                ← 独立设置窗口（常规/来源/通知/关于 + 三个详情页）
+├── OobeWindow                    ← 首次使用引导（DevWinUI MorphingWizard + OobeSourcesControl）
+└── WebSignInWindow               ← 插件 WebView2 登录窗口
 ```
 
-### 页面结构
+### 页面与控件结构
 
 ```
 Pages/
-├── FollowingPage       ← 直播 ItemsRepeater + 最新视频 ListView
-├── HistoryPage         ← 历史记录 ListView + 空状态
-├── ViewLaterPage       ← 稍后再看 ListView + 移除按钮 + 空状态
-├── GeneralSettingsPage ← 通用设置（语言、开机自启等）
-├── SourcesSettingsPage ← RSS 来源、网站插件、登录与来源配置
-├── NotificationSettingsPage ← 通知设置
-└── AboutSettingsPage   ← 关于页面
+├── FollowingPage            ← 直播 ItemsRepeater + 最新更新 ListView
+├── HistoryPage              ← 历史记录 ListView + 空状态
+├── ViewLaterPage            ← 稍后再看 ListView + 移除按钮 + 空状态
+├── GeneralSettingsPage      ← 通用设置（语言、开机自启、弹窗高度、配置导入导出、重开 OOBE）
+├── SourcesSettingsPage      ← RSS 来源、网站插件、登录与来源配置
+│   ├── SourceDetailPage     ← 单个来源详情与编辑
+│   └── PluginDetailPage     ← 单个插件详情、账号与管理
+├── NotificationSettingsPage ← 通知设置与规则列表
+│   └── NotificationDetailPage ← 单条通知规则详情与作者订阅
+└── AboutSettingsPage        ← 关于页面
 
 Controls/
-└── MainPanelControl ← Flyout 外壳：SelectorBar + Frame + ProgressBar + 通知区
+├── MainPanelControl         ← Flyout 外壳：SelectorBar + Frame + ProgressBar + 通知区 + 内联网址弹窗
+└── OobeSourcesControl       ← OOBE 第二步的全宽来源/插件卡片（无子页面）
 
 Models/
-├── FeedItemRow / FeedLiveItemRow ← 通用条目与直播 UI 行
+├── FeedItemRow / FeedLiveItemRow     ← 通用条目与直播 UI 行
 ├── FeedSourceRow / PluginSettingsRow ← 来源与插件设置行
-├── NotificationCreatorSubscription ← 通用作者通知规则
-└── MainPanelSection    ← enum { Following, History, ViewLater }
+├── NotificationCreatorSubscription   ← 通用作者通知规则
+└── MainPanelSection                  ← enum { Following, History, ViewLater }
 ```
 
 ### 服务层
 
 ```
 Services/
-├── FeedPeekPanelSession ← **核心**：组合 Core、RSS 与动态插件 Provider，服务三个页面
-├── FeedPeekPluginRuntime ← manifest、凭据、插件调用与动态 Provider 注册
-├── PluginInstallationService ← 用户插件安装、哈希、启停、升级与卸载
+├── FeedPeekPanelSession          ← 核心：组合 Core、RSS 与动态插件 Provider，服务三个页面
+├── FeedPeekPluginRuntime         ← manifest、凭据、插件调用与动态 Provider 注册
+├── PluginInstallationService     ← 用户插件安装、哈希、启停、升级与卸载（可回滚目录切换）
 ├── FeedPeekNotificationSession / NotificationService ← 通用更新与直播通知
-├── AppSettings          ← ApplicationData.LocalSettings 持久化
-├── CookieStore          ← 旧登录状态的一次性兼容迁移
-└── TrayFlyoutService    ← DesktopFlyouts 托盘图标、主面板和右键菜单
+├── BackgroundNotificationMonitor ← 后台定时轮询与通知激活分发
+├── AppSettings / AppDataMigrationService ← ApplicationData.LocalSettings 持久化与架构迁移
+├── ConfigurationTransferService  ← 配置导入导出
+├── SourceDirectory               ← 来源目录缓存与变更广播
+├── StartupSettingsService        ← 通用设置与 OOBE 共用的开机自启服务
+├── CookieStore                   ← 旧登录状态的一次性兼容迁移
+└── TrayFlyoutService             ← DesktopFlyouts 托盘图标、主面板和右键菜单
 ```
 
 ## 关键设计决策
 
 1. **纵向更新列表使用 ListView** — 关注、历史、稍后再看三页由通用 `FeedItemRow` 驱动虚拟化 `ListView`，卡片模板直接定义在页面资源中。
-2. **直播横向区域使用 ItemsRepeater** — 关注页直播 UP 主区域使用官方 `ItemsRepeater + StackLayout(Orientation=Horizontal)`，外层仍由横向 `ScrollViewer` 承载。
-3. **页面不缓存 UI 树** — `Frame.CacheSize=0`，三个 Page 不使用 `NavigationCacheMode="Required"`。切页前主动 Dispose 当前页，避免已访问页面的 UI 内存叠加。
-4. **数据由 Core 持久化** — 页面 UI 可销毁，`FeedPeekPanelSession` 从 SQLite 和动态 Provider 恢复数据；不再保留旧窗口快照或站点专属 UI 模型。
+2. **直播横向区域使用 ItemsRepeater** — 关注页直播作者区域使用官方 `ItemsRepeater + StackLayout(Orientation=Horizontal)`，外层由横向 `ScrollViewer` 承载。
+3. **页面不缓存 UI 树** — `Frame.CacheSize=0`，三个 Page 不使用 `NavigationCacheMode="Required"`。切页前主动 Dispose 当前页并置空 `ContentFrame.Content`，避免已访问页面的 UI 内存叠加。
+4. **数据由 Core 持久化** — 页面 UI 可销毁，`FeedPeekPanelSession` 从 SQLite 和动态 Provider 恢复数据；不保留站点专属 UI 模型。
 5. **插件能力驱动行为** — 来源、作者、直播、稍后再看和通知动作按 provider/source/item 标识及 manifest capability 分发，不按内置网站 ID 判断。
-6. **插件与来源分离** — FeedPeek 本体不随包发布任何视频网站插件。哔哩哔哩与其他网站一样，必须由用户从文件夹手动安装、登录并点击“添加来源”；安装、启用或登录都不得自动创建 Source/Subscription。所有网站插件均可停用和卸载。
-7. **切页后延迟资源回收** — 页面切换后延迟、低优先级执行 GC + working set trim，用于提前触发 WinUI/图片资源释放后的工作集回落。
-8. **Flyout 内容按需创建** — `MainPanelControl` 在托盘左键打开时创建，关闭后 Dispose 面板与会话并低优先级修剪 working set；下次从持久层重建。
-9. **右键菜单不提供“打开”** — 左键托盘图标负责打开/关闭主 Flyout；右键菜单只保留“设置”和“退出”。不要重新加入右键“打开”，之前尝试在 MenuFlyout 命令中主动 `ShowAt(...)` 会造成状态重入和卡死风险。
-10. **无旧宿主窗口** — DesktopFlyouts 使用独立 XAML island 窗口；应用在 `OnLaunched` 中将 `DispatcherShutdownMode` 设为 `OnExplicitShutdown`，关闭最后一个设置/登录窗口后仍由托盘驻留，只有显式退出才停止 UI 消息循环。不要把设置移到 `App` 构造函数，`Application.Start` 会在随后覆盖它。不再创建透明锚点或隐藏 `TrayHostWindow`。
+6. **插件与来源分离** — FeedPeek 本体不随包发布任何视频网站插件。所有网站插件均由用户从文件夹手动安装，安装、启用或登录均不得自动创建 Source/Subscription，且均可停用和卸载。独立插件仓库位于 `..\FeedPeek-Plugin`。
+7. **插件沙箱与 Runtime 约束** — `src/FeedPeek.PluginContracts` 与 `src/FeedPeek.PluginRuntime` 锁定 `Jint 4.18.0`；同一插件 realm 串行调用，通过 JSON `IPluginTransport` 保持 transport-neutral。插件只能使用显式 Host Bridge，不开放 CLR、文件系统、进程、注册表、COM 或 WinUI。mock JS fixture 和验证复用 `tests/FeedPeek.Core.Tests`。
+8. **Flyout 按需创建与关闭后资源回收** — `MainPanelControl` 在托盘左键打开时创建；关闭后 Dispose 面板与会话，并在 `DisposeCoreAsync` 中通过 `WorkingSetTrimmer.RequestTrim()` 低优先级执行 GC + working set trim；下次从持久层重建。
+9. **取消请求链路** — 页面刷新和加载更多通过 `CancellationToken` 传到 `FeedPeekPanelSession`、Core 轮询和插件 Runtime。Flyout 关闭触发取消时，不应显示错误 InfoBar。
+10. **右键菜单范围** — 左键托盘图标负责打开/关闭主 Flyout；右键菜单只保留“设置”和“退出”。不要重新加入右键“打开”，之前在 `MenuFlyout` 命令中主动 `ShowAt(...)` 会造成状态重入和卡死风险。
+11. **无隐藏宿主窗口** — DesktopFlyouts 使用独立 XAML island 窗口；应用在 `OnLaunched` 中将 `DispatcherShutdownMode` 设为 `OnExplicitShutdown`，关闭最后一个设置/OOBE/登录窗口后仍由托盘驻留，只有显式退出才停止 UI 消息循环。不要把该设置移到 `App` 构造函数（`Application.Start` 会在随后覆盖它），也不要重新添加 `TrayHostWindow`、透明锚点、原生 `Flyout.ShowAt(...)` 或 WinUIEx 托盘路径。
+12. **包身份与商店发布约束** — 日常开发部署默认使用 `Package.Dev.appxmanifest`（`JordanQD.FeedPeek.Preview`，隐藏开始菜单入口）；打包与商店上传使用 `Package.appxmanifest`，沿用旧 BiliRadar 商店身份 `JordanQD.BiliRadar`、Partner Center 发布者 `CN=55B82F9D-39B5-4EC7-8696-862731CE35AA`，应用显示名为 FeedPeek。不得将正式商店身份替换成 Preview 或新身份；商店上传构建保持商店发布者、不使用侧载自签名证书，旁加载允许使用自签名证书。详见 `docs/PACKAGING.md`。
 
-## 构建
+## 构建与打包
 
-```bash
+```powershell
 dotnet build src/FeedPeek.App/FeedPeek.App.csproj -p:Platform=x64
 ```
 
-Debug 配置：框架依赖（`WinUISDKReferences=true`）；Release：自包含 MSIX 包。
+配置说明：
+- **Debug**：框架依赖（`WinUISDKReferences=true`），用于快速本地开发。
+- **Release**：全量自包含 MSIX 包（随包携带 .NET 与 Windows App Runtime）。
+- **ReleaseLite**：精简 MSIX 包（保留 .NET 自包含，共享系统 Windows App Runtime），用于 Microsoft Store 双架构上传。
+- **ReleaseFull**：全量自包含配置，用于 Windows Sandbox 等干净环境的独立测试（见 `docs/OOBE.md`）。
+
+完整打包与商店上传步骤见 `docs/PACKAGING.md`。
 
 ## Subagent 自动委派
 
@@ -84,18 +102,18 @@ Debug 配置：框架依赖（`WinUISDKReferences=true`）；Release：自包含
 2. 优先委派代码检索、影响面梳理、文档核对、测试/日志分析和独立审查等读多写少的任务；可并行的子任务应并行执行。
 3. 简单的一步任务、无法独立推进的任务，以及可能与主代理或其他 subagent 修改同一文件的写密集型任务，不要为了使用 subagent 而强行委派。
 4. 主代理负责划定每个子任务的范围、汇总结果、解决冲突并完成最终验证；不要把整项任务原样转交给 subagent。
-5. 项目级 `.codex/config.toml` 已将默认 subagent 配置为 `gpt-5.6-luna`、`high` 推理强度；除非用户明确指定其他模型或任务确有不同需求，否则不要在派生时覆盖它。
+5. （仅适用于 Codex）项目级 `.codex/config.toml` 已将默认 subagent 配置为 `gpt-5.6-luna`、`high` 推理强度；除非用户明确指定其他模型或任务确有不同需求，否则不要在派生时覆盖它。
 
-### Codex 环境中的 NuGet 还原
+### 受限沙箱中的 NuGet 还原
 
-本机普通终端或 Visual Studio 能访问 NuGet，但 Codex 受限沙箱内的 Windows Schannel 可能报以下错误：
+本机普通终端或 Visual Studio 能正常访问 NuGet，但受限沙箱内的 Windows Schannel 可能报以下错误：
 
 - `SEC_E_NO_CREDENTIALS (0x8009030e)` / “安全包中没有可用的凭据”
 - `NU1301`，内层错误为 “The SSL connection could not be established”
 
 这表示沙箱进程无法取得 TLS credential handle，不是 NuGet 用户名/密码错误，也不是项目包源配置错误。不要改用非 HTTPS 包源，也不要设置或保留 `disableTLSCertificateValidation="true"` 绕过证书校验。
 
-正确做法是在沙箱外运行同一条还原命令；Codex 工具调用应使用 `sandbox_permissions: require_escalated`：
+正确做法是在沙箱外运行同一条还原命令（例如在 Codex 中使用 `sandbox_permissions: require_escalated`，在其他代理环境中使用对应的提权/沙箱外执行模式）：
 
 ```powershell
 dotnet restore src/FeedPeek.App/FeedPeek.App.csproj -p:Platform=x64
@@ -120,37 +138,18 @@ dotnet build src/FeedPeek.App/FeedPeek.App.csproj -p:Platform=x64 --no-restore
 不要只根据“能编译”决定是否升级。候选版本必须是 Stable 通道，并按以下顺序评测：
 
 1. **依赖审计** — 用 `dotnet list src/FeedPeek.App/FeedPeek.App.csproj package --outdated` 确认候选版本；检查直接和传递依赖是否出现降级、冲突、弃用或安全警告，并确认 DesktopFlyouts 版本支持该 Windows App SDK。
-2. **构建与打包矩阵** — 项目支持 x64 和 ARM64，分别验证构建与对应架构包，支持合并为同一个商店上传包。ReleaseLite 保留 .NET、共享 Windows App Runtime。ARM64 的 DesktopFlyouts 2.2.0 来自同版官方源码重编译，见 `third_party/DesktopFlyouts.WinUI/2.2.0/arm64/PROVENANCE.md`。还原成功后构建统一使用 `--no-restore`；ARM64 构建通过不等于真机运行验收。
-3. **启动与生命周期** — 安装/注册并真实启动 MSIX，验证二次启动的单实例重定向、开机启动、通知激活、设置窗口和 WebView2 登录链路，不能只检查进程存在。
+2. **构建与打包矩阵** — 项目支持 x64 和 ARM64，分别验证构建与对应架构包，支持合并为同一个商店上传包。ReleaseLite 保留 .NET、共享 Windows App Runtime。ARM64 的 DesktopFlyouts 2.2.0 来自同版官方源码重编译，见 `third_party/DesktopFlyouts.WinUI/2.2.0/arm64/PROVENANCE.md`（若升级至自带原生 ARM64 的 DesktopFlyouts 4.x，可同步评估移除此目录）。还原成功后构建统一使用 `--no-restore`；ARM64 构建通过不等于真机运行验收。
+3. **启动与生命周期** — 安装/注册并真实启动 MSIX，验证二次启动的单实例重定向、开机启动、通知激活、设置窗口、OOBE 和 WebView2 登录链路，不能只检查进程存在。
 4. **托盘关键路径** — 验证托盘左键 Flyout、右键仅“设置/退出”、Explorer 重启后的图标恢复、切换显示器/DPI 后图标清晰，以及连续开关 Flyout 不出现重入或卡死。
 5. **WinUI 关键路径** — 验证三页切换、`ListView`/`ItemsRepeater` 虚拟化与滚动加载、稍后再看移除、关注/取消关注、直播卡片操作；刷新或加载中关闭 Flyout 时，取消请求不能产生错误 InfoBar。
 6. **升级门槛** — 构建/打包零错误，关键路径无功能回归，事件日志无新的应用崩溃。性能数字不作为当前托盘迁移门槛；若出现肉眼可见卡顿、泄漏或稳定性问题再单独处理。
 
 评测时应单独建分支，只修改 Windows App SDK 版本，先验证默认行为；不要一开始同时启用新的 XAML 可选行为或 `XamlChangeId`，这些应作为第二阶段独立基准测试。
 
-## 当前迁移状态
-
-### FeedPeek RSS / 插件迁移
-
-| 阶段 | 状态 |
-|------|------|
-| Phase 0（行为基线） | ✅ |
-| Phase 1（通用项目骨架） | ✅ |
-| Phase 2（通用核心与 RSS） | ✅ 已人工验收主路径 |
-| Phase 3（插件合同与 Jint Runtime） | ✅ 18 项必要验证通过，Release x64 构建通过 |
-| Phase 4（站点插件迁移） | 🧪 4.0–4.9 自动验证通过；4.3–4.4 已人工验收，4.5–4.9 待人工验收 |
-| Phase 5（品牌、独立包身份与数据迁移） | 🚧 5.0–5.3 已完成；5.4 待完成 |
-
-Phase 3 生产项目为 `src/FeedPeek.PluginContracts` 与 `src/FeedPeek.PluginRuntime`。Runtime 锁定 Jint 4.18.0；同一插件 realm 串行调用，通过 JSON `IPluginTransport` 保持 transport-neutral。插件只能使用显式 Host Bridge，不开放 CLR、文件系统、进程、注册表、COM 或 WinUI。mock JS fixture 和必要验证复用 `tests/FeedPeek.Core.Tests`，不再新增测试项目。
-
-Phase 5 最初采用独立应用发布路径；用户于 2026-11-16 改为沿用旧 BiliRadar 商店条目发布 FeedPeek 更新。当前商店身份为 `JordanQD.BiliRadar`，发布者为 Partner Center 分配的 `CN=55B82F9D-39B5-4EC7-8696-862731CE35AA`，应用显示名为 FeedPeek。不得将已关联的旧身份替换成 Preview 或新的 FeedPeek 身份。商店上传构建保持商店发布者、不使用侧载自签名证书；旁加载仍允许自签名。LocalSettings 的已有迁移不等于已验收旧商店版全部数据升级，原位升级和 ARM64 实机流程仍需单独验证。历史计划见 `docs/design/rss-plugin-phase5-plan.md`，当前打包方式见 `docs/PACKAGING.md`。
-
-Phase 4 详细检查点见 `docs/design/rss-plugin-phase4-plan.md`。4.1–4.8 已完成通用 Host、网站 JS 插件、三页数据、登录、作者/直播、通知和用户插件管理。4.9 已删除 legacy provider、旧模型、旧 adapter、旧快照和孤立卡片；视频网站插件不再随应用发布，停用插件不会继续刷新旧订阅，通知动作按 manifest capability 显示，插件升级/卸载使用可回滚目录切换。仅保留旧 Cookie 与通知规则的一次性兼容迁移。哔哩哔哩插件源码和插件兼容设计现位于独立项目 `C:\Users\Q\Data\Projects\FeedPeek-Plugin`。
-
 ## WinUI 控件选型约束
 
 1. **优先复用，不手搓替代品** — 只要 WinUI、Windows App SDK、WinUI Gallery、Windows Community Toolkit 或微软官方推荐库已有适合的控件/模式，就不要先实现自定义控件、模板或交互替代品。
-2. **先检索官方来源** — 新增或重做 UI 前，先检索本机 `C:\Users\Q\Data\Projects\WinUI-Gallery`、`C:\Users\Q\Data\Projects\Windows` 以及可用的官方示例索引；记录找到的候选控件、来源和适用限制。
+2. **先检索官方来源** — 新增或重做 UI 前，先检索本机 `D:\Projects\WinUI`（以及 `D:\Projects` 下的相关参考仓库）和可用的官方示例索引；记录找到的候选控件、来源和适用限制。
 3. **采用前先通知用户** — 找到合适的官方或官方推荐控件后，先向用户说明候选、收益、依赖和迁移影响，由用户决定是否采用。未经用户决定，不要擅自引入新控件库或用自制控件替代候选。
 4. **确需自定义时说明证据** — 只有确认现有控件无法满足需求后才考虑自定义，并在动手前说明缺口、键盘/无障碍/主题/高对比度/虚拟化成本及建议实现边界。
 5. **默认控件尺寸 32×32** — 除非另有说明，或内容确实需要更多空间，控件统一使用标准高度 32（`TextControlThemeMinHeight`）：图标按钮写成 32×32，输入框保持默认高度、不要显式设 `Height`。不要随手写 36×36——同一 `Grid` 行里的输入框默认 `VerticalAlignment="Stretch"`，会被撑成同样的高度，导致该行的输入框比其它卡片里的输入框更高（对照“通知检查间隔”的 NumberBox）。
@@ -165,23 +164,10 @@ Phase 4 详细检查点见 `docs/design/rss-plugin-phase4-plan.md`。4.1–4.8 �
 4. **页面第一个分节标题不要带额外上边距** — `SettingsSectionHeaderTextBlockStyle` 的 `Margin="0,32,0,4"` 是给「分组之间」用的；页面首个分节标题再吃 32 会让内容顶部空出一大截。首个小节标题写 `Margin="0,0,0,4"`，页面顶部留白交给内容根元素的 `Margin`(16)。
 5. **改动设置页后必须实测像素** — 这几类问题（死区、多 4px）在代码里看不出来，只靠肉眼截图也容易误判。验证方式是采样截图的像素行：卡片底色 `#323232`、页面底色 `#272727`，两卡之间的纯净背景行数应一致（4px 间距约 3 行），滚动条轨道范围应与滚动视口边界吻合。
 
-## 后续迁移约束
-
-1. **右键菜单范围** — 右键菜单只做设置和退出。左键托盘图标是唯一主面板入口，不要重新加入右键“打开”；之前尝试在 `MenuFlyout` 命令中主动打开主 Flyout，出现过状态重入和卡死。
-2. **不恢复旧宿主** — DesktopFlyouts 自己创建 XAML island 窗口，应用通过 `DispatcherShutdownMode.OnExplicitShutdown` 维持无窗口时的托盘生命周期；不要重新添加 `TrayHostWindow`、透明锚点、原生 `Flyout.ShowAt(...)` 或 WinUIEx 托盘路径。
-3. **Session 生命周期** — Flyout 关闭后 Dispose `MainPanelControl` 和 `FeedPeekPanelSession`；下次打开从 SQLite 重建。切页只 Dispose 当前 Page，会话在当前 Flyout 内保留。
-4. **页面缓存约束** — 当前以内存优先，`Frame.CacheSize=0`。不要重新启用 `NavigationCacheMode="Required"`，否则三页 UI 稳定内存会再次叠加。
-5. **取消请求链路** — 页面刷新和加载更多继续通过 `CancellationToken` 传到 `FeedPeekPanelSession`、Core 轮询和插件 Runtime。Flyout 关闭触发取消时，不应显示错误 InfoBar。
-
-## 建议下一步
-
-1. 在 Phase 6 最终构建上验证无隐藏宿主时进程可持续驻留。
-2. 验证托盘左键主面板、右键仅“设置/退出”、关闭设置/登录窗口后继续驻留，以及右键“退出”能完整结束进程。
-
 ## 本地化
 
 资源文件在 `src/FeedPeek.App/Strings/zh-CN/Resources.resw` 和 `src/FeedPeek.App/Strings/zh-HK/Resources.resw`。通过 `LocalizationHelper.GetString(key)` 获取。
 
 ## Git 分支
 
-当前正式分支为 `main`；迁移工作已合并。
+当前正式分支为 `main`。

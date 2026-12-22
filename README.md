@@ -65,9 +65,9 @@ RSS 可在“设置 → 来源”中直接添加。网站能力需要先从本�
 
 - WinUI 3
 - Windows App SDK
-- CommunityToolkit.Mvvm
 - CommunityToolkit.WinUI
 - DesktopFlyouts.WinUI
+- DevWinUI
 - Microsoft.Web.WebView2
 
 ## 编译

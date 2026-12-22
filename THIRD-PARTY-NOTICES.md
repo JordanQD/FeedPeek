@@ -4,8 +4,8 @@ This file records direct and relevant transitive dependencies introduced by the 
 
 | Dependency | Version | Role | License | Source |
 |---|---:|---|---|---|
-| Jint | 4.16.1 | Managed JavaScript runtime | BSD-2-Clause | <https://github.com/sebastienros/jint> |
-| Acornima | 1.7.0 | JavaScript parser used by Jint | BSD-3-Clause | <https://github.com/adams85/acornima> |
+| Jint | 4.18.0 | Managed JavaScript runtime | BSD-2-Clause | <https://github.com/sebastienros/jint> |
+| Acornima | 1.9.1 | JavaScript parser used by Jint | BSD-3-Clause | <https://github.com/adams85/acornima> |
 
 NuGet metadata inspected for these locked versions declares no additional package-specific NOTICE file. License references:
 
