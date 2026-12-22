@@ -71,19 +71,16 @@ internal sealed class TrayFlyoutService : IDisposable
 
         _mainFlyoutIsland = new DesktopFlyoutIsland
         {
-            IslandHeight = new GridLength(AppSettings.MainPanelHeight),
+            Height = new GridLength(AppSettings.MainPanelHeight),
         };
 
         _mainFlyout = new DesktopFlyout
         {
-            FlyoutWidth = new GridLength(MainPanelWidth),
-            FlyoutHeight = new GridLength(AppSettings.MainPanelHeight),
+            Width = MainPanelWidth,
+            Height = AppSettings.MainPanelHeight,
             ActivationMode = DesktopFlyoutActivationMode.Activate,
-            HideOnLostFocus = true,
-            IsBackdropEnabled = true,
-            BackdropKind = DesktopFlyoutBackdropKind.DesktopAcrylic,
+            IsLightDismissEnabled = true,
             IsTransitionAnimationEnabled = _uiSettings.AnimationsEnabled,
-            PressedScale = 1d,
             IsSwipeToDismissEnabled = false,
         };
         _mainFlyout.Islands.Add(_mainFlyoutIsland);
@@ -286,8 +283,8 @@ internal sealed class TrayFlyoutService : IDisposable
     /// </summary>
     /// <remarks>
     /// The browser takes the foreground, which normally light-dismisses the panel, so
-    /// <see cref="DesktopFlyout.HideOnLostFocus"/> is cleared while the link opens. That alone is
-    /// not enough: <c>HideOnLostFocus</c> is evaluated when the host window is deactivated, and a
+    /// <see cref="DesktopFlyout.IsLightDismissEnabled"/> is cleared while the link opens. That alone is
+    /// not enough: <c>IsLightDismissEnabled</c> is evaluated when the host window is deactivated, and a
     /// window that is already inactive never raises another deactivation, which would leave the
     /// panel open but impossible to dismiss by clicking away. The watch started here therefore owns
     /// the dismissal: it closes the panel on a click outside the panel, and when the foreground
@@ -309,7 +306,7 @@ internal sealed class TrayFlyoutService : IDisposable
         _backgroundOpenPanelUsed = false;
         _isWatchingBackgroundOpen = true;
         _mouseButtonWasDown = IsAnyMouseButtonPressedOrDown();
-        _mainFlyout.HideOnLostFocus = false;
+        _mainFlyout.IsLightDismissEnabled = false;
         _keepFlyoutOpenTimer.Stop();
         _keepFlyoutOpenTimer.Start();
         TraceFlyout($"Background open: watching. flyout={_flyoutWindow}");
@@ -409,12 +406,12 @@ internal sealed class TrayFlyoutService : IDisposable
         _backgroundOpenLostForeground = false;
         _backgroundOpenPanelUsed = false;
         _backgroundOpenTargetWindow = nint.Zero;
-        if (_mainFlyout.HideOnLostFocus)
+        if (_mainFlyout.IsLightDismissEnabled)
         {
             return;
         }
 
-        _mainFlyout.HideOnLostFocus = true;
+        _mainFlyout.IsLightDismissEnabled = true;
     }
 
     private void RememberFlyoutWindow()
@@ -516,10 +513,9 @@ internal sealed class TrayFlyoutService : IDisposable
             _mainFlyoutAnchorPoint = anchorPoint;
             _mainFlyout.IsTransitionAnimationEnabled = _uiSettings?.AnimationsEnabled == true;
             TraceFlyout($"Requesting DesktopFlyout open. State={_mainFlyout.TransitionState}");
-            var anchorBounds = _trayIcon.TryGetBounds(out var bounds)
-                ? bounds
-                : new Rectangle(anchorPoint, new Size(1, 1));
-            _mainFlyout.Show(DesktopFlyoutPosition.ForTaskbarAnchor(anchorBounds));
+            var fallbackBounds = new Rectangle(anchorPoint, new Size(1, 1));
+            _mainFlyout.Show(DesktopFlyoutPosition.FromTrayIconBounds(() =>
+                _trayIcon.TryGetBounds(out var bounds) ? bounds : fallbackBounds));
         }
         catch (Exception exception)
         {
@@ -592,10 +588,9 @@ internal sealed class TrayFlyoutService : IDisposable
 
     private void ConfigureMainFlyout(double panelHeight)
     {
-        var height = new GridLength(panelHeight);
-        _mainFlyout.FlyoutWidth = new GridLength(MainPanelWidth);
-        _mainFlyout.FlyoutHeight = height;
-        _mainFlyoutIsland.IslandHeight = height;
+        _mainFlyout.Width = MainPanelWidth;
+        _mainFlyout.Height = panelHeight;
+        _mainFlyoutIsland.Height = new GridLength(panelHeight);
     }
 
     private void RequestExit(Action exitAction)
