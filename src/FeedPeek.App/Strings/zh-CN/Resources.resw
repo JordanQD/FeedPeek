@@ -307,7 +307,7 @@
   <data name="NotificationAddSelectedCreatorCard.Description" xml:space="preserve"><value>搜索并选择要通知的作者。</value></data>
   <data name="NotificationSourceSearchPlaceholder" xml:space="preserve"><value>搜索已添加的来源</value></data>
   <data name="NotificationSourceSearchHint" xml:space="preserve"><value>选择要通知的来源。</value></data>
-  <data name="NotificationAuthorSearchTitle" xml:space="preserve"><value>添加作者通知</value></data>
+  <data name="NotificationAuthorSearchTitle" xml:space="preserve"><value>添加作者</value></data>
   <data name="NotificationPluginAddCard.Header" xml:space="preserve"><value>添加通知</value></data>
   <data name="NotificationPluginAddButton.Content" xml:space="preserve"><value>添加通知</value></data>
   <data name="NotificationPluginAddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>添加通知</value></data>

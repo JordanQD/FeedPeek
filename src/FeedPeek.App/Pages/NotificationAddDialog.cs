@@ -111,7 +111,7 @@ internal sealed class NotificationAddDialog
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             MaxHeight = Math.Max(160, (XamlRoot?.Size.Height ?? 800) - 220) };
         var dialog = new ContentDialog { XamlRoot = XamlRoot, Title = request?.AuthorsOnly == true
-                ? N("NotificationAuthorSearchTitle", "添加作者通知") : N("NotificationAddTitle", "添加通知"),
+                ? N("NotificationAuthorSearchTitle", "添加作者") : N("NotificationAddTitle", "添加通知"),
             Content = scroll, PrimaryButtonText = N("AddButton", "添加"), CloseButtonText = N("CancelButton", "取消"),
             DefaultButton = ContentDialogButton.None, IsPrimaryButtonEnabled = false };
         dialog.Resources["ContentDialogMinWidth"] = 538d;
@@ -159,7 +159,7 @@ internal sealed class NotificationAddDialog
             var input = search.Text.Trim();
             var candidates = (request?.AuthorsOnly == true ? authors : local.AsEnumerable())
                 .Where(row => string.IsNullOrEmpty(input) || row.DisplayName.Contains(input, StringComparison.CurrentCultureIgnoreCase)
-                    || (row.Creator is null && row.Detail.Contains(input, StringComparison.CurrentCultureIgnoreCase))
+                    || (row.Creator is null && row.Detail?.Contains(input, StringComparison.CurrentCultureIgnoreCase) == true)
                     || row.Creator?.CreatorKey == input || row.Creator?.ProfileUrl == input);
             var filtered = candidates.ToArray();
             updatingCandidates = true;

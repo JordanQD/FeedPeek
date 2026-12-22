@@ -35,6 +35,9 @@
         </VisualStateGroup></VisualStateManager.VisualStateGroups>
         <Grid x:Name="DetailRoot" Margin="24,16,24,36">
             <StackPanel x:Name="DetailContent" MaxWidth="1000" Spacing="{StaticResource SettingsCardSpacing}">
+                <StackPanel.ChildrenTransitions>
+                    <RepositionThemeTransition IsStaggeringEnabled="False" />
+                </StackPanel.ChildrenTransitions>
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid ColumnSpacing="16" Margin="0,0,0,16">
@@ -81,6 +84,7 @@
                                 Margin="1,4,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
                             <StackPanel x:Name="SelectedCreatorsStack" Spacing="4">
                                 <StackPanel.ChildrenTransitions>
+                                    <AddDeleteThemeTransition />
                                     <RepositionThemeTransition IsStaggeringEnabled="False" />
                                 </StackPanel.ChildrenTransitions>
                             </StackPanel>

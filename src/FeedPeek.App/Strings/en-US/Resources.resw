@@ -307,7 +307,7 @@
   <data name="NotificationAddSelectedCreatorCard.Description" xml:space="preserve"><value>Search and select creators to notify.</value></data>
   <data name="NotificationSourceSearchPlaceholder" xml:space="preserve"><value>Search added sources</value></data>
   <data name="NotificationSourceSearchHint" xml:space="preserve"><value>Choose a source to notify.</value></data>
-  <data name="NotificationAuthorSearchTitle" xml:space="preserve"><value>Add creator notification</value></data>
+  <data name="NotificationAuthorSearchTitle" xml:space="preserve"><value>Add creator</value></data>
   <data name="NotificationPluginAddCard.Header" xml:space="preserve"><value>Add notification</value></data>
   <data name="NotificationPluginAddButton.Content" xml:space="preserve"><value>Add notification</value></data>
   <data name="NotificationPluginAddButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Add notification</value></data>
