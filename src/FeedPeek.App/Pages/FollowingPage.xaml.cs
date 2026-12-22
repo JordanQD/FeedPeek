@@ -18,7 +18,7 @@ namespace FeedPeek.Pages;
 
 public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
 {
-    private const double LiveItemsExpandedHeight = 96d;
+    private const double LiveItemsExpandedHeight = 74d;
     private static readonly TimeSpan LiveSectionAnimationDuration = TimeSpan.FromMilliseconds(200);
 
     private readonly IncrementalFeedItemCollection _items;

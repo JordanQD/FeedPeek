@@ -20,8 +20,8 @@
             <ListView.Header>
                 <StackPanel
                     x:Name="LiveCreatorsSection"
-                    Margin="0,4,0,10"
-                    Spacing="6"
+                    Margin="0,4,0,4"
+                    Spacing="4"
                     Visibility="Collapsed">
                     <Button
                         x:Name="LiveSectionToggleButton"
@@ -58,7 +58,7 @@
                     <ScrollViewer
                         Margin="12,0,12,0"
                         x:Name="LiveItemsScrollViewer"
-                        Height="96"
+                        Height="74"
                         HorizontalScrollBarVisibility="Auto"
                         HorizontalScrollMode="Enabled"
                         VerticalScrollBarVisibility="Disabled"
@@ -72,9 +72,9 @@
                                 <DataTemplate x:DataType="models:FeedLiveItemRow">
                                     <Button
                                         Width="68"
-                                        Height="92"
+                                        Height="72"
                                         MinWidth="0"
-                                        Padding="4,4,4,8"
+                                        Padding="4"
                                         VerticalContentAlignment="Top"
                                         Click="LiveItem_Click"
                                         DataContext="{x:Bind}"
@@ -89,11 +89,11 @@
                                                 Width="60"
                                                 FontSize="11"
                                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                MaxLines="2"
+                                                MaxLines="1"
                                                 Text="{x:Bind DisplayName}"
                                                 TextAlignment="Center"
                                                 TextTrimming="CharacterEllipsis"
-                                                TextWrapping="Wrap" />
+                                                TextWrapping="NoWrap" />
                                         </StackPanel>
                                     </Button>
                                 </DataTemplate>
