@@ -29,8 +29,10 @@ public sealed class SourceSettingsGroup
     public string DisplayName => Plugin?.DisplayName ?? Source?.DisplayName ?? ProviderId;
     public string Detail { get; }
     public ImageSource? IconSource => Plugin?.IconSource ?? Source?.IconSource ?? Subscriptions.FirstOrDefault()?.IconSource;
+    public bool IsDirectPluginCard => Source is null && Plugin is not null && Subscriptions.Count == 0;
     public Visibility SourceVisibility => Source is null ? Visibility.Collapsed : Visibility.Visible;
-    public Visibility PluginVisibility => Source is null ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility DirectPluginVisibility => IsDirectPluginCard ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility PluginVisibility => Source is null && !IsDirectPluginCard ? Visibility.Visible : Visibility.Collapsed;
     public Visibility PluginSettingsVisibility => Plugin is null ? Visibility.Collapsed : Visibility.Visible;
 
     private static string SourceType(PluginSettingsRow? plugin, SourceSettingsRow? source,

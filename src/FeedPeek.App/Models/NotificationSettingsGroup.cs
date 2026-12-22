@@ -44,7 +44,6 @@ public sealed class NotificationSettingsGroup
             multipleSources ? row.DisplayName : null)).ToArray();
     }
 
-
     public string DisplayName
     {
         get
@@ -65,13 +64,12 @@ public sealed class NotificationSettingsGroup
             if (Source is not null)
                 return Source.Detail;
 
-            // Each room/source is one followed target. An author policy is a
-            // configuration entry, so count its saved authors instead of the policy itself.
-            // AllFollowing may hide personal cards; retain the saved selection count.
-            var count = Items.Where(item => item.Creator is null)
-                .GroupBy(item => item.Key)
-                .Sum(group => (group.First().Policy is null ? 1 : 0) + group.First().SelectedCreatorCount);
-            return LocalizationHelper.Format("NotificationPluginGroupCount", count);
+            var policyRows = Items.Where(item => item.Creator is null && item.Policy is not null).ToArray();
+            if (policyRows.Length == 1)
+                return policyRows[0].GroupDetail;
+
+            var sourceCount = Items.Count(item => item.Creator is null);
+            return LocalizationHelper.Format("NotificationPluginSourceCount", sourceCount);
         }
     }
 
@@ -79,6 +77,7 @@ public sealed class NotificationSettingsGroup
 
     /// <summary>All groups without a direct source card are plugin groups, including orphaned sources.</summary>
     public bool IsPluginGroup => Source is null;
-    public Visibility SourceVisibility => Source is null ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility DirectInlineSourceVisibility => Source is { IsSingleToggleSource: true } ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility SourceVisibility => Source is not null && !Source.IsSingleToggleSource ? Visibility.Visible : Visibility.Collapsed;
     public Visibility PluginVisibility => IsPluginGroup ? Visibility.Visible : Visibility.Collapsed;
 }

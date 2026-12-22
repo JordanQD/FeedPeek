@@ -88,15 +88,6 @@
             </StackPanel>
 
             <controls:SettingsCard
-                x:Name="PluginCard"
-                x:Uid="PluginDetailIdCard"
-                Header="插件标识">
-                <controls:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE74C;" />
-                </controls:SettingsCard.HeaderIcon>
-            </controls:SettingsCard>
-
-            <controls:SettingsCard
                 x:Name="LoginCard"
                 x:Uid="PluginDetailLoginCard"
                 Header="登录状态">

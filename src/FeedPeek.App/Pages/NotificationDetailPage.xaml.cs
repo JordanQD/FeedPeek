@@ -134,14 +134,20 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
             AllFollowingCreatorScopeItem.IsEnabled = true;
         }
         var source = _current?.Source;
+        var isCreator = _current?.Creator is not null;
         // Disabled plugins are valid management targets; unavailable source editors are not.
         _canOpenSource = source is not null && (source.Plugin is null
             ? source.Source.ProviderId == FeedPeek.Rss.RssProviderInfo.ProviderId
             : source.Plugin is { IsEnabled: true, Manifest: not null, ErrorMessage: null });
-        OpenSourceCard.IsEnabled = !_saving && _canOpenSource;
-        ViewPluginCard.Visibility = source?.Plugin is not null ? Visibility.Visible : Visibility.Collapsed;
-        NotificationManagementPanel.Visibility = _current?.Creator is not null ? Visibility.Visible : Visibility.Collapsed;
-        DeleteButton.IsEnabled = _current?.Creator is not null;
+        var showViewPlugin = !isCreator && source?.Plugin is not null
+            && (source.OpensPluginDetails || !_canOpenSource);
+        var showOpenSource = !isCreator && !showViewPlugin && _canOpenSource;
+        OpenSourceCard.Visibility = showOpenSource ? Visibility.Visible : Visibility.Collapsed;
+        OpenSourceCard.IsEnabled = !_saving && showOpenSource;
+        ViewPluginCard.Visibility = showViewPlugin ? Visibility.Visible : Visibility.Collapsed;
+        SourceSettingsSection.Visibility = showOpenSource || showViewPlugin ? Visibility.Visible : Visibility.Collapsed;
+        NotificationManagementPanel.Visibility = isCreator ? Visibility.Visible : Visibility.Collapsed;
+        DeleteButton.IsEnabled = isCreator;
     }
 
     private static bool HasCreatorFollowingCapability(NotificationRuleRow? row)

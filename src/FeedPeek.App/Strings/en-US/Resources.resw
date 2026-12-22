@@ -432,4 +432,11 @@
   <data name="PluginStatusEnabled" xml:space="preserve"><value>Enabled</value></data>
   <data name="PluginStatusDisabled" xml:space="preserve"><value>Disabled</value></data>
   <data name="NotificationSelectedCreatorCountFormat" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="NotificationSelectedCreatorGroupCount" xml:space="preserve"><value>{0} selected creators</value></data>
+  <data name="NotificationNoCreatorsSelected" xml:space="preserve"><value>No creators selected</value></data>
+  <data name="NotificationPluginSourceCount" xml:space="preserve"><value>{0} sources</value></data>
+  <data name="NotificationStateBoth" xml:space="preserve"><value>Updates · Live</value></data>
+  <data name="NotificationStateUpdatesOnly" xml:space="preserve"><value>Updates only</value></data>
+  <data name="NotificationStateLiveOnly" xml:space="preserve"><value>Live only</value></data>
+  <data name="NotificationStateOff" xml:space="preserve"><value>Off</value></data>
 </root>

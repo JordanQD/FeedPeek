@@ -64,17 +64,28 @@
                 <TextBlock x:Name="CreatorPersonalInfoText" Visibility="Collapsed" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
             </Grid>
-            <TextBlock x:Uid="NotificationDetailSettingsHeader" Text="来源设置" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
-            <StackPanel>
-                <controls:SettingsCard x:Name="OpenSourceCard" x:Uid="NotificationOpenSourceCard" Header="打开来源设置" IsClickEnabled="True" IsEnabled="False" Click="OpenSource_Click" />
-                <controls:SettingsCard x:Name="ViewPluginCard" x:Uid="NotificationViewPluginCard" Header="查看插件" IsClickEnabled="True" Visibility="Collapsed" Click="ViewPlugin_Click" Margin="0,4,0,0" />
-            </StackPanel>
-            <Grid x:Name="NotificationManagementPanel" Visibility="Collapsed">
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-            <TextBlock x:Uid="NotificationDetailManagementHeader" Text="管理" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
-            <controls:SettingsCard Grid.Row="1" x:Uid="NotificationDeleteRuleCard" Header="删除此通知项" Description="仅移除通知，不删除来源">
-                <Button x:Name="DeleteButton" x:Uid="NotificationDeleteRuleButton" Content="删除" IsEnabled="False" Click="Delete_Click" AutomationProperties.AutomationId="DeleteNotificationRuleButton" />
-            </controls:SettingsCard>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid x:Name="SourceSettingsSection" Grid.Row="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Uid="NotificationDetailSettingsHeader" Grid.Row="0" Text="来源设置" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                    <controls:SettingsCard x:Name="OpenSourceCard" x:Uid="NotificationOpenSourceCard" Grid.Row="1" Header="打开来源设置" IsClickEnabled="True" IsEnabled="False" Click="OpenSource_Click" />
+                    <controls:SettingsCard x:Name="ViewPluginCard" x:Uid="NotificationViewPluginCard" Grid.Row="2" Header="查看插件" IsClickEnabled="True" Visibility="Collapsed" Click="ViewPlugin_Click" />
+                </Grid>
+                <Grid x:Name="NotificationManagementPanel" Grid.Row="1" Visibility="Collapsed">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <TextBlock x:Uid="NotificationDetailManagementHeader" Text="管理" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
+                    <controls:SettingsCard Grid.Row="1" x:Uid="NotificationDeleteRuleCard" Header="删除此通知项" Description="仅移除通知，不删除来源">
+                        <Button x:Name="DeleteButton" x:Uid="NotificationDeleteRuleButton" Content="删除" IsEnabled="False" Click="Delete_Click" AutomationProperties.AutomationId="DeleteNotificationRuleButton" />
+                    </controls:SettingsCard>
+                </Grid>
             </Grid>
         </StackPanel>
     </ScrollView>

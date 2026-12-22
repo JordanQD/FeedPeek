@@ -107,13 +107,13 @@ public sealed partial class PluginDetailPage : Page, IDisposable
             _plugin = new PluginSettingsRow(entry);
             _defaultIconUri = _plugin.DefaultIconUri;
             HeroName.Text = _plugin.DisplayName;
-            HeroVersion.Text = string.IsNullOrWhiteSpace(_plugin.Version) ? string.Empty : LocalizationHelper.Format("PluginVersionFormat", _plugin.Version);
+            HeroVersion.Text = string.IsNullOrWhiteSpace(_plugin.Version)
+                ? _plugin.PluginId
+                : $"{LocalizationHelper.Format("PluginVersionFormat", _plugin.Version)} · {_plugin.PluginId}";
             WebsiteCard.Visibility = string.IsNullOrWhiteSpace(_plugin.Manifest?.Website)
                 ? Visibility.Collapsed
                 : Visibility.Visible;
             WebsiteBox.Text = AppSettings.GetPluginWebsite(_pluginId) ?? _plugin.Manifest?.Website ?? string.Empty;
-            PluginCard.Header = LocalizationHelper.GetString("PluginDetailIdCard.Header", "插件标识");
-            PluginCard.Description = _plugin.PluginId;
             IconPicture.ProfilePicture = CreateImageSource(_plugin.IconUri);
 
             var hasLogin = _plugin.Manifest?.Auth?.LoginFlow is not null;

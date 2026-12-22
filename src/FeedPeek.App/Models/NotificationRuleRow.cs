@@ -1,5 +1,6 @@
 using FeedPeek.Core.Models;
 using FeedPeek.Helpers;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using System.Linq;
 
@@ -49,6 +50,16 @@ public sealed class NotificationRuleRow
     public bool IsAvailable => Source is not null && Capabilities?.HasAny == true;
 
     /// <summary>
+    /// Simple sources that support exactly one notification kind (e.g. RSS updates or live-only rooms)
+    /// can be toggled directly in the list without opening the detail page.
+    /// </summary>
+    public bool IsSingleToggleSource => Creator is null && Policy is null && IsAvailable && (SupportsUpdates ^ SupportsLive);
+    public bool SingleToggleEnabled => SupportsUpdates ? UpdatesEnabled : LiveEnabled;
+    public Visibility InlineToggleVisibility => IsSingleToggleSource ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility DetailClickCardVisibility => IsSingleToggleSource ? Visibility.Collapsed : Visibility.Visible;
+    public string InlineGroupDescription => Source?.GroupDetail ?? string.Empty;
+
+    /// <summary>
     /// Whether this policy still has a selected-author type to show in the
     /// main list. When capabilities are unavailable, use the saved scopes so
     /// a disabled or temporarily unavailable source does not hide its policy.
@@ -94,15 +105,28 @@ public sealed class NotificationRuleRow
             return prefix + L("NotificationCreatorRelationUnknown", "关系待确认");
         if (Policy is not null && Creator is null)
         {
-            // A missing/disabled plugin may temporarily hide capabilities;
-            // keep displaying the persisted policy scopes in that state.
             var showBothKinds = Capabilities?.HasAny != true;
+            var checkUpdates = showBothKinds || SupportsUpdates;
+            var checkLive = showBothKinds || SupportsLive;
+            var sameScope = !checkUpdates || !checkLive || Policy.UpdatesScope == Policy.LiveScope;
+            if (sameScope)
+            {
+                var scope = checkUpdates ? Policy.UpdatesScope : Policy.LiveScope;
+                if (scope == CreatorNotificationScope.AllFollowing)
+                {
+                    var stateText = FormatToggleState(checkUpdates, checkLive, UpdatesEnabled, LiveEnabled);
+                    return prefix + L("NotificationAllFollowingCreators", "全部已关注作者") + " · " + stateText;
+                }
+
+                return prefix + (SelectedCreatorCount > 0
+                    ? LocalizationHelper.Format("NotificationSelectedCreatorGroupCount", SelectedCreatorCount)
+                    : L("NotificationNoCreatorsSelected", "未选择作者"));
+            }
+
             var policyStates = new[]
             {
-                (showBothKinds || SupportsUpdates)
-                    ? ScopeDetail(Policy.UpdatesScope, UpdatesEnabled, "NotificationCreatorUpdates", "更新") : null,
-                (showBothKinds || SupportsLive)
-                    ? ScopeDetail(Policy.LiveScope, LiveEnabled, "NotificationCreatorLive", "开播") : null,
+                checkUpdates ? ScopeDetail(Policy.UpdatesScope, UpdatesEnabled, "NotificationCreatorUpdates", "更新") : null,
+                checkLive ? ScopeDetail(Policy.LiveScope, LiveEnabled, "NotificationCreatorLive", "开播") : null,
             };
             var detail = string.Join(" / ", policyStates.Where(value => value is not null));
             return string.IsNullOrWhiteSpace(detail)
@@ -111,12 +135,21 @@ public sealed class NotificationRuleRow
         }
         if (!IsAvailable)
             return prefix + L("NotificationUnavailable", "暂不可用");
-        var states = new[]
-        {
-            SupportsUpdates ? L("NotificationUpdates", "更新通知") + " " + L(UpdatesEnabled ? "On" : "Off", UpdatesEnabled ? "开" : "关") : null,
-            SupportsLive ? L("NotificationLive", "开播通知") + " " + L(LiveEnabled ? "On" : "Off", LiveEnabled ? "开" : "关") : null,
-        };
-        return prefix + string.Join(" / ", states.Where(value => value is not null));
+
+        return prefix + FormatToggleState(SupportsUpdates, SupportsLive, UpdatesEnabled, LiveEnabled);
+    }
+
+    private static string FormatToggleState(bool supportsUpdates, bool supportsLive, bool updatesEnabled, bool liveEnabled)
+    {
+        var updatesOn = supportsUpdates && updatesEnabled;
+        var liveOn = supportsLive && liveEnabled;
+        if (updatesOn && liveOn)
+            return L("NotificationStateBoth", "更新 · 开播");
+        if (updatesOn)
+            return supportsLive ? L("NotificationStateUpdatesOnly", "仅更新") : L("NotificationUpdates", "更新通知");
+        if (liveOn)
+            return supportsUpdates ? L("NotificationStateLiveOnly", "仅开播") : L("NotificationLive", "开播通知");
+        return L("NotificationStateOff", "已关闭");
     }
 
     private string ScopeDetail(CreatorNotificationScope scope, bool enabled, string key, string fallback)

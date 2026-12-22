@@ -148,6 +148,14 @@
                                             Header="{x:Bind Source.DisplayName}" Description="{x:Bind Source.Detail}"
                                             helpers:SettingsCardAvatar.IsEnabled="True"
                                             helpers:SettingsCardAvatar.Source="{x:Bind Source.IconSource}" />
+                                        <controls:SettingsCard
+                                            Visibility="{x:Bind DirectPluginVisibility}"
+                                            AutomationProperties.Name="{x:Bind DisplayName}"
+                                            DataContext="{x:Bind Plugin}"
+                                            IsClickEnabled="True" Click="PluginCard_Click"
+                                            Header="{x:Bind DisplayName}" Description="{x:Bind Detail}"
+                                            helpers:SettingsCardAvatar.IsEnabled="True"
+                                            helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
                                         <controls:SettingsExpander
                                             Visibility="{x:Bind PluginVisibility}"
                                             Header="{x:Bind DisplayName}" Description="{x:Bind Detail}"

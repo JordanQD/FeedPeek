@@ -432,4 +432,11 @@
   <data name="PluginStatusEnabled" xml:space="preserve"><value>已啟用</value></data>
   <data name="PluginStatusDisabled" xml:space="preserve"><value>已停用</value></data>
   <data name="NotificationSelectedCreatorCountFormat" xml:space="preserve"><value>{0} 人</value></data>
+  <data name="NotificationSelectedCreatorGroupCount" xml:space="preserve"><value>自選 {0} 位作者</value></data>
+  <data name="NotificationNoCreatorsSelected" xml:space="preserve"><value>未選擇作者</value></data>
+  <data name="NotificationPluginSourceCount" xml:space="preserve"><value>{0} 個來源</value></data>
+  <data name="NotificationStateBoth" xml:space="preserve"><value>更新 · 開播</value></data>
+  <data name="NotificationStateUpdatesOnly" xml:space="preserve"><value>僅更新</value></data>
+  <data name="NotificationStateLiveOnly" xml:space="preserve"><value>僅開播</value></data>
+  <data name="NotificationStateOff" xml:space="preserve"><value>已關閉</value></data>
 </root>

@@ -196,6 +196,7 @@ public sealed partial class NotificationSettingsPage : Page
     }
 
     private int _ruleLoadVersion;
+    private bool _isLoadingRules;
 
     private async Task ReloadNotificationRulesAsync()
     {
@@ -209,9 +210,14 @@ public sealed partial class NotificationSettingsPage : Page
             var data = await NotificationSettingsData.LoadAsync(session, token);
             if (!IsLoaded || token.IsCancellationRequested || version != _ruleLoadVersion)
                 return;
-            NotificationGroups.Clear();
-            foreach (var group in data.Groups)
-                NotificationGroups.Add(group);
+            _isLoadingRules = true;
+            try
+            {
+                NotificationGroups.Clear();
+                foreach (var group in data.Groups)
+                    NotificationGroups.Add(group);
+            }
+            finally { _isLoadingRules = false; }
             EmptyNotificationsText.Visibility = NotificationGroups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         }
@@ -221,6 +227,55 @@ public sealed partial class NotificationSettingsPage : Page
             if (IsLoaded && !token.IsCancellationRequested)
                 SetCustomNotificationStatus(LocalizationHelper.GetString("NotificationListLoadFailed", "无法加载通知列表，请重新打开此页面。"));
             NotificationService.TraceNotification($"Notification settings list failed: {exception}");
+        }
+    }
+
+    private async void InlineNotificationSwitch_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_isLoadingRules || _sourceSynchronizationCancellation is null
+            || sender is not ToggleSwitch { DataContext: NotificationRuleRow row } toggle)
+            return;
+        var enabled = toggle.IsOn;
+        if (enabled == row.SingleToggleEnabled)
+            return;
+
+        var token = _sourceSynchronizationCancellation.Token;
+        toggle.IsEnabled = false;
+        SetCustomNotificationStatus(string.Empty);
+        try
+        {
+            await using var session = new FeedPeekPanelSession();
+            var data = await NotificationSettingsData.LoadAsync(session, token);
+            var fresh = data.Rules.FirstOrDefault(item => item.Creator is null && item.Key == row.Key);
+            if (fresh?.Rule is not { } rule || fresh.Capabilities is not { } capabilities || !fresh.IsAvailable)
+                throw new InvalidOperationException(LocalizationHelper.GetString("NotificationUnavailable", "暂不可用"));
+
+            var edited = rule with
+            {
+                UpdateFeedIds = capabilities.UpdateFeedIds,
+                LiveFeedIds = capabilities.LiveFeedIds,
+                UpdateNotificationsEnabled = fresh.SupportsUpdates ? enabled : rule.UpdateNotificationsEnabled,
+                LiveNotificationsEnabled = fresh.SupportsLive ? enabled : rule.LiveNotificationsEnabled,
+            };
+            await session.SaveSourceNotificationRuleAsync(edited, token);
+            if (IsLoaded && !token.IsCancellationRequested)
+                await ReloadNotificationRulesAsync();
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception exception)
+        {
+            if (IsLoaded && !token.IsCancellationRequested)
+            {
+                _isLoadingRules = true;
+                try { toggle.IsOn = row.SingleToggleEnabled; }
+                finally { _isLoadingRules = false; }
+                SetCustomNotificationStatus(LocalizationHelper.GetString("NotificationSaveFailed", "保存失败，请重试。") + " " + exception.Message);
+            }
+        }
+        finally
+        {
+            if (IsLoaded)
+                toggle.IsEnabled = true;
         }
     }
 
