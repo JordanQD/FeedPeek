@@ -18,7 +18,7 @@ namespace FeedPeek.Pages;
 
 public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
 {
-    private const double LiveItemsExpandedHeight = 74d;
+    private const double LiveItemsFallbackHeight = 76d;
     private static readonly TimeSpan LiveSectionAnimationDuration = TimeSpan.FromMilliseconds(200);
 
     private readonly IncrementalFeedItemCollection _items;
@@ -246,14 +246,13 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
 
         var targetExpanded = _isLiveSectionExpanded;
         var targetAngle = targetExpanded ? 180d : 0d;
-        var targetHeight = targetExpanded ? LiveItemsExpandedHeight : 0d;
         var targetOpacity = targetExpanded ? 1d : 0d;
 
         if (!animate || !_uiSettings.AnimationsEnabled || LiveCreatorsSection.Visibility != Visibility.Visible)
         {
             StopLiveToggleAnimation();
             LiveSectionChevronRotate.Angle = targetAngle;
-            LiveItemsScrollViewer.Height = targetHeight;
+            LiveItemsScrollViewer.Height = targetExpanded ? double.NaN : 0d;
             LiveItemsScrollViewer.Opacity = targetOpacity;
             LiveItemsScrollViewer.Visibility = targetExpanded ? Visibility.Visible : Visibility.Collapsed;
             return;
@@ -268,11 +267,13 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
 
         StopLiveToggleAnimation();
 
+        var targetHeight = 0d;
         if (targetExpanded)
         {
+            LiveItemsScrollViewer.Visibility = Visibility.Visible;
+            targetHeight = MeasureLiveItemsExpandedHeight();
             LiveItemsScrollViewer.Height = fromHeight;
             LiveItemsScrollViewer.Opacity = fromOpacity;
-            LiveItemsScrollViewer.Visibility = Visibility.Visible;
         }
 
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -321,7 +322,7 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
 
             _liveToggleStoryboard = null;
             LiveSectionChevronRotate.Angle = targetAngle;
-            LiveItemsScrollViewer.Height = targetHeight;
+            LiveItemsScrollViewer.Height = targetExpanded ? double.NaN : 0d;
             LiveItemsScrollViewer.Opacity = targetOpacity;
             if (!targetExpanded)
             {
@@ -331,6 +332,18 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
 
         _liveToggleStoryboard = storyboard;
         storyboard.Begin();
+    }
+
+    private double MeasureLiveItemsExpandedHeight()
+    {
+        LiveItemsScrollViewer.Height = double.NaN;
+        var availableWidth = LiveCreatorsSection.ActualWidth > 24d
+            ? LiveCreatorsSection.ActualWidth - 24d
+            : double.PositiveInfinity;
+        LiveItemsScrollViewer.Measure(new Windows.Foundation.Size(availableWidth, double.PositiveInfinity));
+        return LiveItemsScrollViewer.DesiredSize.Height > 0d
+            ? LiveItemsScrollViewer.DesiredSize.Height
+            : LiveItemsFallbackHeight;
     }
 
     private void StopLiveToggleAnimation()
