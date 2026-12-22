@@ -4,6 +4,7 @@ using FeedPeek.Helpers;
 using FeedPeek.Models;
 using FeedPeek.Services;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using System;
@@ -32,7 +33,6 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
     public NotificationDetailPage()
     {
         InitializeComponent();
-        SelectedCreatorsListView.ItemsSource = SelectedCreators;
         InfoBarAutoDismiss.CollapseWhenClosed(StatusInfoBar);
         Loaded += async (_, _) =>
         {
@@ -95,6 +95,7 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
                 _current = null;
                 _creatorPolicy = null;
                 SelectedCreators.Clear();
+                SelectedCreatorsStack.Children.Clear();
                 Render();
                 ShowError(exception);
             }
@@ -103,8 +104,8 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
     }
 
     /// <summary>
-    /// Reconciles SelectedCreators in place instead of clearing and re-adding,
-    /// avoiding ListView container recycling glitches and UI twitching.
+    /// Reconciles SelectedCreatorsStack in place with plain SettingsExpander children
+    /// (no ListView/ItemsControl recycling), preserving native AddDelete/Reposition animations.
     /// </summary>
     private void ReconcileSelectedCreators(IReadOnlyList<NotificationRuleRow> incoming)
     {
@@ -115,14 +116,93 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
             if (incomingByKey.TryGetValue(existing.IdentityKey, out var updated))
                 existing.SyncFrom(updated);
             else
+            {
                 SelectedCreators.RemoveAt(i);
+                RemoveCreatorCardElement(existing.IdentityKey);
+            }
         }
 
         var existingKeys = new HashSet<string>(SelectedCreators.Select(item => item.IdentityKey), StringComparer.Ordinal);
         foreach (var row in incoming)
         {
-            if (!existingKeys.Contains(row.CreatorIdentityKey))
-                SelectedCreators.Add(new SelectedCreatorItem(row));
+            if (existingKeys.Contains(row.CreatorIdentityKey))
+                continue;
+            var item = new SelectedCreatorItem(row);
+            SelectedCreators.Add(item);
+            SelectedCreatorsStack.Children.Add(CreateCreatorExpander(item));
+        }
+    }
+
+    private SettingsExpander CreateCreatorExpander(SelectedCreatorItem item)
+    {
+        var expander = new SettingsExpander
+        {
+            Header = item.DisplayName,
+            Description = item.StatusText,
+            Tag = item,
+            IsExpanded = _expandedCreators.GetValueOrDefault(item.IdentityKey),
+        };
+        AutomationProperties.SetName(expander, item.DisplayName);
+        SettingsCardAvatar.SetIsEnabled(expander, true);
+        SettingsCardAvatar.SetSource(expander, item.IconSource);
+        expander.Expanded += CreatorExpander_StateChanged;
+        expander.Collapsed += CreatorExpander_StateChanged;
+
+        ToggleSwitch? updatesSwitch = null;
+        if (item.SupportsUpdates)
+        {
+            updatesSwitch = new ToggleSwitch { IsOn = item.UpdatesEnabled, Tag = "updates", DataContext = item };
+            updatesSwitch.Toggled += CreatorInlineSwitch_Toggled;
+            var updatesHeader = L("NotificationCreatorUpdatesCard.Header", "更新通知");
+            AutomationProperties.SetName(updatesSwitch, updatesHeader);
+            expander.Items.Add(new SettingsCard { Header = updatesHeader, Content = updatesSwitch });
+        }
+
+        ToggleSwitch? liveSwitch = null;
+        if (item.SupportsLive)
+        {
+            liveSwitch = new ToggleSwitch { IsOn = item.LiveEnabled, Tag = "live", DataContext = item };
+            liveSwitch.Toggled += CreatorInlineSwitch_Toggled;
+            var liveHeader = L("NotificationCreatorLiveCard.Header", "开播通知");
+            AutomationProperties.SetName(liveSwitch, liveHeader);
+            expander.Items.Add(new SettingsCard { Header = liveHeader, Content = liveSwitch });
+        }
+
+        var removeButton = new Button
+        {
+            Content = L("NotificationDeleteRuleButton.Content", "删除"),
+            DataContext = item,
+        };
+        removeButton.Click += CreatorRemoveButton_Click;
+        expander.Items.Add(new SettingsCard
+        {
+            Header = L("NotificationCreatorRemoveCard.Header", "删除此通知项"),
+            Content = removeButton,
+        });
+
+        item.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(SelectedCreatorItem.StatusText))
+                expander.Description = item.StatusText;
+            else if (args.PropertyName == nameof(SelectedCreatorItem.UpdatesEnabled) && updatesSwitch is not null && updatesSwitch.IsOn != item.UpdatesEnabled)
+                updatesSwitch.IsOn = item.UpdatesEnabled;
+            else if (args.PropertyName == nameof(SelectedCreatorItem.LiveEnabled) && liveSwitch is not null && liveSwitch.IsOn != item.LiveEnabled)
+                liveSwitch.IsOn = item.LiveEnabled;
+        };
+
+        return expander;
+    }
+
+    private void RemoveCreatorCardElement(string identityKey)
+    {
+        for (var i = SelectedCreatorsStack.Children.Count - 1; i >= 0; i--)
+        {
+            if (SelectedCreatorsStack.Children[i] is SettingsExpander { Tag: SelectedCreatorItem item }
+                && string.Equals(item.IdentityKey, identityKey, StringComparison.Ordinal))
+            {
+                SelectedCreatorsStack.Children.RemoveAt(i);
+                break;
+            }
         }
     }
 
@@ -193,16 +273,9 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
         DeleteButton.IsEnabled = isCreator;
     }
 
-    private void CreatorExpander_Loaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is SettingsExpander { DataContext: SelectedCreatorItem item } expander
-            && !string.IsNullOrEmpty(item.IdentityKey))
-            expander.IsExpanded = _expandedCreators.GetValueOrDefault(item.IdentityKey);
-    }
-
     private void CreatorExpander_StateChanged(object sender, object e)
     {
-        if (sender is SettingsExpander { DataContext: SelectedCreatorItem item } expander
+        if (sender is SettingsExpander { Tag: SelectedCreatorItem item } expander
             && expander.IsLoaded
             && !string.IsNullOrEmpty(item.IdentityKey))
             _expandedCreators[item.IdentityKey] = expander.IsExpanded;
@@ -251,6 +324,7 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
                 .Where(entry => entry.IdentityKey != item.IdentityKey).ToList();
             _expandedCreators.Remove(item.IdentityKey);
             SelectedCreators.Remove(item);
+            RemoveCreatorCardElement(item.IdentityKey);
             EmptySelectedCreatorsText.Visibility = SelectedCreatorsPanel.Visibility == Visibility.Visible
                 && SelectedCreators.Count == 0
                 ? Visibility.Visible : Visibility.Collapsed;
@@ -475,7 +549,11 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
         var isPolicy = _current?.Creator is null && _current?.Policy is not null;
         CreatorScopeCard.IsEnabled = enabled && isPolicy;
         AddCreatorButton.IsEnabled = enabled && SelectedCreatorsPanel.Visibility == Visibility.Visible;
-        SelectedCreatorsListView.IsEnabled = enabled;
+        foreach (var child in SelectedCreatorsStack.Children)
+        {
+            if (child is Control control)
+                control.IsEnabled = enabled;
+        }
     }
 
     private async void Delete_Click(object sender, RoutedEventArgs e)

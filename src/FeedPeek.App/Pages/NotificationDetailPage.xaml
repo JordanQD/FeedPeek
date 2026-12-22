@@ -35,9 +35,6 @@
         </VisualStateGroup></VisualStateManager.VisualStateGroups>
         <Grid x:Name="DetailRoot" Margin="24,16,24,36">
             <StackPanel x:Name="DetailContent" MaxWidth="1000" Spacing="{StaticResource SettingsCardSpacing}">
-                <StackPanel.ChildrenTransitions>
-                    <RepositionThemeTransition IsStaggeringEnabled="False" />
-                </StackPanel.ChildrenTransitions>
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid ColumnSpacing="16" Margin="0,0,0,16">
@@ -82,64 +79,11 @@
                                 Text="还没有选择作者，点击右上角「添加作者」开始。"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Margin="1,4,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
-                            <ItemsControl x:Name="SelectedCreatorsListView">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Spacing="4">
-                                            <StackPanel.ChildrenTransitions>
-                                                <AddDeleteThemeTransition />
-                                                <RepositionThemeTransition IsStaggeringEnabled="False" />
-                                            </StackPanel.ChildrenTransitions>
-                                        </StackPanel>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="models:SelectedCreatorItem">
-                                        <controls:SettingsExpander
-                                            Header="{x:Bind DisplayName}"
-                                            Description="{x:Bind StatusText, Mode=OneWay}"
-                                            AutomationProperties.Name="{x:Bind DisplayName}"
-                                            DataContext="{x:Bind}"
-                                            helpers:SettingsCardAvatar.IsEnabled="True"
-                                            helpers:SettingsCardAvatar.Source="{x:Bind IconSource}"
-                                            Loaded="CreatorExpander_Loaded"
-                                            Expanded="CreatorExpander_StateChanged"
-                                            Collapsed="CreatorExpander_StateChanged">
-                                            <controls:SettingsExpander.Items>
-                                                <controls:SettingsCard
-                                                    x:Uid="NotificationCreatorUpdatesCard"
-                                                    Header="更新通知"
-                                                    Visibility="{x:Bind UpdatesCardVisibility}">
-                                                    <ToggleSwitch
-                                                        IsOn="{x:Bind UpdatesEnabled, Mode=OneWay}"
-                                                        Tag="updates"
-                                                        DataContext="{x:Bind}"
-                                                        Toggled="CreatorInlineSwitch_Toggled" />
-                                                </controls:SettingsCard>
-                                                <controls:SettingsCard
-                                                    x:Uid="NotificationCreatorLiveCard"
-                                                    Header="开播通知"
-                                                    Visibility="{x:Bind LiveCardVisibility}">
-                                                    <ToggleSwitch
-                                                        IsOn="{x:Bind LiveEnabled, Mode=OneWay}"
-                                                        Tag="live"
-                                                        DataContext="{x:Bind}"
-                                                        Toggled="CreatorInlineSwitch_Toggled" />
-                                                </controls:SettingsCard>
-                                                <controls:SettingsCard
-                                                    x:Uid="NotificationCreatorRemoveCard"
-                                                    Header="删除此通知项">
-                                                    <Button
-                                                        x:Uid="NotificationDeleteRuleButton"
-                                                        Content="删除"
-                                                        DataContext="{x:Bind}"
-                                                        Click="CreatorRemoveButton_Click" />
-                                                </controls:SettingsCard>
-                                            </controls:SettingsExpander.Items>
-                                        </controls:SettingsExpander>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <StackPanel x:Name="SelectedCreatorsStack" Spacing="4">
+                                <StackPanel.ChildrenTransitions>
+                                    <RepositionThemeTransition IsStaggeringEnabled="False" />
+                                </StackPanel.ChildrenTransitions>
+                            </StackPanel>
                         </StackPanel>
                     </Grid>
                     <TextBlock x:Name="NotificationTypesHeader" Grid.Row="1" x:Uid="NotificationDetailSectionHeader" Text="通知类型" Margin="0,0,0,4" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" />
