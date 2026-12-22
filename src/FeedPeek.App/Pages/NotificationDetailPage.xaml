@@ -93,10 +93,10 @@
                                     </Style>
                                 </ListView.ItemContainerStyle>
                                 <ListView.ItemTemplate>
-                                    <DataTemplate x:DataType="models:NotificationRuleRow">
+                                    <DataTemplate x:DataType="models:SelectedCreatorItem">
                                         <controls:SettingsExpander
                                             Header="{x:Bind DisplayName}"
-                                            Description="{x:Bind GroupDetail}"
+                                            Description="{x:Bind StatusText, Mode=OneWay}"
                                             AutomationProperties.Name="{x:Bind DisplayName}"
                                             DataContext="{x:Bind}"
                                             helpers:SettingsCardAvatar.IsEnabled="True"
@@ -110,7 +110,7 @@
                                                     Header="更新通知"
                                                     Visibility="{x:Bind UpdatesCardVisibility}">
                                                     <ToggleSwitch
-                                                        IsOn="{x:Bind UpdatesEnabled}"
+                                                        IsOn="{x:Bind UpdatesEnabled, Mode=OneWay}"
                                                         Tag="updates"
                                                         DataContext="{x:Bind}"
                                                         Toggled="CreatorInlineSwitch_Toggled" />
@@ -120,7 +120,7 @@
                                                     Header="开播通知"
                                                     Visibility="{x:Bind LiveCardVisibility}">
                                                     <ToggleSwitch
-                                                        IsOn="{x:Bind LiveEnabled}"
+                                                        IsOn="{x:Bind LiveEnabled, Mode=OneWay}"
                                                         Tag="live"
                                                         DataContext="{x:Bind}"
                                                         Toggled="CreatorInlineSwitch_Toggled" />

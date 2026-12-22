@@ -23,12 +23,11 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
     private CancellationTokenSource? _cancellation;
     private readonly Dictionary<string, bool> _expandedCreators = new(StringComparer.Ordinal);
     private bool _loading = true;
-    private bool _isLoadingCreators;
     private bool _saving;
     private bool _scopeChanging;
     private bool _canOpenSource;
 
-    public ObservableCollection<NotificationRuleRow> SelectedCreators { get; } = [];
+    public ObservableCollection<SelectedCreatorItem> SelectedCreators { get; } = [];
 
     public NotificationDetailPage()
     {
@@ -84,14 +83,7 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
             var creators = _current is { Creator: null, Policy: not null }
                 ? data.Rules.Where(row => row.Creator is not null && row.Key == _current.Key).ToArray()
                 : [];
-            _isLoadingCreators = true;
-            try
-            {
-                SelectedCreators.Clear();
-                foreach (var creator in creators)
-                    SelectedCreators.Add(creator);
-            }
-            finally { _isLoadingCreators = false; }
+            ReconcileSelectedCreators(creators);
 
             Render();
         }
@@ -102,14 +94,36 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
             {
                 _current = null;
                 _creatorPolicy = null;
-                _isLoadingCreators = true;
-                try { SelectedCreators.Clear(); }
-                finally { _isLoadingCreators = false; }
+                SelectedCreators.Clear();
                 Render();
                 ShowError(exception);
             }
         }
         finally { _loading = false; }
+    }
+
+    /// <summary>
+    /// Reconciles SelectedCreators in place instead of clearing and re-adding,
+    /// avoiding ListView container recycling glitches and UI twitching.
+    /// </summary>
+    private void ReconcileSelectedCreators(IReadOnlyList<NotificationRuleRow> incoming)
+    {
+        var incomingByKey = incoming.ToDictionary(row => row.CreatorIdentityKey, StringComparer.Ordinal);
+        for (var i = SelectedCreators.Count - 1; i >= 0; i--)
+        {
+            var existing = SelectedCreators[i];
+            if (incomingByKey.TryGetValue(existing.IdentityKey, out var updated))
+                existing.SyncFrom(updated);
+            else
+                SelectedCreators.RemoveAt(i);
+        }
+
+        var existingKeys = new HashSet<string>(SelectedCreators.Select(item => item.IdentityKey), StringComparer.Ordinal);
+        foreach (var row in incoming)
+        {
+            if (!existingKeys.Contains(row.CreatorIdentityKey))
+                SelectedCreators.Add(new SelectedCreatorItem(row));
+        }
     }
 
     private void ShowHeader(NotificationRuleRow row)
@@ -181,90 +195,83 @@ public sealed partial class NotificationDetailPage : Page, IDisposable
 
     private void CreatorExpander_Loaded(object sender, RoutedEventArgs e)
     {
-        if (sender is SettingsExpander { DataContext: NotificationRuleRow row } expander
-            && !string.IsNullOrEmpty(row.CreatorIdentityKey))
-            expander.IsExpanded = _expandedCreators.GetValueOrDefault(row.CreatorIdentityKey);
+        if (sender is SettingsExpander { DataContext: SelectedCreatorItem item } expander
+            && !string.IsNullOrEmpty(item.IdentityKey))
+            expander.IsExpanded = _expandedCreators.GetValueOrDefault(item.IdentityKey);
     }
 
     private void CreatorExpander_StateChanged(object sender, object e)
     {
-        if (sender is SettingsExpander { DataContext: NotificationRuleRow row } expander
+        if (sender is SettingsExpander { DataContext: SelectedCreatorItem item } expander
             && expander.IsLoaded
-            && !string.IsNullOrEmpty(row.CreatorIdentityKey))
-            _expandedCreators[row.CreatorIdentityKey] = expander.IsExpanded;
+            && !string.IsNullOrEmpty(item.IdentityKey))
+            _expandedCreators[item.IdentityKey] = expander.IsExpanded;
     }
 
-    private async void CreatorInlineSwitch_Toggled(object sender, RoutedEventArgs e)
+    private void CreatorInlineSwitch_Toggled(object sender, RoutedEventArgs e)
     {
-        if (_isLoadingCreators || _loading || _saving || _cancellation is null
-            || sender is not ToggleSwitch { DataContext: NotificationRuleRow row } toggle
-            || row.Creator is not { } creator)
+        if (_loading || _saving
+            || sender is not ToggleSwitch { IsLoaded: true, DataContext: SelectedCreatorItem item } toggle)
             return;
         var isUpdates = string.Equals(toggle.Tag as string, "updates", StringComparison.Ordinal);
         var enabled = toggle.IsOn;
-        if (enabled == (isUpdates ? row.UpdatesEnabled : row.LiveEnabled))
+        var currentVal = isUpdates ? item.UpdatesEnabled : item.LiveEnabled;
+        if (enabled == currentVal)
             return;
 
-        var token = _cancellation.Token;
-        _saving = true;
-        toggle.IsEnabled = false;
         try
         {
             var creators = AppSettings.CustomNotificationCreators.ToList();
-            var current = creators.FirstOrDefault(item => item.IdentityKey == creator.IdentityKey);
+            var current = creators.FirstOrDefault(entry => entry.IdentityKey == item.IdentityKey);
             if (current is not null)
             {
                 if (isUpdates) current.VideoNotificationsEnabled = enabled;
                 else current.LiveNotificationsEnabled = enabled;
                 AppSettings.CustomNotificationCreators = creators;
             }
-            if (IsLoaded && !token.IsCancellationRequested)
-                await ReloadAsync(token);
+            item.UpdateToggles(
+                isUpdates ? enabled : item.UpdatesEnabled,
+                isUpdates ? item.LiveEnabled : enabled);
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception exception)
         {
-            if (IsLoaded && !token.IsCancellationRequested)
-            {
-                _isLoadingCreators = true;
-                try { toggle.IsOn = isUpdates ? row.UpdatesEnabled : row.LiveEnabled; }
-                finally { _isLoadingCreators = false; }
-                ShowError(exception);
-            }
-        }
-        finally
-        {
-            _saving = false;
-            if (IsLoaded) toggle.IsEnabled = true;
+            toggle.IsOn = currentVal;
+            ShowError(exception);
         }
     }
 
-    private async void CreatorRemoveButton_Click(object sender, RoutedEventArgs e)
+    private void CreatorRemoveButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_loading || _saving || _cancellation is null
-            || sender is not FrameworkElement { DataContext: NotificationRuleRow { Creator: { } creator } })
+        if (_loading || _saving
+            || sender is not FrameworkElement { DataContext: SelectedCreatorItem item })
             return;
-        var token = _cancellation.Token;
-        _saving = true;
-        SetActionsEnabled(false);
         try
         {
             AppSettings.CustomNotificationCreators = AppSettings.CustomNotificationCreators
-                .Where(item => item.IdentityKey != creator.IdentityKey).ToList();
-            _expandedCreators.Remove(creator.IdentityKey);
-            if (IsLoaded && !token.IsCancellationRequested)
-                await ReloadAsync(token);
+                .Where(entry => entry.IdentityKey != item.IdentityKey).ToList();
+            _expandedCreators.Remove(item.IdentityKey);
+            SelectedCreators.Remove(item);
+            EmptySelectedCreatorsText.Visibility = SelectedCreatorsPanel.Visibility == Visibility.Visible
+                && SelectedCreators.Count == 0
+                ? Visibility.Visible : Visibility.Collapsed;
+            UpdateSelectedCreatorHeaderSummary();
         }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception exception)
         {
-            if (IsLoaded && !token.IsCancellationRequested) ShowError(exception);
+            ShowError(exception);
         }
-        finally
+    }
+
+    private void UpdateSelectedCreatorHeaderSummary()
+    {
+        if (_current?.Policy is null || _current.Creator is not null)
+            return;
+        if (_current.Policy.UpdatesScope == CreatorNotificationScope.SelectedCreators
+            && _current.Policy.LiveScope == CreatorNotificationScope.SelectedCreators)
         {
-            _saving = false;
-            if (IsLoaded && !token.IsCancellationRequested)
-                SetActionsEnabled(true);
+            SourceKind.Text = SelectedCreators.Count > 0
+                ? LocalizationHelper.Format("NotificationSelectedCreatorGroupCount", SelectedCreators.Count)
+                : L("NotificationNoCreatorsSelected", "未选择作者");
         }
     }
 
