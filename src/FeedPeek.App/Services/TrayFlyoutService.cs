@@ -256,6 +256,10 @@ internal sealed class TrayFlyoutService : IDisposable
                 var panelHeight = GetMainPanelHeight(_mainFlyoutAnchorPoint);
                 EnsureFlyoutContent(panelHeight);
                 ConfigureMainFlyout(panelHeight);
+                if (_mainFlyoutIsland.Content is MainPanelControl openingPanel)
+                {
+                    openingPanel.OnFlyoutOpening();
+                }
                 break;
 
             case DesktopFlyoutTransitionState.Open:

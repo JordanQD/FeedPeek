@@ -24,6 +24,7 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
     private readonly HashSet<IDisposable> _initializedPages = [];
     private readonly List<(string Key, string Text, string? IconUrl, string? WebsiteUrl, string? SuggestedUrl)> _filterEntries = [];
     private CancellationTokenSource? _flyoutCts;
+    private Task? _preloadTask;
     private double _hostHeight = double.NaN;
     private int _previousSelectedPageIndex = -1;
     private bool _isFlyoutOpen;
@@ -465,23 +466,58 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
         NavigateToSelectedPage(resetScrollPosition: false);
     }
 
-    public void OnFlyoutOpened()
+    /// <summary>
+    /// Starts loading locally cached items as soon as the flyout begins its open transition,
+    /// so the panel slides in with content already rendered instead of appearing blank until
+    /// the animation finishes.
+    /// </summary>
+    public void OnFlyoutOpening()
     {
-        _isFlyoutOpen = true;
+        if (_isDisposed) return;
         _flyoutCts?.Cancel();
         _flyoutCts?.Dispose();
         _flyoutCts = new CancellationTokenSource();
+        _preloadTask = PreloadCachedAsync(_flyoutCts.Token);
+    }
 
-        // The constructor already selected the restored/default page. Do not activate it here:
-        // initialization below renders local data first, before any network refresh can take the gate.
-        _ = InitializeAndRefreshAsync(_flyoutCts.Token);
+    public void OnFlyoutOpened()
+    {
+        _isFlyoutOpen = true;
+        if (_flyoutCts is null || _flyoutCts.IsCancellationRequested)
+        {
+            _flyoutCts?.Dispose();
+            _flyoutCts = new CancellationTokenSource();
+            _preloadTask = PreloadCachedAsync(_flyoutCts.Token);
+        }
+
+        // Continue with network refresh after the slide-in transition finishes so plugin/network
+        // work does not compete with the open animation.
+        _ = CompleteRefreshAsync(_preloadTask, _flyoutCts.Token);
     }
 
     public void OnFlyoutClosed()
     {
         if (_isFlyoutOpen) RememberPanelState();
         _isFlyoutOpen = false;
+        _preloadTask = null;
         _flyoutCts?.Cancel();
+    }
+
+    private async Task PreloadCachedAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Session.InitializeAsync(cancellationToken);
+            if (_isDisposed || cancellationToken.IsCancellationRequested) return;
+            if (ContentFrame.Content is IMainPanelPage page)
+                await page.LoadCachedAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch
+        {
+        }
     }
 
     public async Task RefreshCurrentPageAsync()
@@ -501,14 +537,14 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
         }
     }
 
-    private async Task InitializeAndRefreshAsync(CancellationToken cancellationToken)
+    private async Task CompleteRefreshAsync(Task? preloadTask, CancellationToken cancellationToken)
     {
         try
         {
-            await Session.InitializeAsync(cancellationToken);
-            if (_isDisposed || cancellationToken.IsCancellationRequested) return;
-            if (ContentFrame.Content is IMainPanelPage page)
-                await page.LoadCachedAsync(cancellationToken);
+            if (preloadTask is not null)
+            {
+                await preloadTask;
+            }
             if (_isDisposed || cancellationToken.IsCancellationRequested) return;
             await RefreshFilterEntriesAsync();
             if (_isDisposed || cancellationToken.IsCancellationRequested) return;

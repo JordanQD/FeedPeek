@@ -1,21 +1,30 @@
 using FeedPeek.Models;
+using FeedPeek.PluginContracts.Dtos;
 using FeedPeek.Services;
 using FeedPeek.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.System;
+using Windows.UI.ViewManagement;
 
 namespace FeedPeek.Pages;
 
 public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
 {
+    private const double LiveItemsExpandedHeight = 96d;
+    private static readonly TimeSpan LiveSectionAnimationDuration = TimeSpan.FromMilliseconds(200);
+
     private readonly IncrementalFeedItemCollection _items;
     private readonly System.Collections.ObjectModel.ObservableCollection<FeedLiveItemRow> _liveItems = [];
+    private readonly UISettings _uiSettings = new();
+    private Storyboard? _liveToggleStoryboard;
     private FeedPeekPanelSession? _session;
     private bool _isLiveSectionExpanded;
     private readonly LiveSectionDisplayMode _initialLiveSectionDisplayMode;
@@ -54,31 +63,99 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
         ApplyLiveSectionState();
         var live = await session.GetCachedLiveItemsAsync(cancellationToken);
         if (_isDisposed || cancellationToken.IsCancellationRequested) return;
-        _liveItems.Clear();
-        foreach (var item in live.Items) _liveItems.Add(new FeedLiveItemRow(item));
+        SyncLiveItems(live.Items);
         _hasLoadedExtras = live.IsComplete;
         ApplyLiveSectionState();
     }
 
     public async Task ActivateAsync(CancellationToken cancellationToken = default)
     {
-        await LoadCachedAsync(cancellationToken);
         var session = _session;
         if (session is null || _isDisposed || cancellationToken.IsCancellationRequested) return;
+        var result = await session.GetFollowingPageAsync(cancellationToken);
+        if (_isDisposed || cancellationToken.IsCancellationRequested) return;
+        _items.Reset(result.Items, result.HasMore);
+        _hasLoadedItems = true;
+        ApplyLiveSectionState();
         var extras = await session.GetFollowingExtrasAsync(cancellationToken);
         if (_isDisposed || cancellationToken.IsCancellationRequested) return;
-        _liveItems.Clear();
-        // BitmapImage is a WinUI object and must be created on the UI thread.
-        foreach (var item in extras.LiveItems) _liveItems.Add(new FeedLiveItemRow(item));
+        SyncLiveItems(extras.LiveItems);
         _hasLoadedExtras = true;
         ApplyLiveSectionState();
+    }
+
+    private void SyncLiveItems(IReadOnlyList<PluginLiveItem> incoming)
+    {
+        if (_liveItems.Count == incoming.Count)
+        {
+            var identical = true;
+            for (var i = 0; i < incoming.Count; i++)
+            {
+                if (!_liveItems[i].Matches(incoming[i]))
+                {
+                    identical = false;
+                    break;
+                }
+            }
+
+            if (identical)
+            {
+                return;
+            }
+        }
+
+        // Remove creators that are no longer live.
+        var incomingKeys = new HashSet<string>(incoming.Count, StringComparer.Ordinal);
+        foreach (var item in incoming)
+        {
+            incomingKeys.Add(item.CreatorKey);
+        }
+
+        for (var i = _liveItems.Count - 1; i >= 0; i--)
+        {
+            if (!incomingKeys.Contains(_liveItems[i].CreatorKey))
+            {
+                _liveItems.RemoveAt(i);
+            }
+        }
+
+        // Sync order and updated metadata in place without destroying unchanged items.
+        for (var targetIndex = 0; targetIndex < incoming.Count; targetIndex++)
+        {
+            var next = incoming[targetIndex];
+            var existingIndex = -1;
+            for (var j = targetIndex; j < _liveItems.Count; j++)
+            {
+                if (string.Equals(_liveItems[j].CreatorKey, next.CreatorKey, StringComparison.Ordinal))
+                {
+                    existingIndex = j;
+                    break;
+                }
+            }
+
+            if (existingIndex < 0)
+            {
+                _liveItems.Insert(targetIndex, new FeedLiveItemRow(next));
+                continue;
+            }
+
+            if (existingIndex != targetIndex)
+            {
+                _liveItems.Move(existingIndex, targetIndex);
+            }
+
+            if (!_liveItems[targetIndex].Matches(next))
+            {
+                _liveItems[targetIndex] = new FeedLiveItemRow(next);
+            }
+        }
     }
 
     private void LiveSectionToggleButton_Click(object sender, RoutedEventArgs e)
     {
         _isLiveSectionExpanded = !_isLiveSectionExpanded;
         RememberLiveSectionState();
-        ApplyLiveSectionState();
+        ApplyLiveSectionState(animate: true);
     }
 
     internal void RememberLiveSectionState()
@@ -156,20 +233,115 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
         return null;
     }
 
-    private void ApplyLiveSectionState()
+    private void ApplyLiveSectionState(bool animate = false)
     {
         var isHidden = AppSettings.LiveSectionDisplayMode == LiveSectionDisplayMode.Hidden;
         LiveCreatorsSection.Visibility = !isHidden && _liveItems.Count > 0
             ? Visibility.Visible
             : Visibility.Collapsed;
-        LiveItemsScrollViewer.Visibility = _isLiveSectionExpanded
-            ? Visibility.Visible
-            : Visibility.Collapsed;
-        LiveSectionChevron.Glyph = _isLiveSectionExpanded ? "\uE70D" : "\uE76C";
         EmptyPanel.Visibility = _hasLoadedItems && _items.Count == 0
             && (isHidden || (_hasLoadedExtras && _liveItems.Count == 0))
             ? Visibility.Visible
             : Visibility.Collapsed;
+
+        var targetExpanded = _isLiveSectionExpanded;
+        var targetAngle = targetExpanded ? 180d : 0d;
+        var targetHeight = targetExpanded ? LiveItemsExpandedHeight : 0d;
+        var targetOpacity = targetExpanded ? 1d : 0d;
+
+        if (!animate || !_uiSettings.AnimationsEnabled || LiveCreatorsSection.Visibility != Visibility.Visible)
+        {
+            StopLiveToggleAnimation();
+            LiveSectionChevronRotate.Angle = targetAngle;
+            LiveItemsScrollViewer.Height = targetHeight;
+            LiveItemsScrollViewer.Opacity = targetOpacity;
+            LiveItemsScrollViewer.Visibility = targetExpanded ? Visibility.Visible : Visibility.Collapsed;
+            return;
+        }
+
+        var wasCollapsed = LiveItemsScrollViewer.Visibility != Visibility.Visible;
+        var fromHeight = wasCollapsed
+            ? 0d
+            : (double.IsNaN(LiveItemsScrollViewer.Height) ? LiveItemsScrollViewer.ActualHeight : LiveItemsScrollViewer.Height);
+        var fromOpacity = wasCollapsed ? 0d : LiveItemsScrollViewer.Opacity;
+        var fromAngle = LiveSectionChevronRotate.Angle;
+
+        StopLiveToggleAnimation();
+
+        if (targetExpanded)
+        {
+            LiveItemsScrollViewer.Height = fromHeight;
+            LiveItemsScrollViewer.Opacity = fromOpacity;
+            LiveItemsScrollViewer.Visibility = Visibility.Visible;
+        }
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        var heightAnim = new DoubleAnimation
+        {
+            From = fromHeight,
+            To = targetHeight,
+            Duration = new Duration(LiveSectionAnimationDuration),
+            EasingFunction = ease,
+            EnableDependentAnimation = true,
+        };
+        Storyboard.SetTarget(heightAnim, LiveItemsScrollViewer);
+        Storyboard.SetTargetProperty(heightAnim, "Height");
+
+        var opacityAnim = new DoubleAnimation
+        {
+            From = fromOpacity,
+            To = targetOpacity,
+            Duration = new Duration(LiveSectionAnimationDuration),
+            EasingFunction = ease,
+        };
+        Storyboard.SetTarget(opacityAnim, LiveItemsScrollViewer);
+        Storyboard.SetTargetProperty(opacityAnim, "Opacity");
+
+        var chevronAnim = new DoubleAnimation
+        {
+            From = fromAngle,
+            To = targetAngle,
+            Duration = new Duration(LiveSectionAnimationDuration),
+            EasingFunction = ease,
+        };
+        Storyboard.SetTarget(chevronAnim, LiveSectionChevronRotate);
+        Storyboard.SetTargetProperty(chevronAnim, "Angle");
+
+        var storyboard = new Storyboard();
+        storyboard.Children.Add(heightAnim);
+        storyboard.Children.Add(opacityAnim);
+        storyboard.Children.Add(chevronAnim);
+        storyboard.Completed += (_, _) =>
+        {
+            if (_liveToggleStoryboard != storyboard)
+            {
+                return;
+            }
+
+            _liveToggleStoryboard = null;
+            LiveSectionChevronRotate.Angle = targetAngle;
+            LiveItemsScrollViewer.Height = targetHeight;
+            LiveItemsScrollViewer.Opacity = targetOpacity;
+            if (!targetExpanded)
+            {
+                LiveItemsScrollViewer.Visibility = Visibility.Collapsed;
+            }
+        };
+
+        _liveToggleStoryboard = storyboard;
+        storyboard.Begin();
+    }
+
+    private void StopLiveToggleAnimation()
+    {
+        if (_liveToggleStoryboard is null)
+        {
+            return;
+        }
+
+        _liveToggleStoryboard.Stop();
+        _liveToggleStoryboard = null;
     }
 
     private async Task<FeedItemLoadResult> LoadMoreAsync(int offset, CancellationToken cancellationToken)
@@ -230,6 +402,7 @@ public sealed partial class FollowingPage : Page, IMainPanelPage, IDisposable
     {
         if (_isDisposed) return;
         _isDisposed = true;
+        StopLiveToggleAnimation();
         _items.StopLoading();
         _session = null;
         ItemsListView.ItemsSource = null;

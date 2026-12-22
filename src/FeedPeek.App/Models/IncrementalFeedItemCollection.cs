@@ -30,10 +30,112 @@ internal sealed class IncrementalFeedItemCollection(
 
     public void Reset(IReadOnlyList<FeedItemRow> items, bool hasMore)
     {
+        var incoming = Deduplicate(items);
+        if (incoming.Count == 0)
+        {
+            HasMoreItems = hasMore;
+            if (Count > 0)
+            {
+                _keys.Clear();
+                Clear();
+            }
+            return;
+        }
+
+        // No-op when the incoming page matches the existing top items (avoids ListView twitch on refresh).
+        if (Count >= incoming.Count
+            && (Count == incoming.Count || hasMore)
+            && PrefixMatches(incoming, startIndex: 0))
+        {
+            HasMoreItems = hasMore || Count > incoming.Count;
+            RefreshPublishedTexts();
+            return;
+        }
+
+        // Prepend-only update when new items arrived at the top of an otherwise unchanged list.
+        if (Count > 0 && TryFindPrependCount(incoming, out var prependCount))
+        {
+            HasMoreItems = hasMore || Count + prependCount > incoming.Count;
+            for (var i = prependCount - 1; i >= 0; i--)
+            {
+                var item = incoming[i];
+                if (_keys.Add(KeyOf(item)))
+                {
+                    Insert(0, item);
+                }
+            }
+            RefreshPublishedTexts();
+            return;
+        }
+
         HasMoreItems = hasMore;
         _keys.Clear();
         Clear();
-        AppendCore(items);
+        AppendCore(incoming);
+    }
+
+    private static (string ProviderId, string SourceId, string ItemId) KeyOf(FeedItemRow item)
+        => (item.ProviderId, item.SourceId, item.ItemId);
+
+    private static List<FeedItemRow> Deduplicate(IReadOnlyList<FeedItemRow> items)
+    {
+        var seen = new HashSet<(string ProviderId, string SourceId, string ItemId)>(items.Count);
+        var result = new List<FeedItemRow>(items.Count);
+        foreach (var item in items)
+        {
+            if (seen.Add(KeyOf(item)))
+            {
+                result.Add(item);
+            }
+        }
+        return result;
+    }
+
+    private bool PrefixMatches(List<FeedItemRow> incoming, int startIndex)
+    {
+        var compareCount = Math.Min(Count, incoming.Count - startIndex);
+        if (compareCount <= 0)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < compareCount; i++)
+        {
+            if (KeyOf(this[i]) != KeyOf(incoming[startIndex + i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool TryFindPrependCount(List<FeedItemRow> incoming, out int prependCount)
+    {
+        prependCount = 0;
+        var firstExistingKey = KeyOf(this[0]);
+        for (var i = 1; i < incoming.Count; i++)
+        {
+            if (KeyOf(incoming[i]) == firstExistingKey)
+            {
+                if (PrefixMatches(incoming, startIndex: i))
+                {
+                    prependCount = i;
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    private void RefreshPublishedTexts()
+    {
+        foreach (var item in this)
+        {
+            item.RefreshPublishedText();
+        }
     }
 
     public void Append(IReadOnlyList<FeedItemRow> items, bool hasMore)

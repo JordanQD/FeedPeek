@@ -40,4 +40,11 @@ public sealed class FeedLiveItemRow
 
     public string ToolTipText => string.IsNullOrWhiteSpace(Title) ? DisplayName : Title;
 
+    public bool Matches(PluginLiveItem other)
+        => string.Equals(CreatorKey, other.CreatorKey, StringComparison.Ordinal)
+            && string.Equals(DisplayName, other.DisplayName, StringComparison.Ordinal)
+            && string.Equals(Url, other.Url, StringComparison.Ordinal)
+            && string.Equals(Title, other.Title ?? string.Empty, StringComparison.Ordinal)
+            && string.Equals(_avatarUrl, other.AvatarUrl, StringComparison.Ordinal);
+
 }
