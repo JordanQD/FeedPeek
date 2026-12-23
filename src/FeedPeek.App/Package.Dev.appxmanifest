@@ -49,7 +49,7 @@
       </uap:VisualElements>
       <Extensions>
         <desktop:Extension Category="windows.toastNotificationActivation">
-          <desktop:ToastNotificationActivation ToastActivatorCLSID="B3236FC5-4B54-46E5-AC8C-5538956807C5" />
+          <desktop:ToastNotificationActivation ToastActivatorCLSID="E7A4C2D1-8F3B-4B9E-9A12-4C8D6E2F5A01" />
         </desktop:Extension>
         <desktop:Extension Category="windows.startupTask" Executable="FeedPeek.exe" EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask TaskId="FeedPeekPreviewStartupTask" Enabled="false" DisplayName="FeedPeek" />
@@ -57,7 +57,7 @@
         <com:Extension Category="windows.comServer">
           <com:ComServer>
             <com:ExeServer Executable="FeedPeek.exe" DisplayName="FeedPeek" Arguments="----AppNotificationActivated:">
-              <com:Class Id="B3236FC5-4B54-46E5-AC8C-5538956807C5" />
+              <com:Class Id="E7A4C2D1-8F3B-4B9E-9A12-4C8D6E2F5A01" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>
