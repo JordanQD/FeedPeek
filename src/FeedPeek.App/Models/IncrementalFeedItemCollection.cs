@@ -42,36 +42,79 @@ internal sealed class IncrementalFeedItemCollection(
             return;
         }
 
-        // No-op when the incoming page matches the existing top items (avoids ListView twitch on refresh).
-        if (Count >= incoming.Count
-            && (Count == incoming.Count || hasMore)
-            && PrefixMatches(incoming, startIndex: 0))
+        if (Count == 0)
         {
-            HasMoreItems = hasMore || Count > incoming.Count;
-            RefreshPublishedTexts();
+            HasMoreItems = hasMore;
+            AppendCore(incoming);
             return;
         }
 
-        // Prepend-only update when new items arrived at the top of an otherwise unchanged list.
-        if (Count > 0 && TryFindPrependCount(incoming, out var prependCount))
+        // If the incoming page shares no items with the current list (e.g. source filter changed),
+        // replace the collection cleanly rather than churning every row one by one.
+        var hasOverlap = false;
+        foreach (var item in incoming)
         {
-            HasMoreItems = hasMore || Count + prependCount > incoming.Count;
-            for (var i = prependCount - 1; i >= 0; i--)
+            if (_keys.Contains(KeyOf(item)))
             {
-                var item = incoming[i];
-                if (_keys.Add(KeyOf(item)))
+                hasOverlap = true;
+                break;
+            }
+        }
+
+        if (!hasOverlap)
+        {
+            HasMoreItems = hasMore;
+            _keys.Clear();
+            Clear();
+            AppendCore(incoming);
+            return;
+        }
+
+        // In-place diff over the top window: preserves existing containers, avoids ListView reset
+        // flicker, and triggers native AddDelete/Reorder transitions for newly arrived items even
+        // when multi-source timestamps interleave below index 0.
+        for (var targetIndex = 0; targetIndex < incoming.Count; targetIndex++)
+        {
+            var next = incoming[targetIndex];
+            var nextKey = KeyOf(next);
+            if (targetIndex < Count && KeyOf(this[targetIndex]) == nextKey)
+            {
+                continue;
+            }
+
+            var existingIndex = -1;
+            for (var j = targetIndex + 1; j < Count; j++)
+            {
+                if (KeyOf(this[j]) == nextKey)
                 {
-                    Insert(0, item);
+                    existingIndex = j;
+                    break;
                 }
             }
-            RefreshPublishedTexts();
-            return;
+
+            if (existingIndex >= 0)
+            {
+                Move(existingIndex, targetIndex);
+            }
+            else if (_keys.Add(nextKey))
+            {
+                Insert(targetIndex, next);
+            }
         }
 
-        HasMoreItems = hasMore;
-        _keys.Clear();
-        Clear();
-        AppendCore(incoming);
+        // If the server returned the full list (no more pages), trim any stale trailing items.
+        if (!hasMore)
+        {
+            while (Count > incoming.Count)
+            {
+                var lastIndex = Count - 1;
+                _keys.Remove(KeyOf(this[lastIndex]));
+                RemoveAt(lastIndex);
+            }
+        }
+
+        HasMoreItems = hasMore || Count > incoming.Count;
+        RefreshPublishedTexts();
     }
 
     private static (string ProviderId, string SourceId, string ItemId) KeyOf(FeedItemRow item)
@@ -89,45 +132,6 @@ internal sealed class IncrementalFeedItemCollection(
             }
         }
         return result;
-    }
-
-    private bool PrefixMatches(List<FeedItemRow> incoming, int startIndex)
-    {
-        var compareCount = Math.Min(Count, incoming.Count - startIndex);
-        if (compareCount <= 0)
-        {
-            return false;
-        }
-
-        for (var i = 0; i < compareCount; i++)
-        {
-            if (KeyOf(this[i]) != KeyOf(incoming[startIndex + i]))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private bool TryFindPrependCount(List<FeedItemRow> incoming, out int prependCount)
-    {
-        prependCount = 0;
-        var firstExistingKey = KeyOf(this[0]);
-        for (var i = 1; i < incoming.Count; i++)
-        {
-            if (KeyOf(incoming[i]) == firstExistingKey)
-            {
-                if (PrefixMatches(incoming, startIndex: i))
-                {
-                    prependCount = i;
-                    return true;
-                }
-                return false;
-            }
-        }
-
-        return false;
     }
 
     private void RefreshPublishedTexts()

@@ -15,7 +15,10 @@
             ItemClick="ItemsListView_ItemClick"
             SelectionMode="None">
             <ListView.ItemContainerTransitions>
-                <TransitionCollection />
+                <TransitionCollection>
+                    <AddDeleteThemeTransition />
+                    <ReorderThemeTransition />
+                </TransitionCollection>
             </ListView.ItemContainerTransitions>
             <ListView.Header>
                 <StackPanel

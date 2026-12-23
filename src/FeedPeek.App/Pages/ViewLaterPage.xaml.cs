@@ -17,8 +17,6 @@ public sealed partial class ViewLaterPage : Page, IMainPanelPage, IDisposable
     private readonly IncrementalFeedItemCollection _items;
     private FeedPeekPanelSession? _session;
     private bool _isDisposed;
-    private bool _hasLoadedItems;
-    private bool _itemTransitionsEnabled;
 
     public ViewLaterPage()
     {
@@ -48,13 +46,7 @@ public sealed partial class ViewLaterPage : Page, IMainPanelPage, IDisposable
         if (_session is null || _isDisposed) return;
         var result = await _session.GetViewLaterPageAsync(cancellationToken);
         if (_isDisposed) return;
-        if (_hasLoadedItems)
-        {
-            EnableItemTransitions();
-        }
         _items.Reset(result.Items, result.HasMore);
-        _hasLoadedItems = true;
-        ScheduleEnableItemTransitions();
         EmptyPanel.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -167,35 +159,6 @@ public sealed partial class ViewLaterPage : Page, IMainPanelPage, IDisposable
     {
         if (_session is null) return;
         _session.ItemSavedChanged -= Session_ItemSavedChanged;
-    }
-
-    private void ScheduleEnableItemTransitions()
-    {
-        if (_itemTransitionsEnabled || _isDisposed) return;
-        DispatcherQueue.TryEnqueue(
-            Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
-            EnableItemTransitions);
-    }
-
-    private void EnableItemTransitions()
-    {
-        if (_itemTransitionsEnabled || _isDisposed) return;
-        if (ItemsListView.ItemsPanelRoot is not Panel panel)
-        {
-            return;
-        }
-
-        _itemTransitionsEnabled = true;
-        ItemsListView.ItemContainerTransitions = new TransitionCollection
-        {
-            new AddDeleteThemeTransition(),
-            new ReorderThemeTransition(),
-        };
-        panel.ChildrenTransitions = new TransitionCollection
-        {
-            new AddDeleteThemeTransition(),
-            new ReorderThemeTransition(),
-        };
     }
 
     public void ResetScrollPosition()

@@ -21,12 +21,17 @@ namespace FeedPeek.Controls;
 
 public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
 {
+    private static readonly TimeSpan BusyHideDebounce = TimeSpan.FromMilliseconds(180);
+
     private readonly HashSet<IDisposable> _initializedPages = [];
     private readonly List<(string Key, string Text, string? IconUrl, string? WebsiteUrl, string? SuggestedUrl)> _filterEntries = [];
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _busyHideTimer;
     private CancellationTokenSource? _flyoutCts;
     private Task? _preloadTask;
     private double _hostHeight = double.NaN;
     private int _previousSelectedPageIndex = -1;
+    private int _activeRefreshCount;
+    private bool _isPreloadingCache;
     private bool _isFlyoutOpen;
     private bool _isDisposed;
     private Task? _disposeTask;
@@ -48,6 +53,10 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
     {
         Session = new FeedPeekPanelSession();
         InitializeComponent();
+        _busyHideTimer = DispatcherQueue.CreateTimer();
+        _busyHideTimer.Interval = BusyHideDebounce;
+        _busyHideTimer.IsRepeating = false;
+        _busyHideTimer.Tick += BusyHideTimer_Tick;
         ApplyPersistedSourceFilter();
         ApplySourceDirectory(SourceDirectory.Current);
         SourceDirectory.Updated += OnSourceDirectoryUpdated;
@@ -507,6 +516,7 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
 
     private async Task PreloadCachedAsync(CancellationToken cancellationToken)
     {
+        _isPreloadingCache = true;
         try
         {
             await Session.InitializeAsync(cancellationToken);
@@ -520,12 +530,19 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
         catch
         {
         }
+        finally
+        {
+            _isPreloadingCache = false;
+            ApplyBusyState();
+        }
     }
 
     public async Task RefreshCurrentPageAsync()
     {
         if (!_isFlyoutOpen || _isDisposed) return;
         var cancellationToken = _flyoutCts?.Token ?? CancellationToken.None;
+        _activeRefreshCount++;
+        ApplyBusyState();
         try
         {
             await Session.RefreshAllAsync(cancellationToken);
@@ -536,6 +553,11 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
         }
         catch
         {
+        }
+        finally
+        {
+            _activeRefreshCount = Math.Max(0, _activeRefreshCount - 1);
+            ApplyBusyState();
         }
     }
 
@@ -550,9 +572,19 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
             if (_isDisposed || cancellationToken.IsCancellationRequested) return;
             await RefreshFilterEntriesAsync();
             if (_isDisposed || cancellationToken.IsCancellationRequested) return;
-            await Session.RefreshAllAsync(cancellationToken);
-            if (_isDisposed || cancellationToken.IsCancellationRequested) return;
-            await ActivateCurrentPageAsync(cancellationToken);
+            _activeRefreshCount++;
+            ApplyBusyState();
+            try
+            {
+                await Session.RefreshAllAsync(cancellationToken);
+                if (_isDisposed || cancellationToken.IsCancellationRequested) return;
+                await ActivateCurrentPageAsync(cancellationToken);
+            }
+            finally
+            {
+                _activeRefreshCount = Math.Max(0, _activeRefreshCount - 1);
+                ApplyBusyState();
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -665,11 +697,35 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
     }
 
     /// <summary>
-    /// Drives the flush top progress bar. The session raises <see cref="FeedPeekPanelSession.IsBusy"/>
-    /// on the UI thread, so the bar can be toggled directly.
+    /// Drives the flush top progress bar. Suppresses local cache preload bursts and bridges
+    /// back-to-back session operations with a short hide debounce so the indeterminate
+    /// animation runs continuously without flickering.
     /// </summary>
     private void ApplyBusyState()
-        => RefreshProgressBar.Visibility = Session.IsBusy ? Visibility.Visible : Visibility.Collapsed;
+    {
+        if (_isDisposed) return;
+        var busy = _activeRefreshCount > 0 || (!_isPreloadingCache && Session.IsBusy);
+        if (busy)
+        {
+            _busyHideTimer.Stop();
+            RefreshProgressBar.Visibility = Visibility.Visible;
+        }
+        else if (RefreshProgressBar.Visibility == Visibility.Visible)
+        {
+            _busyHideTimer.Start();
+        }
+    }
+
+    private void BusyHideTimer_Tick(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+    {
+        sender.Stop();
+        if (_isDisposed) return;
+        var busy = _activeRefreshCount > 0 || (!_isPreloadingCache && Session.IsBusy);
+        if (!busy)
+        {
+            RefreshProgressBar.Visibility = Visibility.Collapsed;
+        }
+    }
 
     private void Session_BackgroundOpenRequested(object? sender, EventArgs e)
         => KeepFlyoutOpen?.Invoke();
@@ -818,6 +874,8 @@ public sealed partial class MainPanelControl : UserControl, IAsyncDisposable
         if (_isDisposed) return;
         if (_isFlyoutOpen) RememberPanelState();
         _isDisposed = true;
+        _busyHideTimer.Stop();
+        _busyHideTimer.Tick -= BusyHideTimer_Tick;
         StopStatusAnimation();
         CloseStatusNotification();
         _isFlyoutOpen = false;
