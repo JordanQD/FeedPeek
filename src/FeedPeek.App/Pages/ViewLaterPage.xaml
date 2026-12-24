@@ -28,23 +28,29 @@
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:FeedItemRow">
-                    <Grid Padding="12,8" ColumnSpacing="12" MinHeight="92" AutomationProperties.Name="{x:Bind Title}" DataContext="{x:Bind}" RightTapped="ItemRoot_RightTapped">
+                    <Grid Padding="12,8" MinHeight="80" AutomationProperties.Name="{x:Bind Title}" DataContext="{x:Bind}" RightTapped="ItemRoot_RightTapped">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="128" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid RowSpacing="4">
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                            <TextBlock FontSize="13" FontWeight="SemiBold" MaxLines="2" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock FontSize="13" FontWeight="SemiBold" MaxLines="2" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" />
+                                <Button x:Uid="FeedItemRemoveWatchLaterButton" Grid.Column="1" Width="28" Height="28" MinWidth="0" Margin="8,-2,0,0" Padding="0" VerticalAlignment="Top" Click="RemoveButton_Click" DataContext="{x:Bind}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="从稍后再看移除" Visibility="{x:Bind NoCoverActionVisibility}">
+                                    <FontIcon FontSize="14" Glyph="&#xE74D;" />
+                                </Button>
+                            </Grid>
                             <TextBlock Grid.Row="1" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" MaxLines="1" Text="{x:Bind Summary}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Visibility="{x:Bind SummaryVisibility}" />
                             <Grid Grid.Row="2" Margin="0,4,0,0" ColumnSpacing="8" VerticalAlignment="Bottom">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <PersonPicture Width="20" Height="20" ProfilePicture="{x:Bind AttributionIconSource}" />
-                                <TextBlock Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" MaxWidth="120" Text="{x:Bind AttributionName}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" MaxWidth="160" Text="{x:Bind AttributionName}" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind PublishedText, Mode=OneWay}" />
                             </Grid>
                         </Grid>
-                        <Grid Grid.Column="1" Width="128" Height="72" VerticalAlignment="Center">
+                        <Grid Grid.Column="1" Margin="12,0,0,0" Width="128" Height="72" VerticalAlignment="Center" Visibility="{x:Bind CoverVisibility}">
                             <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="{ThemeResource ListViewItemCornerRadius}"><Image Source="{x:Bind ImageSource}" Stretch="UniformToFill" /></Border>
                             <Button x:Uid="FeedItemRemoveWatchLaterButton" Width="28" Height="28" MinWidth="0" Margin="5" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="RemoveButton_Click" DataContext="{x:Bind}" Style="{StaticResource OverlayIconButtonStyle}" ToolTipService.ToolTip="从稍后再看移除">
                                 <Button.Resources>

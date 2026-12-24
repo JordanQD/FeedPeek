@@ -115,10 +115,10 @@
             </ListView.ItemContainerStyle>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:FeedItemRow">
-                    <Grid Padding="12,8" ColumnSpacing="12" MinHeight="92" AutomationProperties.Name="{x:Bind Title}" DataContext="{x:Bind}" RightTapped="ItemRoot_RightTapped">
+                    <Grid Padding="12,8" MinHeight="80" AutomationProperties.Name="{x:Bind Title}" DataContext="{x:Bind}" RightTapped="ItemRoot_RightTapped">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="128" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid RowSpacing="4">
                             <Grid.RowDefinitions>
@@ -126,13 +126,36 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <TextBlock
-                                FontSize="13"
-                                FontWeight="SemiBold"
-                                MaxLines="2"
-                                Text="{x:Bind Title}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="Wrap" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    MaxLines="2"
+                                    Text="{x:Bind Title}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    x:Uid="FeedItemWatchLaterButton"
+                                    Grid.Column="1"
+                                    Width="28"
+                                    Height="28"
+                                    MinWidth="0"
+                                    Margin="8,-2,0,0"
+                                    Padding="0"
+                                    VerticalAlignment="Top"
+                                    Click="SaveButton_Click"
+                                    DataContext="{x:Bind}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource SubtleButtonStyle}"
+                                    ToolTipService.ToolTip="稍后再看"
+                                    Visibility="{x:Bind NoCoverActionVisibility}">
+                                    <FontIcon FontSize="14" Glyph="&#xE710;" />
+                                </Button>
+                            </Grid>
                             <TextBlock
                                 Grid.Row="1"
                                 FontSize="12"
@@ -156,7 +179,7 @@
                                     FontSize="12"
                                     FontWeight="SemiBold"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    MaxWidth="120"
+                                    MaxWidth="160"
                                     Text="{x:Bind AttributionName}"
                                     TextTrimming="CharacterEllipsis" />
                                 <TextBlock
@@ -168,7 +191,7 @@
                                     Text="{x:Bind PublishedText, Mode=OneWay}" />
                             </Grid>
                         </Grid>
-                        <Grid Grid.Column="1" Width="128" Height="72" VerticalAlignment="Center">
+                        <Grid Grid.Column="1" Margin="12,0,0,0" Width="128" Height="72" VerticalAlignment="Center" Visibility="{x:Bind CoverVisibility}">
                             <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="{ThemeResource ListViewItemCornerRadius}">
                                 <Image Source="{x:Bind ImageSource}" Stretch="UniformToFill" />
                             </Border>

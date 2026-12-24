@@ -82,6 +82,10 @@ public sealed class FeedItemRow : INotifyPropertyChanged
         }
     }
 
+    public Visibility CoverVisibility => ImageSource is not null ? Visibility.Visible : Visibility.Collapsed;
+
+    public Visibility NoCoverActionVisibility => ImageSource is not null ? Visibility.Collapsed : Visibility.Visible;
+
     public ImageSource? SourceIconSource
     {
         get

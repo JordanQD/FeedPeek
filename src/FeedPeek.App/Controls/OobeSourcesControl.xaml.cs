@@ -36,7 +36,6 @@ public sealed partial class OobeSourcesControl : UserControl, IDisposable
         InstallCard.Header = Text("OobeSourcesPluginHeader", "网站插件");
         InstallButton.Content = Text("OobeSourcesInstall", "选择文件夹");
         SourceCountCard.Header = Text("OobeSourcesCountHeader", "我的来源");
-        InfoBarAutoDismiss.CollapseWhenClosed(StatusInfoBar);
         Loaded += Control_Loaded;
         Unloaded += Control_Unloaded;
     }
@@ -78,6 +77,8 @@ public sealed partial class OobeSourcesControl : UserControl, IDisposable
                 IsEnabled = plugin.IsEnabled && plugin.ErrorMessage is null,
             };
             AutomationProperties.SetName(card, plugin.DisplayName);
+            SettingsCardAvatar.SetIsEnabled(card, true);
+            SettingsCardAvatar.SetSource(card, ImageSourceCache.GetIcon(plugin.IconUri));
             if (hasLogin)
             {
                 var login = new Button
@@ -98,17 +99,22 @@ public sealed partial class OobeSourcesControl : UserControl, IDisposable
         foreach (var source in sources.Where(source => !plugins.Any(plugin => plugin.PluginId == source.ProviderId))
             .OrderBy(item => item.DisplayName, StringComparer.CurrentCulture))
         {
+            var row = new SourceSettingsRow(source, null);
             var card = new SettingsCard
             {
                 Header = source.DisplayName,
                 Description = source.Category,
             };
+            SettingsCardAvatar.SetIsEnabled(card, true);
+            SettingsCardAvatar.SetSource(card, row.IconSource);
             AutomationProperties.SetName(card, source.DisplayName);
             AutomationProperties.SetAutomationId(card, "OobeSource_" + source.ProviderId + "_" + source.SourceId);
             SourceCards.Children.Add(card);
         }
+        SourceCards.Visibility = SourceCards.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         PluginCards.Children.Clear();
         foreach (var card in cards) PluginCards.Children.Add(card);
+        PluginArea.Visibility = PluginCards.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void AddAddressButton_Click(object sender, RoutedEventArgs e) => await AddAddressAsync();
@@ -198,7 +204,7 @@ public sealed partial class OobeSourcesControl : UserControl, IDisposable
 
     private void ShowStatus(string message, InfoBarSeverity severity)
     {
-        if (!_disposed) InfoBarAutoDismiss.Show(StatusInfoBar, message, severity);
+        if (!_disposed) OobeWindow.ShowNotification(message, severity);
     }
 
     private static string Text(string key, string fallback) => LocalizationHelper.GetString(key, fallback);

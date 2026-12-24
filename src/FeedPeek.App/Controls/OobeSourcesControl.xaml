@@ -24,14 +24,20 @@
                 <Button x:Name="InstallButton" Click="InstallButton_Click"
                     AutomationProperties.AutomationId="OobeInstallPlugin" />
             </controls:SettingsCard>
-            <controls:SettingsCard x:Name="SourceCountCard">
-                <TextBlock x:Name="SourceCountText" Text="0" AutomationProperties.AutomationId="OobeSourcesCount" />
-            </controls:SettingsCard>
-            <StackPanel x:Name="SourceCards" Spacing="4" />
-            <ContentControl x:Name="PluginArea" HorizontalContentAlignment="Stretch">
-                <StackPanel x:Name="PluginCards" Spacing="4" />
-            </ContentControl>
-            <InfoBar x:Name="StatusInfoBar" IsOpen="False" Visibility="Collapsed" IsClosable="True" />
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <controls:SettingsCard x:Name="SourceCountCard" Grid.Row="0">
+                    <TextBlock x:Name="SourceCountText" Text="0" AutomationProperties.AutomationId="OobeSourcesCount" />
+                </controls:SettingsCard>
+                <StackPanel x:Name="SourceCards" Grid.Row="1" Margin="0,4,0,0" Spacing="4" Visibility="Collapsed" />
+                <ContentControl x:Name="PluginArea" Grid.Row="2" Margin="0,4,0,0" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+                    <StackPanel x:Name="PluginCards" Spacing="4" />
+                </ContentControl>
+            </Grid>
         </StackPanel>
     </ScrollView>
 </UserControl>
