@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.Storage.Pickers;
 using System;
 using System.IO;
+using System.Linq;
 
 namespace FeedPeek.Pages;
 
@@ -289,7 +290,7 @@ public sealed partial class GeneralSettingsPage : Page
                 throw new InvalidOperationException(LocalizationHelper.GetString("InvalidConfigFile"));
             var document = ConfigurationDocument.Parse(await File.ReadAllTextAsync(result.Path));
             var previousLanguage = AppSettings.AppLanguage;
-            await ConfigurationTransferService.ImportAsync(document);
+            var importResult = await ConfigurationTransferService.ImportAsync(document);
             var startupRestored = document.Settings.AutoStartEnabled is not { } startup
                 || await SetAutoStartEnabledAsync(startup);
             PopulateSettingsControls();
@@ -300,7 +301,13 @@ public sealed partial class GeneralSettingsPage : Page
             if (!string.Equals(previousLanguage, AppSettings.AppLanguage, StringComparison.Ordinal))
                 message += " " + LocalizationHelper.GetString("ConfigLanguageRestart");
             if (!startupRestored) message += " " + LocalizationHelper.GetString("ConfigStartupRestoreFailed");
-            SetConfigStatus(message, startupRestored ? InfoBarSeverity.Success : InfoBarSeverity.Warning);
+            if (importResult.MissingPlugins.Count > 0)
+            {
+                var names = string.Join(", ", importResult.MissingPlugins.Select(plugin => plugin.DisplayName));
+                message += " " + LocalizationHelper.Format("ConfigMissingPluginsFormat", names);
+            }
+            var hasWarning = !startupRestored || importResult.MissingPlugins.Count > 0;
+            SetConfigStatus(message, hasWarning ? InfoBarSeverity.Warning : InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {

@@ -364,6 +364,40 @@ public static class AppSettings
     public static string? GetPluginWebsite(string pluginId)
         => LocalSettings.Values[PluginWebsiteKeyPrefix + pluginId] as string;
 
+    internal static IReadOnlyDictionary<string, string> GetAllPluginIcons()
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in LocalSettings.Values)
+        {
+            if (pair.Key.StartsWith(PluginIconKeyPrefix, StringComparison.Ordinal)
+                && pair.Value is string value
+                && !string.IsNullOrWhiteSpace(value))
+            {
+                var pluginId = pair.Key[PluginIconKeyPrefix.Length..];
+                if (!string.IsNullOrWhiteSpace(pluginId))
+                    result[pluginId] = value.Trim();
+            }
+        }
+        return result;
+    }
+
+    internal static IReadOnlyDictionary<string, string> GetAllPluginWebsites()
+    {
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in LocalSettings.Values)
+        {
+            if (pair.Key.StartsWith(PluginWebsiteKeyPrefix, StringComparison.Ordinal)
+                && pair.Value is string value
+                && !string.IsNullOrWhiteSpace(value))
+            {
+                var pluginId = pair.Key[PluginWebsiteKeyPrefix.Length..];
+                if (!string.IsNullOrWhiteSpace(pluginId))
+                    result[pluginId] = value.Trim();
+            }
+        }
+        return result;
+    }
+
     public static void SetPluginWebsite(string pluginId, string? website)
     {
         if (string.IsNullOrWhiteSpace(website))

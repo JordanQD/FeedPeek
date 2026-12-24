@@ -13,7 +13,8 @@ public sealed record ParsedFeed(
     string Title,
     IReadOnlyList<FeedItem> Items,
     string Format,
-    string? IconUrl = null);
+    string? IconUrl = null,
+    string? WebsiteUrl = null);
 
 public static partial class RssFeedParser
 {
@@ -43,6 +44,13 @@ public static partial class RssFeedParser
     public static string CreateSourceId(Uri canonicalFeedUri)
         => $"rss-{Hash(NormalizeUri(canonicalFeedUri))}"[..28];
 
+    public static Uri DeriveWebsiteUri(Uri feedUri)
+    {
+        ArgumentNullException.ThrowIfNull(feedUri);
+        var builder = new UriBuilder(feedUri.Scheme, feedUri.Host, feedUri.IsDefaultPort ? -1 : feedUri.Port);
+        return builder.Uri;
+    }
+
     public static string ToPlainText(string? html)
     {
         if (string.IsNullOrWhiteSpace(html)) return string.Empty;
@@ -57,12 +65,13 @@ public static partial class RssFeedParser
             ?? throw new XmlException("The RSS document does not contain a channel.");
         var title = Value(channel, "title") ?? feedUri.Host;
         var iconUrl = FindFeedIcon(channel, feedUri);
+        var websiteUrl = ResolveUri(feedUri, Value(channel, "link"))?.AbsoluteUri;
         var items = channel.Elements().Where(element => element.Name.LocalName == "item")
             .Take(Math.Max(1, maxItems))
             .Select(item => MapRssItem(item, feedUri, sourceId, title))
             .OrderByDescending(item => item.PublishedAt)
             .ToList();
-        return new ParsedFeed(title, items, "rss", iconUrl);
+        return new ParsedFeed(title, items, "rss", iconUrl, websiteUrl);
     }
 
     private static FeedItem MapRssItem(XElement item, Uri feedUri, string sourceId, string feedTitle)
@@ -82,12 +91,19 @@ public static partial class RssFeedParser
         var title = ToPlainText(Value(root, "title"));
         if (string.IsNullOrWhiteSpace(title)) title = feedUri.Host;
         var iconUrl = FindFeedIcon(root, feedUri);
+        var siteLink = root.Elements().FirstOrDefault(element =>
+            element.Name.LocalName == "link"
+            && ((string?)element.Attribute("rel") is null or "alternate"))
+            ?? root.Elements().FirstOrDefault(element =>
+                element.Name.LocalName == "link"
+                && !string.Equals((string?)element.Attribute("rel"), "self", StringComparison.OrdinalIgnoreCase));
+        var websiteUrl = ResolveUri(feedUri, (string?)siteLink?.Attribute("href"))?.AbsoluteUri;
         var items = root.Elements().Where(element => element.Name.LocalName == "entry")
             .Take(Math.Max(1, maxItems))
             .Select(item => MapAtomItem(item, feedUri, sourceId, title))
             .OrderByDescending(item => item.PublishedAt)
             .ToList();
-        return new ParsedFeed(title, items, "atom", iconUrl);
+        return new ParsedFeed(title, items, "atom", iconUrl, websiteUrl);
     }
 
     private static FeedItem MapAtomItem(XElement entry, Uri feedUri, string sourceId, string feedTitle)

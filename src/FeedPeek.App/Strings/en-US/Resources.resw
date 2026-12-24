@@ -487,4 +487,18 @@
   <data name="PanelStatusOpenUrlFailed" xml:space="preserve"><value>Could not open this item's web link.</value></data>
   <data name="PanelStatusInvalidUrl" xml:space="preserve"><value>This item does not have a valid web link.</value></data>
   <data name="PanelStatusOpenUrlInBackgroundFailed" xml:space="preserve"><value>Could not open this item's web link in the background.</value></data>
+  <data name="ConfigMissingPluginsFormat" xml:space="preserve"><value>The following plugins are not installed yet, so their sources are currently unavailable: {0}.</value></data>
+  <data name="SourcesOpmlCard.Header" xml:space="preserve"><value>OPML subscriptions</value></data>
+  <data name="SourcesOpmlCard.Description" xml:space="preserve"><value>Import or export RSS subscriptions in bulk</value></data>
+  <data name="SourcesImportOpmlButton.Content" xml:space="preserve"><value>Import</value></data>
+  <data name="SourcesExportOpmlButton.Content" xml:space="preserve"><value>Export</value></data>
+  <data name="FilePickerOpmlLabel" xml:space="preserve"><value>OPML file</value></data>
+  <data name="SourcesOpmlExportEmpty" xml:space="preserve"><value>There are no RSS subscriptions to export.</value></data>
+  <data name="SourcesOpmlExportedFormat" xml:space="preserve"><value>Exported {0} RSS subscriptions to {1}</value></data>
+  <data name="SourcesOpmlExportFailedFormat" xml:space="preserve"><value>Failed to export OPML: {0}</value></data>
+  <data name="SourcesOpmlFileTooLarge" xml:space="preserve"><value>The OPML file is too large.</value></data>
+  <data name="SourcesOpmlImportEmpty" xml:space="preserve"><value>No importable RSS subscriptions were found in the OPML file.</value></data>
+  <data name="SourcesOpmlImportedFormat" xml:space="preserve"><value>Imported {0} RSS subscriptions.</value></data>
+  <data name="SourcesOpmlImportedWithSkippedFormat" xml:space="preserve"><value>Imported {0} RSS subscriptions, skipped {1} existing or invalid entries.</value></data>
+  <data name="SourcesOpmlImportFailedFormat" xml:space="preserve"><value>Failed to import OPML: {0}</value></data>
 </root>

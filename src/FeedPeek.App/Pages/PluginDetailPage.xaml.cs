@@ -15,6 +15,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.Pickers;
+using Windows.System;
 using WinRT.Interop;
 
 namespace FeedPeek.Pages;
@@ -54,16 +55,31 @@ public sealed partial class PluginDetailPage : Page, IDisposable
 
     private void PluginDetailPage_Unloaded(object sender, RoutedEventArgs e) => Dispose();
 
-    private void SaveWebsiteButton_Click(object sender, RoutedEventArgs e)
+    private void WebsiteBox_LostFocus(object sender, RoutedEventArgs e) => CommitWebsite();
+
+    private void WebsiteBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Enter) return;
+        e.Handled = true;
+        CommitWebsite();
+    }
+
+    private void CommitWebsite()
     {
         if (string.IsNullOrWhiteSpace(_pluginId))
         {
             return;
         }
 
-        AppSettings.SetPluginWebsite(_pluginId, WebsiteBox.Text);
+        var currentSaved = AppSettings.GetPluginWebsite(_pluginId) ?? _plugin?.Manifest?.Website ?? string.Empty;
+        var next = WebsiteBox.Text?.Trim() ?? string.Empty;
+        if (string.Equals(next, currentSaved, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        AppSettings.SetPluginWebsite(_pluginId, next);
         WebsiteBox.Text = AppSettings.GetPluginWebsite(_pluginId) ?? _plugin?.Manifest?.Website ?? string.Empty;
-        ShowStatus(LocalizationHelper.GetString("SourceDetailWebsiteSaved", "已保存打开的网页。"), InfoBarSeverity.Success);
     }
 
     private void OnWebsiteSettingsChanged(object? sender, EventArgs e)

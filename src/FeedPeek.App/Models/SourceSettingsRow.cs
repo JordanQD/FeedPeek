@@ -18,11 +18,11 @@ public sealed class SourceSettingsRow
     {
         Source = source;
         Plugin = plugin;
-        // FeedSourceRow.IconUrl guesses /favicon.ico when the feed has no icon.
-        // A missing favicon still creates a BitmapImage, leaving SettingsCard blank.
-        // Only use icons actually supplied by the source or its plugin here.
+        // SettingsCardAvatar automatically falls back to a globe icon when loading fails,
+        // so feed icons and site favicons can be used here safely without leaving cards blank.
         _sourceIconUrl = ReadSourceOption(source, "source.icon")
-            ?? ReadSourceOption(source, "rss.icon");
+            ?? ReadSourceOption(source, "rss.icon")
+            ?? source.IconUrl;
         _pluginIconUrl = plugin?.IconUri;
 
         if (string.Equals(source.ProviderId, RssProviderInfo.ProviderId, StringComparison.Ordinal))

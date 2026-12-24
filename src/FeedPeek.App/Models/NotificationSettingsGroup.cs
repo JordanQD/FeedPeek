@@ -2,12 +2,17 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 
 namespace FeedPeek.Models;
 
-public sealed class NotificationSettingsGroup
+public sealed class NotificationSettingsGroup : INotifyPropertyChanged
 {
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    internal void NotifyDetailChanged()
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Detail)));
     public NotificationSettingsGroup(
         PluginSettingsRow? plugin,
         NotificationRuleRow? source,

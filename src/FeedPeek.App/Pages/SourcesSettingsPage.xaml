@@ -104,6 +104,29 @@
                         Click="InstallPluginButton_Click" />
                 </controls:SettingsCard>
 
+                <controls:SettingsCard
+                    x:Uid="SourcesOpmlCard"
+                    Description="批量导入或导出 RSS 订阅列表"
+                    Header="OPML 订阅">
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE8E5;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            x:Name="ImportOpmlButton"
+                            x:Uid="SourcesImportOpmlButton"
+                            AutomationProperties.AutomationId="ImportOpmlButton"
+                            Content="导入"
+                            Click="ImportOpmlButton_Click" />
+                        <Button
+                            x:Name="ExportOpmlButton"
+                            x:Uid="SourcesExportOpmlButton"
+                            AutomationProperties.AutomationId="ExportOpmlButton"
+                            Content="导出"
+                            Click="ExportOpmlButton_Click" />
+                    </StackPanel>
+                </controls:SettingsCard>
+
                 <TextBlock x:Uid="SourcesMySourcesHeader" Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="我的来源" />
                 <Grid x:Name="SourceGroupsContainer">
                         <ListView
@@ -113,6 +136,12 @@
                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
                             ScrollViewer.VerticalScrollMode="Disabled"
                             SelectionMode="None">
+                            <ListView.ItemContainerTransitions>
+                                <TransitionCollection>
+                                    <AddDeleteThemeTransition />
+                                    <ReorderThemeTransition />
+                                </TransitionCollection>
+                            </ListView.ItemContainerTransitions>
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
                                     <Setter Property="Padding" Value="0" />

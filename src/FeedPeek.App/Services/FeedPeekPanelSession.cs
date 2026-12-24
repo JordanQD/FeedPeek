@@ -336,6 +336,9 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
                 var options = new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     [RssEndpointOption] = discovery.FeedUri.AbsoluteUri,
+                    ["source.website"] = string.IsNullOrWhiteSpace(discovery.WebsiteUrl)
+                        ? RssFeedParser.DeriveWebsiteUri(discovery.FeedUri).AbsoluteUri
+                        : discovery.WebsiteUrl,
                     [RssFormatOption] = string.Equals(discovery.Format, "atom", StringComparison.OrdinalIgnoreCase)
                         ? "atom"
                         : "rss",
@@ -1402,8 +1405,20 @@ public sealed class FeedPeekPanelSession : INotifyPropertyChanged, IDisposable, 
                     && item.Source.Options?.GetValueOrDefault(RssEndpointOption) == endpoint))
                     throw new InvalidOperationException("这个订阅地址已经添加过了。");
                 var name = string.IsNullOrWhiteSpace(discovery.Title) ? discovery.FeedUri.Host : discovery.Title.Trim();
+                var previousEndpoint = options.GetValueOrDefault(RssEndpointOption);
+                var previousAutoWebsite = Uri.TryCreate(previousEndpoint, UriKind.Absolute, out var previousUri)
+                    ? RssFeedParser.DeriveWebsiteUri(previousUri).AbsoluteUri
+                    : null;
                 options[RssEndpointOption] = endpoint;
                 options[RssFormatOption] = discovery.Format.Equals("atom", StringComparison.OrdinalIgnoreCase) ? "atom" : "rss";
+                var currentWebsite = options.GetValueOrDefault("source.website");
+                if (string.IsNullOrWhiteSpace(currentWebsite)
+                    || string.Equals(currentWebsite, previousAutoWebsite, StringComparison.OrdinalIgnoreCase))
+                {
+                    options["source.website"] = string.IsNullOrWhiteSpace(discovery.WebsiteUrl)
+                        ? RssFeedParser.DeriveWebsiteUri(discovery.FeedUri).AbsoluteUri
+                        : discovery.WebsiteUrl;
+                }
                 options.Remove("source.icon");
                 options.Remove(RssIconOption);
                 if (!string.IsNullOrWhiteSpace(discovery.IconUrl)) options[RssIconOption] = discovery.IconUrl;

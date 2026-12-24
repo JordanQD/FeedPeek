@@ -487,4 +487,18 @@
   <data name="PanelStatusOpenUrlFailed" xml:space="preserve"><value>無法開啟該項目的網頁位址。</value></data>
   <data name="PanelStatusInvalidUrl" xml:space="preserve"><value>該項目沒有有效的網頁位址。</value></data>
   <data name="PanelStatusOpenUrlInBackgroundFailed" xml:space="preserve"><value>無法在背景開啟該項目的網頁位址。</value></data>
+  <data name="ConfigMissingPluginsFormat" xml:space="preserve"><value>以下外掛尚未安裝，相關來源暫時無法使用：{0}。</value></data>
+  <data name="SourcesOpmlCard.Header" xml:space="preserve"><value>OPML 訂閱</value></data>
+  <data name="SourcesOpmlCard.Description" xml:space="preserve"><value>批次匯入或匯出 RSS 訂閱清單</value></data>
+  <data name="SourcesImportOpmlButton.Content" xml:space="preserve"><value>匯入</value></data>
+  <data name="SourcesExportOpmlButton.Content" xml:space="preserve"><value>匯出</value></data>
+  <data name="FilePickerOpmlLabel" xml:space="preserve"><value>OPML 檔案</value></data>
+  <data name="SourcesOpmlExportEmpty" xml:space="preserve"><value>目前沒有可匯出的 RSS 訂閱。</value></data>
+  <data name="SourcesOpmlExportedFormat" xml:space="preserve"><value>已匯出 {0} 個 RSS 訂閱至 {1}</value></data>
+  <data name="SourcesOpmlExportFailedFormat" xml:space="preserve"><value>匯出 OPML 失敗：{0}</value></data>
+  <data name="SourcesOpmlFileTooLarge" xml:space="preserve"><value>OPML 檔案過大。</value></data>
+  <data name="SourcesOpmlImportEmpty" xml:space="preserve"><value>OPML 檔案中找不到可匯入的 RSS 訂閱。</value></data>
+  <data name="SourcesOpmlImportedFormat" xml:space="preserve"><value>已匯入 {0} 個 RSS 訂閱。</value></data>
+  <data name="SourcesOpmlImportedWithSkippedFormat" xml:space="preserve"><value>已匯入 {0} 個 RSS 訂閱，略過 {1} 個已存在或無效項目。</value></data>
+  <data name="SourcesOpmlImportFailedFormat" xml:space="preserve"><value>匯入 OPML 失敗：{0}</value></data>
 </root>

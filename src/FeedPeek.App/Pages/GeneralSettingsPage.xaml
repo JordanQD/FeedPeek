@@ -115,8 +115,8 @@
                 <TextBox
                     x:Name="CustomLaunchWebPageUrlBox"
                     x:Uid="GeneralCustomLaunchWebPageUrlBox"
-                    MinWidth="200"
-                    MaxWidth="400"
+                    MinWidth="380"
+                    MaxWidth="480"
                     HorizontalAlignment="Stretch"
                     AutomationProperties.AutomationId="CustomLaunchWebPageUrlBox"
                     AutomationProperties.Name="自定义网页"

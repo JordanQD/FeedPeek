@@ -115,24 +115,17 @@
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8A7;" />
                 </controls:SettingsCard.HeaderIcon>
-                <Grid MinWidth="360" ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox
-                        x:Name="WebsiteBox"
-                        x:Uid="PluginDetailWebsiteBox"
-                        PlaceholderText="https://"
-                        AutomationProperties.AutomationId="PluginWebsiteBox"
-                        AutomationProperties.Name="打开的网页" />
-                    <Button
-                        x:Name="SaveWebsiteButton"
-                        x:Uid="PluginDetailSaveWebsiteButton"
-                        Grid.Column="1"
-                        Click="SaveWebsiteButton_Click"
-                        Content="保存" />
-                </Grid>
+                <TextBox
+                    x:Name="WebsiteBox"
+                    x:Uid="PluginDetailWebsiteBox"
+                    MinWidth="380"
+                    MaxWidth="480"
+                    HorizontalAlignment="Stretch"
+                    PlaceholderText="https://"
+                    AutomationProperties.AutomationId="PluginWebsiteBox"
+                    AutomationProperties.Name="打开的网页"
+                    KeyDown="WebsiteBox_KeyDown"
+                    LostFocus="WebsiteBox_LostFocus" />
             </controls:SettingsCard>
 
             <controls:SettingsCard

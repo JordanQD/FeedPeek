@@ -97,11 +97,84 @@ public sealed class ConfigurationDocumentTests
     [InlineData("{}")]
     [InlineData("{\"unknown\":true}")]
     [InlineData("{\"format\":\"FeedPeek.Configuration\",\"FORMAT\":\"FeedPeek.Configuration\"}")]
-    [InlineData("{\"format\":\"FeedPeek.Configuration\",\"version\":2}")]
+    [InlineData("{\"format\":\"FeedPeek.Configuration\",\"version\":3}")]
     [InlineData("{\"autoStartEnabled\":true,\"AutoStartEnabled\":false}")]
     public void RejectsEmptyUnknownDuplicateAndUnsupportedDocuments(string json)
     {
         Assert.ThrowsAny<Exception>(() => ConfigurationDocument.Parse(json));
+    }
+
+    [Fact]
+    public void SupportsEnglishLanguageAndVersionTwoExtensionsRoundTrip()
+    {
+        var iconBytes = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+        var document = CreateDocument();
+        document.Settings.AppLanguage = "en-US";
+        document.PluginWebsites = new Dictionary<string, string> { ["provider"] = "example.org/home" };
+        document.EmbeddedIcons =
+        [
+            new ConfigurationEmbeddedIcon("plugin", "provider", null, ".PNG", Convert.ToBase64String(iconBytes)),
+            new ConfigurationEmbeddedIcon("source", "provider", "source", ".png", Convert.ToBase64String(iconBytes)),
+        ];
+        document.ReferencedPlugins = [new ConfigurationPluginReference("provider", "Demo Plugin", "1.2.0")];
+
+        var parsed = ConfigurationDocument.Parse(document.ToJson());
+
+        Assert.Equal(2, parsed.Version);
+        Assert.Equal("en-US", parsed.Settings.AppLanguage);
+        Assert.Equal("https://example.org/home", parsed.PluginWebsites!["provider"]);
+        Assert.Equal(2, parsed.EmbeddedIcons!.Count);
+        Assert.Equal(".png", parsed.EmbeddedIcons[0].FileExtension);
+        Assert.Equal("Demo Plugin", Assert.Single(parsed.ReferencedPlugins!).DisplayName);
+    }
+
+    [Fact]
+    public void ParsesVersionOneDocumentsForBackwardCompatibility()
+    {
+        var v1 = CreateDocument();
+        v1.Version = 1;
+        v1.PluginWebsites = null;
+        v1.EmbeddedIcons = null;
+        v1.ReferencedPlugins = null;
+
+        // Serialize as v1 without v2 fields
+        var v2Json = CreateDocument().ToJson();
+        using var parsedV2 = System.Text.Json.JsonDocument.Parse(v2Json);
+        var v1Json = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object?>
+        {
+            ["format"] = ConfigurationDocument.CurrentFormat,
+            ["version"] = 1,
+            ["exportedAt"] = v1.ExportedAt,
+            ["settings"] = parsedV2.RootElement.GetProperty("settings"),
+            ["database"] = parsedV2.RootElement.GetProperty("database"),
+        });
+
+        var restored = ConfigurationDocument.Parse(v1Json);
+        Assert.Equal(1, restored.Version);
+        Assert.False(restored.IsLegacy);
+        Assert.Null(restored.PluginWebsites);
+        Assert.Null(restored.EmbeddedIcons);
+        Assert.Null(restored.ReferencedPlugins);
+    }
+
+    [Fact]
+    public void RejectsInvalidEmbeddedIconsAndPluginWebsites()
+    {
+        var badExtension = CreateDocument();
+        badExtension.EmbeddedIcons = [new ConfigurationEmbeddedIcon("plugin", "provider", null, ".exe", Convert.ToBase64String([1, 2, 3]))];
+        Assert.ThrowsAny<Exception>(() => badExtension.ToJson());
+
+        var missingSource = CreateDocument();
+        missingSource.EmbeddedIcons = [new ConfigurationEmbeddedIcon("source", "provider", "missing", ".png", Convert.ToBase64String([1, 2, 3]))];
+        Assert.ThrowsAny<Exception>(() => missingSource.ToJson());
+
+        var badBase64 = CreateDocument();
+        badBase64.EmbeddedIcons = [new ConfigurationEmbeddedIcon("plugin", "provider", null, ".png", "not-valid-base64!!!")];
+        Assert.ThrowsAny<Exception>(() => badBase64.ToJson());
+
+        var badWebsite = CreateDocument();
+        badWebsite.PluginWebsites = new Dictionary<string, string> { ["provider"] = "javascript:alert(1)" };
+        Assert.ThrowsAny<Exception>(() => badWebsite.ToJson());
     }
 
     [Fact]

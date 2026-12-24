@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.Pickers;
+using Windows.System;
 using WinRT.Interop;
 
 namespace FeedPeek.Pages;
@@ -26,6 +27,12 @@ public sealed partial class SourceDetailPage : Page, IDisposable
     private readonly FeedPeekPanelSession _session = new();
     private FeedSourceRow? _source;
     private PluginSettingsRow? _plugin;
+    private BitmapImage? _observedHeroImage;
+    private string _savedEndpoint = string.Empty;
+    private string _savedWebsite = string.Empty;
+    private bool _isLoadingFields;
+    private bool _isSavingEndpoint;
+    private bool _isSavingWebsite;
     private bool _disposed;
     public event EventHandler? SourceChanged;
     public string? SourceDisplayName => _source?.DisplayName;
@@ -76,10 +83,14 @@ public sealed partial class SourceDetailPage : Page, IDisposable
                 }
 
                 _source = row;
-                WebsiteBox.Text = GetSourceWebsite(row)
-                    ?? (_plugin is null ? null : AppSettings.GetPluginWebsite(_plugin.PluginId)
-                        ?? _plugin.Manifest?.Website)
-                    ?? string.Empty;
+                var websiteText = ResolveDisplayedWebsite(row, _plugin);
+                _isLoadingFields = true;
+                try
+                {
+                    _savedWebsite = websiteText;
+                    WebsiteBox.Text = websiteText;
+                }
+                finally { _isLoadingFields = false; }
             }
             catch
             {
@@ -90,26 +101,63 @@ public sealed partial class SourceDetailPage : Page, IDisposable
 
     private void SourceDetailPage_Unloaded(object sender, RoutedEventArgs e) => Dispose();
 
-    private async void SaveWebsiteButton_Click(object sender, RoutedEventArgs e)
+    private async void WebsiteBox_LostFocus(object sender, RoutedEventArgs e)
+        => await CommitWebsiteAsync();
+
+    private async void WebsiteBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (_source is null || _disposed)
+        if (e.Key != VirtualKey.Enter) return;
+        e.Handled = true;
+        await CommitWebsiteAsync();
+    }
+
+    private async Task CommitWebsiteAsync()
+    {
+        if (_source is null || _disposed || _isLoadingFields || _isSavingWebsite)
         {
             return;
         }
 
+        var trimmed = WebsiteBox.Text?.Trim() ?? string.Empty;
+        if (string.Equals(trimmed, _savedWebsite, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _isSavingWebsite = true;
         try
         {
             await _session.UpdateSourceWebsiteAsync(
                 _source.ProviderId,
                 _source.SourceId,
-                WebsiteBox.Text);
-            var trimmed = WebsiteBox.Text?.Trim();
-            WebsiteBox.Text = trimmed ?? string.Empty;
-            ShowStatus(LocalizationHelper.GetString("SourceDetailWebsiteSaved", "已保存打开的网页。"), InfoBarSeverity.Success);
+                trimmed);
+            var updated = (await _session.GetSourcesAsync()).FirstOrDefault(item =>
+                string.Equals(item.ProviderId, _source.ProviderId, StringComparison.Ordinal)
+                && string.Equals(item.SourceId, _source.SourceId, StringComparison.Ordinal));
+            if (_disposed) return;
+            if (updated is not null) _source = updated;
+            var displayed = ResolveDisplayedWebsite(_source, _plugin);
+            _isLoadingFields = true;
+            try
+            {
+                _savedWebsite = displayed;
+                WebsiteBox.Text = displayed;
+            }
+            finally { _isLoadingFields = false; }
         }
         catch (Exception ex)
         {
-            ShowStatus(ex.Message, InfoBarSeverity.Error);
+            if (!_disposed)
+            {
+                _isLoadingFields = true;
+                try { WebsiteBox.Text = _savedWebsite; }
+                finally { _isLoadingFields = false; }
+                ShowStatus(ex.Message, InfoBarSeverity.Error);
+            }
+        }
+        finally
+        {
+            _isSavingWebsite = false;
         }
     }
 
@@ -130,14 +178,14 @@ public sealed partial class SourceDetailPage : Page, IDisposable
 
             HeroName.Text = _source.DisplayName;
             HeroCategory.Text = _source.Category;
-            IconPicture.ProfilePicture = CreateImageSource(_source.IconUrl);
-            IconPicture.Initials = GetInitials(_source.DisplayName);
+            ApplyHeroIcon(_source.IconUrl, _source.DisplayName);
             var isRss = string.Equals(_source.ProviderId, RssProviderInfo.ProviderId, StringComparison.Ordinal);
+            var loadedEndpoint = string.Empty;
             if (isRss)
             {
                 SourceAddressCard.Visibility = Visibility.Visible;
                 PluginCard.Visibility = Visibility.Collapsed;
-                EndpointTextBox.Text = _source.Endpoint;
+                loadedEndpoint = _source.Endpoint;
             }
             else
             {
@@ -155,7 +203,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
                     && SourceAddress.TryGetRoomAddress(_source.Source, template, out var roomAddress))
                 {
                     SourceAddressCard.Visibility = Visibility.Visible;
-                    EndpointTextBox.Text = roomAddress;
+                    loadedEndpoint = roomAddress;
                 }
                 PluginCard.IsClickEnabled = _plugin is not null;
                 HeroCategory.Text = new SourceSettingsRow(_source, _plugin).Detail;
@@ -174,10 +222,16 @@ public sealed partial class SourceDetailPage : Page, IDisposable
             PluginCard.Margin = !isRss && (WebsiteCard.Visibility == Visibility.Visible || SourceAddressCard.Visibility == Visibility.Visible)
                 ? new Thickness(0, 4, 0, 0)
                 : new Thickness(0);
-            WebsiteBox.Text = sourceWebsite
-                ?? (isRss || _plugin is null ? null : AppSettings.GetPluginWebsite(_plugin.PluginId)
-                    ?? _plugin.Manifest?.Website)
-                ?? string.Empty;
+            var displayedWebsite = ResolveDisplayedWebsite(_source, _plugin);
+            _isLoadingFields = true;
+            try
+            {
+                _savedEndpoint = loadedEndpoint;
+                EndpointTextBox.Text = loadedEndpoint;
+                _savedWebsite = displayedWebsite;
+                WebsiteBox.Text = displayedWebsite;
+            }
+            finally { _isLoadingFields = false; }
             SourceChanged?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
@@ -210,7 +264,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
         {
             var iconUri = await StoreIconFileAsync(file);
             await _session.UpdateSourceIconAsync(_source.ProviderId, _source.SourceId, iconUri);
-            IconPicture.ProfilePicture = CreateImageSource(iconUri);
+            ApplyHeroIcon(iconUri, _source.DisplayName);
             ShowStatus(LocalizationHelper.GetString("SourceDetailIconUpdated", "图标已更新。"), InfoBarSeverity.Success);
         });
     }
@@ -221,7 +275,10 @@ public sealed partial class SourceDetailPage : Page, IDisposable
         await RunBusyAsync(async () =>
         {
             await _session.UpdateSourceIconAsync(_source.ProviderId, _source.SourceId, null);
-            IconPicture.ProfilePicture = null;
+            var updated = (await _session.GetSourcesAsync()).FirstOrDefault(item =>
+                item.ProviderId == _source.ProviderId && item.SourceId == _source.SourceId);
+            if (updated is not null) _source = updated;
+            ApplyHeroIcon(_source.IconUrl, _source.DisplayName);
             ShowStatus(LocalizationHelper.GetString("SourceDetailIconReset", "已恢复默认图标。"), InfoBarSeverity.Success);
         });
     }
@@ -288,23 +345,79 @@ public sealed partial class SourceDetailPage : Page, IDisposable
         return null;
     }
 
-    private async void SaveEndpointButton_Click(object sender, RoutedEventArgs e)
+    private static string ResolveDisplayedWebsite(FeedSourceRow source, PluginSettingsRow? plugin)
     {
-        if (_source is null || _disposed) return;
+        var explicitWebsite = GetSourceWebsite(source);
+        if (!string.IsNullOrWhiteSpace(explicitWebsite))
+            return explicitWebsite;
+
+        if (string.Equals(source.ProviderId, RssProviderInfo.ProviderId, StringComparison.Ordinal)
+            && Uri.TryCreate(source.Endpoint, UriKind.Absolute, out var feedUri)
+            && feedUri.Scheme is "http" or "https")
+        {
+            return RssFeedParser.DeriveWebsiteUri(feedUri).AbsoluteUri;
+        }
+
+        if (plugin is not null)
+            return AppSettings.GetPluginWebsite(plugin.PluginId) ?? plugin.Manifest?.Website ?? string.Empty;
+
+        return string.Empty;
+    }
+
+    private async void EndpointTextBox_LostFocus(object sender, RoutedEventArgs e)
+        => await CommitEndpointAsync();
+
+    private async void EndpointTextBox_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Enter) return;
+        e.Handled = true;
+        await CommitEndpointAsync();
+    }
+
+    private async Task CommitEndpointAsync()
+    {
+        if (_source is null || _disposed || _isLoadingFields || _isSavingEndpoint) return;
         var endpoint = EndpointTextBox.Text.Trim();
+        if (string.Equals(endpoint, _savedEndpoint, StringComparison.Ordinal))
+            return;
+
         if (!SourceAddress.TryParseWebUri(endpoint, out _))
         {
+            _isLoadingFields = true;
+            try { EndpointTextBox.Text = _savedEndpoint; }
+            finally { _isLoadingFields = false; }
             ShowStatus(LocalizationHelper.GetString("SourceDetailInvalidEndpoint", "请输入有效的源链接。"), InfoBarSeverity.Warning);
             return;
         }
 
-        await RunBusyAsync(async () =>
+        _isSavingEndpoint = true;
+        try
         {
-            _source = await _session.UpdateSourceAddressAsync(_source.ProviderId, _source.SourceId, endpoint);
-            if (_disposed) return;
-            await LoadAsync();
-            ShowStatus(LocalizationHelper.GetString("SourceDetailEndpointUpdated", "源链接、名称和图标已更新。"), InfoBarSeverity.Success);
-        });
+            await RunBusyAsync(async () =>
+            {
+                try
+                {
+                    _source = await _session.UpdateSourceAddressAsync(_source.ProviderId, _source.SourceId, endpoint);
+                    if (_disposed) return;
+                    await LoadAsync();
+                    ShowStatus(LocalizationHelper.GetString("SourceDetailEndpointUpdated", "源链接、名称和图标已更新。"), InfoBarSeverity.Success);
+                }
+                catch
+                {
+                    if (!_disposed)
+                    {
+                        _isLoadingFields = true;
+                        try { EndpointTextBox.Text = _savedEndpoint; }
+                        finally { _isLoadingFields = false; }
+                    }
+                    throw;
+                }
+            });
+        }
+        finally
+        {
+            _isSavingEndpoint = false;
+        }
     }
 
     private async void DeleteSourceButton_Click(object sender, RoutedEventArgs e)
@@ -349,9 +462,45 @@ public sealed partial class SourceDetailPage : Page, IDisposable
     private void SetBusy(bool isBusy)
     {
         EndpointTextBox.IsEnabled = !isBusy;
-        SaveEndpointButton.IsEnabled = !isBusy;
+        WebsiteBox.IsEnabled = !isBusy;
         IconButton.IsEnabled = !isBusy;
         DeleteSourceButton.IsEnabled = !isBusy;
+    }
+
+    private void ApplyHeroIcon(string? iconUrl, string displayName)
+    {
+        StopObservingHeroImage();
+        var image = CreateImageSource(iconUrl);
+        if (image is null || ImageSourceCache.HasFailed(image))
+        {
+            IconPicture.ProfilePicture = null;
+            IconPicture.Initials = GetInitials(displayName);
+            return;
+        }
+
+        // Clear Initials whenever a ProfilePicture is displayed so semi-transparent icons do not bleed initials through.
+        IconPicture.Initials = string.Empty;
+        IconPicture.ProfilePicture = image;
+        if (image is BitmapImage bitmap)
+        {
+            _observedHeroImage = bitmap;
+            ImageSourceCache.AddFailureHandler(bitmap, OnHeroImageFailed);
+        }
+    }
+
+    private void OnHeroImageFailed()
+    {
+        StopObservingHeroImage();
+        if (_disposed || _source is null) return;
+        IconPicture.ProfilePicture = null;
+        IconPicture.Initials = GetInitials(_source.DisplayName);
+    }
+
+    private void StopObservingHeroImage()
+    {
+        if (_observedHeroImage is not null)
+            ImageSourceCache.RemoveFailureHandler(_observedHeroImage, OnHeroImageFailed);
+        _observedHeroImage = null;
     }
 
     private static ImageSource? CreateImageSource(string? imageUrl)
@@ -361,6 +510,7 @@ public sealed partial class SourceDetailPage : Page, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        StopObservingHeroImage();
         Loaded -= SourceDetailPage_Loaded;
         Unloaded -= SourceDetailPage_Unloaded;
         _session.StatusRaised -= Session_StatusRaised;

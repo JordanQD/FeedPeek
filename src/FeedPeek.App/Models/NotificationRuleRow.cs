@@ -26,7 +26,7 @@ public sealed class NotificationRuleRow
 
     public SourceSettingsRow? Source { get; }
     public SourceNotificationCapabilities? Capabilities { get; }
-    public SourceNotificationRule? Rule { get; }
+    public SourceNotificationRule? Rule { get; private set; }
     public NotificationCreatorSubscription? Creator { get; }
     public CreatorNotificationPolicy? Policy { get; }
     public int SelectedCreatorCount { get; }
@@ -163,6 +163,8 @@ public sealed class NotificationRuleRow
         return L(key, fallback) + " " + scopeText + (scope == CreatorNotificationScope.AllFollowing
             ? " " + L(enabled ? "On" : "Off", enabled ? "开" : "关") : string.Empty);
     }
+
+    internal void ApplySavedRule(SourceNotificationRule updated) => Rule = updated;
 
     private static string L(string key, string fallback) => LocalizationHelper.GetString(key, fallback);
 }

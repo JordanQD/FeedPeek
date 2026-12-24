@@ -10,11 +10,15 @@ namespace FeedPeek.Core.Configuration;
 public sealed class ConfigurationDocument
 {
     public const string CurrentFormat = "FeedPeek.Configuration";
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
+    public const int MaxEmbeddedIconBytes = 512 * 1024;
+    public const int MaxTotalEmbeddedIconBytes = 8 * 1024 * 1024;
 
     private static readonly JsonSerializerOptions JsonOptions = CreateJsonOptions();
-    private static readonly HashSet<string> DocumentProperties = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> VersionOneDocumentProperties = new(StringComparer.OrdinalIgnoreCase)
         { "Format", "Version", "ExportedAt", "Settings", "Database" };
+    private static readonly HashSet<string> VersionTwoDocumentProperties = new(StringComparer.OrdinalIgnoreCase)
+        { "Format", "Version", "ExportedAt", "Settings", "Database", "PluginWebsites", "EmbeddedIcons", "ReferencedPlugins" };
     private static readonly HashSet<string> LegacyProperties = new(StringComparer.OrdinalIgnoreCase)
         { "ExportedAt", "AutoStartEnabled", "RunningLaunchAction", "CustomLaunchWebPageUrl",
           "DefaultOpenPage", "SaveMainPanelPosition", "MainPanelHeight", "NotificationCheckIntervalMinutes",
@@ -24,13 +28,19 @@ public sealed class ConfigurationDocument
     private static readonly string[] DefaultOpenPages = ["Following", "History", "ViewLater"];
     private static readonly string[] NotificationTargetModes = ["None", "AllFollowing", "CustomCreators"];
     private static readonly string[] LiveSectionDisplayModes = ["Expanded", "Collapsed", "Hidden"];
-    private static readonly string[] AppLanguages = ["system", "zh-CN", "zh-HK"];
+    private static readonly string[] AppLanguages = ["system", "zh-CN", "zh-HK", "en-US"];
+    private static readonly string[] EmbeddedIconTargetTypes = ["plugin", "source"];
+    private static readonly HashSet<string> AllowedIconExtensions = new(StringComparer.OrdinalIgnoreCase)
+        { ".png", ".jpg", ".jpeg", ".ico", ".bmp", ".gif", ".webp" };
 
     public string Format { get; set; } = CurrentFormat;
     public int Version { get; set; } = CurrentVersion;
     public DateTimeOffset ExportedAt { get; set; } = DateTimeOffset.UtcNow;
     public ConfigurationSettings Settings { get; set; } = new();
     public FeedConfigurationSnapshot? Database { get; set; }
+    public IReadOnlyDictionary<string, string>? PluginWebsites { get; set; }
+    public IReadOnlyList<ConfigurationEmbeddedIcon>? EmbeddedIcons { get; set; }
+    public IReadOnlyList<ConfigurationPluginReference>? ReferencedPlugins { get; set; }
 
     [JsonIgnore]
     public bool IsLegacy { get; private set; }
@@ -75,7 +85,7 @@ public sealed class ConfigurationDocument
 
         if (!string.Equals(Format, CurrentFormat, StringComparison.Ordinal))
             throw new FormatException($"Unsupported configuration format '{Format}'.");
-        if (Version != CurrentVersion)
+        if (Version < 1 || Version > CurrentVersion)
             throw new FormatException($"Unsupported configuration version '{Version}'.");
         if (ExportedAt == default)
             throw new FormatException("ExportedAt must be a non-default timestamp.");
@@ -96,9 +106,21 @@ public sealed class ConfigurationDocument
             if (!sourceKeys.Contains(new SourceNotificationKey(creator.ProviderId, creator.SourceId)))
                 throw new FormatException("A creator notification entry references a missing source.");
         }
+
+        if (Version == 1)
+        {
+            if (PluginWebsites is not null || EmbeddedIcons is not null || ReferencedPlugins is not null)
+                throw new FormatException("Version 1 documents cannot contain version 2 extension fields.");
+        }
+        else
+        {
+            PluginWebsites = ValidatePluginWebsites(PluginWebsites);
+            EmbeddedIcons = ValidateEmbeddedIcons(EmbeddedIcons, sourceKeys);
+            ReferencedPlugins = ValidateReferencedPlugins(ReferencedPlugins);
+        }
     }
 
-    /// <summary>Serializes a complete version 1 document.</summary>
+    /// <summary>Serializes a complete versioned document.</summary>
     public string ToJson()
     {
         if (IsLegacy)
@@ -110,14 +132,15 @@ public sealed class ConfigurationDocument
 
     private static ConfigurationDocument ParseVersioned(JsonElement root)
     {
-        ValidateKnownProperties(root, DocumentProperties);
         var format = RequiredString(root, "Format");
         var version = RequiredInt32(root, "Version");
-        var exportedAt = RequiredDateTimeOffset(root, "ExportedAt");
         if (!string.Equals(format, CurrentFormat, StringComparison.Ordinal))
             throw new FormatException($"Unsupported configuration format '{format}'.");
-        if (version != CurrentVersion)
+        if (version < 1 || version > CurrentVersion)
             throw new FormatException($"Unsupported configuration version '{version}'.");
+
+        ValidateKnownProperties(root, version == 1 ? VersionOneDocumentProperties : VersionTwoDocumentProperties);
+        var exportedAt = RequiredDateTimeOffset(root, "ExportedAt");
 
         var settingsElement = RequiredObject(root, "Settings");
         ValidateKnownProperties(settingsElement, typeof(ConfigurationSettings)
@@ -132,6 +155,34 @@ public sealed class ConfigurationDocument
 
         var databaseElement = RequiredObject(root, "Database");
         var database = Deserialize<FeedConfigurationSnapshot>(databaseElement);
+
+        IReadOnlyDictionary<string, string>? pluginWebsites = null;
+        IReadOnlyList<ConfigurationEmbeddedIcon>? embeddedIcons = null;
+        IReadOnlyList<ConfigurationPluginReference>? referencedPlugins = null;
+        if (version >= 2)
+        {
+            if (HasProperty(root, "PluginWebsites"))
+            {
+                var element = GetProperty(root, "PluginWebsites");
+                if (element.ValueKind != JsonValueKind.Null)
+                    pluginWebsites = ParsePluginWebsites(element);
+            }
+
+            if (HasProperty(root, "EmbeddedIcons"))
+            {
+                var element = GetProperty(root, "EmbeddedIcons");
+                if (element.ValueKind != JsonValueKind.Null)
+                    embeddedIcons = Deserialize<List<ConfigurationEmbeddedIcon>>(element);
+            }
+
+            if (HasProperty(root, "ReferencedPlugins"))
+            {
+                var element = GetProperty(root, "ReferencedPlugins");
+                if (element.ValueKind != JsonValueKind.Null)
+                    referencedPlugins = Deserialize<List<ConfigurationPluginReference>>(element);
+            }
+        }
+
         var document = new ConfigurationDocument
         {
             Format = format,
@@ -139,6 +190,9 @@ public sealed class ConfigurationDocument
             ExportedAt = exportedAt,
             Settings = settings,
             Database = database,
+            PluginWebsites = pluginWebsites,
+            EmbeddedIcons = embeddedIcons,
+            ReferencedPlugins = referencedPlugins,
             IsLegacy = false,
         };
         document.Validate();
@@ -268,6 +322,129 @@ public sealed class ConfigurationDocument
         if (database.Sources.Any(source => source.CredentialProfileId is not null)
             || database.Subscriptions.Any(subscription => subscription.CredentialProfileId is not null))
             throw new FormatException("Credential profile identifiers are local and cannot be imported.");
+    }
+
+    private static IReadOnlyDictionary<string, string> ParsePluginWebsites(JsonElement element)
+    {
+        if (element.ValueKind != JsonValueKind.Object)
+            throw new FormatException("PluginWebsites must be an object.");
+
+        var websites = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var property in element.EnumerateObject())
+        {
+            RequireText(property.Name, "plugin website key");
+            if (property.Value.ValueKind != JsonValueKind.String)
+                throw new FormatException($"Plugin website for '{property.Name}' must be a string.");
+            websites[property.Name.Trim()] = NormalizeHttpUrl(property.Value.GetString()!, $"PluginWebsites[{property.Name}]");
+        }
+        return websites;
+    }
+
+    private static IReadOnlyDictionary<string, string>? ValidatePluginWebsites(
+        IReadOnlyDictionary<string, string>? websites)
+    {
+        if (websites is null)
+            return null;
+
+        var normalized = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var pair in websites)
+        {
+            RequireText(pair.Key, "plugin website key");
+            var key = pair.Key.Trim();
+            if (!normalized.TryAdd(key, NormalizeHttpUrl(pair.Value, $"PluginWebsites[{key}]")))
+                throw new FormatException($"Duplicate plugin website entry '{key}'.");
+        }
+        return normalized;
+    }
+
+    private static IReadOnlyList<ConfigurationEmbeddedIcon>? ValidateEmbeddedIcons(
+        IReadOnlyList<ConfigurationEmbeddedIcon>? icons,
+        HashSet<SourceNotificationKey> sourceKeys)
+    {
+        if (icons is null)
+            return null;
+
+        var seenTargets = new HashSet<string>(StringComparer.Ordinal);
+        var normalized = new List<ConfigurationEmbeddedIcon>(icons.Count);
+        var totalBytes = 0;
+        foreach (var icon in icons)
+        {
+            if (icon is null)
+                throw new FormatException("EmbeddedIcons cannot contain null entries.");
+
+            var targetType = NormalizeEnum(icon.TargetType ?? string.Empty, EmbeddedIconTargetTypes, "EmbeddedIcons.TargetType");
+            RequireText(icon.ProviderId, "embedded icon providerId");
+            var providerId = icon.ProviderId.Trim();
+            string? sourceId = null;
+            if (targetType == "plugin")
+            {
+                if (!string.IsNullOrWhiteSpace(icon.SourceId))
+                    throw new FormatException("Plugin embedded icons must not specify sourceId.");
+            }
+            else
+            {
+                RequireText(icon.SourceId, "embedded icon sourceId");
+                sourceId = icon.SourceId!.Trim();
+                if (!sourceKeys.Contains(new SourceNotificationKey(providerId, sourceId)))
+                    throw new FormatException("A source embedded icon references a missing source.");
+            }
+
+            var targetKey = $"{targetType}\n{providerId}\n{sourceId ?? string.Empty}";
+            if (!seenTargets.Add(targetKey))
+                throw new FormatException("EmbeddedIcons contains duplicate target entries.");
+
+            RequireText(icon.FileExtension, "embedded icon fileExtension");
+            var ext = icon.FileExtension.Trim().ToLowerInvariant();
+            if (!AllowedIconExtensions.Contains(ext))
+                throw new FormatException($"Unsupported embedded icon extension '{icon.FileExtension}'.");
+
+            RequireText(icon.Base64Data, "embedded icon base64Data");
+            byte[] decoded;
+            try
+            {
+                decoded = Convert.FromBase64String(icon.Base64Data.Trim());
+            }
+            catch (FormatException ex)
+            {
+                throw new FormatException("Embedded icon data is not valid Base64.", ex);
+            }
+
+            if (decoded.Length == 0 || decoded.Length > MaxEmbeddedIconBytes)
+                throw new FormatException($"Embedded icon size must be between 1 and {MaxEmbeddedIconBytes} bytes.");
+            totalBytes += decoded.Length;
+            if (totalBytes > MaxTotalEmbeddedIconBytes)
+                throw new FormatException($"Total embedded icons size exceeds {MaxTotalEmbeddedIconBytes} bytes.");
+
+            normalized.Add(new ConfigurationEmbeddedIcon(targetType, providerId, sourceId, ext, Convert.ToBase64String(decoded)));
+        }
+
+        return normalized;
+    }
+
+    private static IReadOnlyList<ConfigurationPluginReference>? ValidateReferencedPlugins(
+        IReadOnlyList<ConfigurationPluginReference>? plugins)
+    {
+        if (plugins is null)
+            return null;
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var normalized = new List<ConfigurationPluginReference>(plugins.Count);
+        foreach (var plugin in plugins)
+        {
+            if (plugin is null)
+                throw new FormatException("ReferencedPlugins cannot contain null entries.");
+            RequireText(plugin.PluginId, "referenced plugin id");
+            RequireText(plugin.DisplayName, "referenced plugin displayName");
+            var pluginId = plugin.PluginId.Trim();
+            if (!seen.Add(pluginId))
+                throw new FormatException($"Duplicate referenced plugin '{pluginId}'.");
+            normalized.Add(new ConfigurationPluginReference(
+                pluginId,
+                plugin.DisplayName.Trim(),
+                string.IsNullOrWhiteSpace(plugin.Version) ? null : plugin.Version.Trim()));
+        }
+
+        return normalized;
     }
 
     private static T Deserialize<T>(JsonElement element)
@@ -531,3 +708,15 @@ public sealed record ConfigurationCreator(
     bool VideoNotificationsEnabled,
     bool LiveNotificationsEnabled,
     long Mid = 0);
+
+public sealed record ConfigurationEmbeddedIcon(
+    string TargetType,
+    string ProviderId,
+    string? SourceId,
+    string FileExtension,
+    string Base64Data);
+
+public sealed record ConfigurationPluginReference(
+    string PluginId,
+    string DisplayName,
+    string? Version = null);

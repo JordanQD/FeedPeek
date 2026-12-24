@@ -259,7 +259,14 @@ public sealed partial class NotificationSettingsPage : Page
             };
             await session.SaveSourceNotificationRuleAsync(edited, token);
             if (IsLoaded && !token.IsCancellationRequested)
-                await ReloadNotificationRulesAsync();
+            {
+                row.ApplySavedRule(edited);
+                foreach (var group in NotificationGroups)
+                {
+                    if (group.Items.Contains(row))
+                        group.NotifyDetailChanged();
+                }
+            }
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception exception)

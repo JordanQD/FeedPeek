@@ -100,24 +100,16 @@
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE71B;" />
                 </controls:SettingsCard.HeaderIcon>
-                <Grid MinWidth="360" ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox
-                        x:Name="EndpointTextBox"
-                        x:Uid="SourceDetailEndpointTextBox"
-                        AutomationProperties.Name="源链接"
-                        PlaceholderText="https://example.com/feed.xml" />
-                    <Button
-                        x:Name="SaveEndpointButton"
-                        x:Uid="SourceDetailSaveEndpointButton"
-                        AutomationProperties.Name="保存源链接"
-                        Grid.Column="1"
-                        Click="SaveEndpointButton_Click"
-                        Content="保存" />
-                </Grid>
+                <TextBox
+                    x:Name="EndpointTextBox"
+                    x:Uid="SourceDetailEndpointTextBox"
+                    MinWidth="380"
+                    MaxWidth="480"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="源链接"
+                    KeyDown="EndpointTextBox_KeyDown"
+                    LostFocus="EndpointTextBox_LostFocus"
+                    PlaceholderText="https://example.com/feed.xml" />
             </controls:SettingsCard>
 
             <controls:SettingsCard
@@ -130,24 +122,17 @@
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8A7;" />
                 </controls:SettingsCard.HeaderIcon>
-                <Grid MinWidth="360" ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBox
-                        x:Name="WebsiteBox"
-                        x:Uid="SourceDetailWebsiteBox"
-                        PlaceholderText="https://"
-                        AutomationProperties.AutomationId="SourceWebsiteBox"
-                        AutomationProperties.Name="打开的网页" />
-                    <Button
-                        x:Name="SaveWebsiteButton"
-                        x:Uid="SourceDetailSaveWebsiteButton"
-                        Grid.Column="1"
-                        Click="SaveWebsiteButton_Click"
-                        Content="保存" />
-                </Grid>
+                <TextBox
+                    x:Name="WebsiteBox"
+                    x:Uid="SourceDetailWebsiteBox"
+                    MinWidth="380"
+                    MaxWidth="480"
+                    HorizontalAlignment="Stretch"
+                    PlaceholderText="https://"
+                    AutomationProperties.AutomationId="SourceWebsiteBox"
+                    AutomationProperties.Name="打开的网页"
+                    KeyDown="WebsiteBox_KeyDown"
+                    LostFocus="WebsiteBox_LostFocus" />
             </controls:SettingsCard>
 
             <controls:SettingsCard

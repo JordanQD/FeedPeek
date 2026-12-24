@@ -11,11 +11,15 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Windows.Storage.Pickers;
 using Windows.System;
 using WinRT.Interop;
+using AppFileOpenPicker = Microsoft.Windows.Storage.Pickers.FileOpenPicker;
+using AppFileSavePicker = Microsoft.Windows.Storage.Pickers.FileSavePicker;
+using AppPickerLocationId = Microsoft.Windows.Storage.Pickers.PickerLocationId;
 
 namespace FeedPeek.Pages;
 
@@ -138,6 +142,98 @@ public sealed partial class SourcesSettingsPage : Page, IDisposable
         });
     }
 
+    private async void ImportOpmlButton_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new AppFileOpenPicker(((FrameworkElement)sender).XamlRoot.ContentIslandEnvironment.AppWindowId)
+        {
+            SuggestedStartLocation = AppPickerLocationId.DocumentsLibrary,
+        };
+        picker.FileTypeFilter.Add(".opml");
+        picker.FileTypeFilter.Add(".xml");
+        var file = await picker.PickSingleFileAsync();
+        if (file is null) return;
+
+        await RunBusyAsync(async () =>
+        {
+            try
+            {
+                if (new FileInfo(file.Path).Length > OpmlDocument.MaxDocumentBytes)
+                    throw new InvalidOperationException(LocalizationHelper.GetString("SourcesOpmlFileTooLarge", "OPML 文件过大。"));
+
+                var xml = await File.ReadAllTextAsync(file.Path);
+                var result = await OpmlTransferService.ImportAsync(xml);
+                if (result.ImportedCount > 0)
+                    await ReloadAsync();
+
+                var skippedTotal = result.ExistingCount + result.SkippedCount;
+                if (result.ImportedCount == 0 && skippedTotal == 0)
+                {
+                    ShowStatus(LocalizationHelper.GetString("SourcesOpmlImportEmpty", "OPML 文件中没有找到可导入的 RSS 订阅。"), InfoBarSeverity.Warning);
+                }
+                else if (skippedTotal > 0)
+                {
+                    ShowStatus(
+                        LocalizationHelper.Format("SourcesOpmlImportedWithSkippedFormat", result.ImportedCount, skippedTotal),
+                        result.ImportedCount > 0 ? InfoBarSeverity.Success : InfoBarSeverity.Informational);
+                }
+                else
+                {
+                    ShowStatus(
+                        LocalizationHelper.Format("SourcesOpmlImportedFormat", result.ImportedCount),
+                        InfoBarSeverity.Success);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowStatus(LocalizationHelper.Format("SourcesOpmlImportFailedFormat", ex.Message), InfoBarSeverity.Error);
+            }
+        });
+    }
+
+    private async void ExportOpmlButton_Click(object sender, RoutedEventArgs e)
+    {
+        await RunBusyAsync(async () =>
+        {
+            try
+            {
+                var export = await OpmlTransferService.ExportAsync();
+                if (export.ExportedCount == 0)
+                {
+                    ShowStatus(LocalizationHelper.GetString("SourcesOpmlExportEmpty", "当前没有可导出的 RSS 订阅。"), InfoBarSeverity.Informational);
+                    return;
+                }
+
+                var picker = new AppFileSavePicker(((FrameworkElement)sender).XamlRoot.ContentIslandEnvironment.AppWindowId)
+                {
+                    SuggestedStartLocation = AppPickerLocationId.DocumentsLibrary,
+                    SuggestedFileName = $"FeedPeek-feeds-{DateTime.Now:yyyyMMdd-HHmmss}",
+                };
+                picker.FileTypeChoices.Add(LocalizationHelper.GetString("FilePickerOpmlLabel", "OPML 文件"), [".opml"]);
+                var result = await picker.PickSaveFileAsync();
+                if (result is null) return;
+
+                var temporaryPath = result.Path + $".{Guid.NewGuid():N}.tmp";
+                try
+                {
+                    await File.WriteAllTextAsync(temporaryPath, export.Xml);
+                    File.Move(temporaryPath, result.Path, overwrite: true);
+                }
+                finally
+                {
+                    if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
+                }
+
+                ShowStatus(
+                    LocalizationHelper.Format("SourcesOpmlExportedFormat", export.ExportedCount, result.Path),
+                    InfoBarSeverity.Success);
+            }
+            catch (Exception ex)
+            {
+                ShowStatus(LocalizationHelper.Format("SourcesOpmlExportFailedFormat", ex.Message), InfoBarSeverity.Error);
+            }
+        });
+    }
+
     private async Task ReloadSourcesAsync()
     {
         var version = ++_reloadVersion;
@@ -168,10 +264,74 @@ public sealed partial class SourcesSettingsPage : Page, IDisposable
         foreach (var stale in _expandedPlugins.Keys.Where(providerId =>
             !groups.Any(group => group.Source is null && group.ProviderId == providerId)).ToArray())
             _expandedPlugins.Remove(stale);
-        _groups.Clear();
-        foreach (var group in groups) _groups.Add(group);
 
+        SyncGroupsInPlace(groups);
         UpdateEmptyState();
+    }
+
+    private void SyncGroupsInPlace(IReadOnlyList<SourceSettingsGroup> nextGroups)
+    {
+        var nextKeys = nextGroups.Select(GetGroupKey).ToHashSet(StringComparer.Ordinal);
+        for (var i = _groups.Count - 1; i >= 0; i--)
+        {
+            if (!nextKeys.Contains(GetGroupKey(_groups[i])))
+                _groups.RemoveAt(i);
+        }
+
+        for (var targetIndex = 0; targetIndex < nextGroups.Count; targetIndex++)
+        {
+            var next = nextGroups[targetIndex];
+            var nextKey = GetGroupKey(next);
+            var existingIndex = -1;
+            for (var j = targetIndex; j < _groups.Count; j++)
+            {
+                if (string.Equals(GetGroupKey(_groups[j]), nextKey, StringComparison.Ordinal))
+                {
+                    existingIndex = j;
+                    break;
+                }
+            }
+
+            if (existingIndex < 0)
+            {
+                _groups.Insert(targetIndex, next);
+            }
+            else
+            {
+                if (existingIndex != targetIndex)
+                    _groups.Move(existingIndex, targetIndex);
+                if (!AreGroupsEquivalent(_groups[targetIndex], next))
+                    _groups[targetIndex] = next;
+            }
+        }
+    }
+
+    private static string GetGroupKey(SourceSettingsGroup group)
+        => group.Source is not null
+            ? $"s:{group.Source.Source.ProviderId}|{group.Source.Source.SourceId}"
+            : $"p:{group.ProviderId}";
+
+    private static bool AreGroupsEquivalent(SourceSettingsGroup current, SourceSettingsGroup next)
+    {
+        if (!string.Equals(current.DisplayName, next.DisplayName, StringComparison.Ordinal)
+            || !string.Equals(current.Detail, next.Detail, StringComparison.Ordinal)
+            || !ReferenceEquals(current.IconSource, next.IconSource)
+            || current.Subscriptions.Count != next.Subscriptions.Count)
+            return false;
+
+        for (var i = 0; i < current.Subscriptions.Count; i++)
+        {
+            var a = current.Subscriptions[i];
+            var b = next.Subscriptions[i];
+            if (!string.Equals(a.Source.ProviderId, b.Source.ProviderId, StringComparison.Ordinal)
+                || !string.Equals(a.Source.SourceId, b.Source.SourceId, StringComparison.Ordinal)
+                || !string.Equals(a.DisplayName, b.DisplayName, StringComparison.Ordinal)
+                || !string.Equals(a.GroupDetail, b.GroupDetail, StringComparison.Ordinal)
+                || !ReferenceEquals(a.IconSource, b.IconSource))
+                return false;
+        }
+
+        return true;
     }
 
     private async Task RunBusyAsync(Func<Task> operation)
@@ -196,6 +356,8 @@ public sealed partial class SourcesSettingsPage : Page, IDisposable
         AddButton.IsEnabled = !isBusy;
         EndpointTextBox.IsEnabled = !isBusy;
         InstallPluginButton.IsEnabled = !isBusy;
+        ImportOpmlButton.IsEnabled = !isBusy;
+        ExportOpmlButton.IsEnabled = !isBusy;
     }
 
     private void UpdateEmptyState()

@@ -192,7 +192,7 @@
                                         Click="NotificationRule_Click" helpers:SettingsCardAvatar.IsEnabled="True"
                                         helpers:SettingsCardAvatar.Source="{x:Bind IconSource}" />
                                     <controls:SettingsExpander Visibility="{x:Bind PluginVisibility}"
-                                        Header="{x:Bind DisplayName}" Description="{x:Bind Detail}" AutomationProperties.Name="{x:Bind DisplayName}"
+                                        Header="{x:Bind DisplayName}" Description="{x:Bind Detail, Mode=OneWay}" AutomationProperties.Name="{x:Bind DisplayName}"
                                         DataContext="{x:Bind}" ItemsSource="{x:Bind NotificationItems}" ItemTemplate="{StaticResource NotificationRuleTemplateSelector}"
                                         helpers:SettingsCardAvatar.IsEnabled="True" helpers:SettingsCardAvatar.Source="{x:Bind IconSource}"
                                         Loaded="PluginExpander_Loaded" Expanded="PluginExpander_StateChanged" Collapsed="PluginExpander_StateChanged">

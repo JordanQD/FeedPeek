@@ -11,7 +11,8 @@ public sealed record RssDiscoveryResult(
     string Title,
     string SourceId,
     string? IconUrl,
-    string Format);
+    string Format,
+    string? WebsiteUrl = null);
 
 public sealed partial class RssFeedProvider : IFeedProvider, IDisposable
 {
@@ -77,7 +78,7 @@ public sealed partial class RssFeedProvider : IFeedProvider, IDisposable
         var limit = IsHtml(mediaType) ? RssProviderInfo.MaxHtmlDiscoveryBytes : RssProviderInfo.MaxFeedBytes;
         var bytes = await ReadLimitedAsync(initialResponse.Content, limit, cancellationToken);
         if (!IsHtml(mediaType) && TryParse(bytes, effectiveUri, out var parsed))
-            return Result(effectiveUri, parsed.Title, parsed.IconUrl, parsed.Format);
+            return Result(effectiveUri, parsed.Title, parsed.IconUrl, parsed.Format, parsed.WebsiteUrl);
 
         var discoveredUri = FindAlternateFeedUri(effectiveUri, Encoding.UTF8.GetString(bytes))
             ?? throw new InvalidOperationException("No RSS or Atom feed was found at this address.");
@@ -88,7 +89,7 @@ public sealed partial class RssFeedProvider : IFeedProvider, IDisposable
         var finalUri = feedResponse.RequestMessage?.RequestUri ?? discoveredUri;
         if (!TryParse(feedBytes, finalUri, out parsed))
             throw new InvalidOperationException("The discovered document is not a supported RSS or Atom feed.");
-        return Result(finalUri, parsed.Title, parsed.IconUrl, parsed.Format);
+        return Result(finalUri, parsed.Title, parsed.IconUrl, parsed.Format, parsed.WebsiteUrl ?? effectiveUri.AbsoluteUri);
     }
 
     public void Dispose()
@@ -178,8 +179,8 @@ public sealed partial class RssFeedProvider : IFeedProvider, IDisposable
         }
     }
 
-    private static RssDiscoveryResult Result(Uri uri, string title, string? iconUrl, string format)
-        => new(uri, title, RssFeedParser.CreateSourceId(uri), iconUrl, format);
+    private static RssDiscoveryResult Result(Uri uri, string title, string? iconUrl, string format, string? websiteUrl)
+        => new(uri, title, RssFeedParser.CreateSourceId(uri), iconUrl, format, websiteUrl);
 
     private static Uri NormalizeInput(string input)
     {
